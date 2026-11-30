@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import me.rerere.ai.ui.UIMessagePart
+import me.rerere.rikkahub.data.model.ChatDraft
 import kotlin.uuid.Uuid
 
 class ChatInputState {
@@ -17,7 +18,7 @@ class ChatInputState {
     /** 编辑中的消息允许改思考内容时不为 null，见 [setContents] */
     var editingReasoning by mutableStateOf<TextFieldState?>(null)
         private set
-    private var editingParts: List<UIMessagePart>? = null
+    private var editingParts by mutableStateOf<List<UIMessagePart>?>(null)
     private var editingAttachmentUrls: Set<String> = emptySet()
 
     fun clearInput() {
@@ -30,6 +31,33 @@ class ChatInputState {
     }
 
     fun isEditing() = editingMessage != null
+
+    /** 退出编辑，保留输入的文字和新加的附件；原消息的附件仍归原消息 */
+    fun exitEditing() {
+        val original = editingParts.orEmpty()
+        messageContent = messageContent.filter { it !in original }
+        editingMessage = null
+        editingReasoning = null
+        editingParts = null
+        editingAttachmentUrls = emptySet()
+    }
+
+    fun toDraft(): ChatDraft = ChatDraft(
+        text = textContent.text.toString(),
+        parts = messageContent,
+        editingMessageId = editingMessage,
+        editingParts = editingParts.takeIf { editingMessage != null },
+        editingReasoning = editingReasoning?.text?.toString(),
+    )
+
+    fun restoreDraft(draft: ChatDraft) {
+        textContent.setTextAndPlaceCursorAtEnd(draft.text)
+        messageContent = draft.parts
+        editingMessage = draft.editingMessageId
+        editingParts = draft.editingParts
+        editingAttachmentUrls = draft.editingParts.orEmpty().mapNotNull { it.attachmentUrlOrNull() }.toSet()
+        editingReasoning = draft.editingReasoning?.let { TextFieldState(it) }
+    }
 
     fun setMessageText(text: String) {
         textContent.setTextAndPlaceCursorAtEnd(text)
@@ -56,7 +84,8 @@ class ChatInputState {
         textContent.setTextAndPlaceCursorAtEnd(text)
         val reasoning = contents.editableReasoningOrNull()
         editingReasoning = reasoning?.let { TextFieldState(it.reasoning) }
-        messageContent = contents.filter { it !is UIMessagePart.Text && (reasoning == null || it !is UIMessagePart.Reasoning) }
+        messageContent =
+            contents.filter { it !is UIMessagePart.Text && (reasoning == null || it !is UIMessagePart.Reasoning) }
         editingParts = contents
         editingAttachmentUrls = contents.mapNotNull { it.attachmentUrlOrNull() }.toSet()
     }

@@ -2,39 +2,49 @@ package me.rerere.rikkahub.ui.pages.chat
 
 import android.app.Application
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.analytics.FirebaseAnalytics
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.rerere.ai.provider.Model
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.ai.ui.isEmptyInputMessage
+import me.rerere.rikkahub.AppScope
 import me.rerere.rikkahub.BuildConfig
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.SettingsStore
+import me.rerere.rikkahub.data.files.ChatDraftStore
 import me.rerere.rikkahub.data.files.FilesManager
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Avatar
+import me.rerere.rikkahub.data.model.ChatDraft
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.data.model.MessageNode
 import me.rerere.rikkahub.data.model.NodeFavoriteTarget
@@ -46,8 +56,10 @@ import me.rerere.rikkahub.service.BackgroundShellTask
 import me.rerere.rikkahub.service.ChatError
 import me.rerere.rikkahub.service.ChatService
 import me.rerere.rikkahub.service.SessionActivity
-import me.rerere.rikkahub.ui.hooks.writeStringPreference
 import me.rerere.rikkahub.ui.hooks.ChatInputState
+import me.rerere.rikkahub.ui.hooks.readBooleanPreference
+import me.rerere.rikkahub.ui.hooks.readStringPreference
+import me.rerere.rikkahub.ui.hooks.writeStringPreference
 import me.rerere.rikkahub.utils.UiState
 import me.rerere.rikkahub.utils.UpdateChecker
 import me.rerere.rikkahub.web.ApiException
@@ -55,6 +67,7 @@ import java.util.Locale
 import kotlin.uuid.Uuid
 
 private const val TAG = "ChatVM"
+private const val DRAFT_SAVE_DEBOUNCE_MS = 300L
 
 class ChatVM(
     id: String,
@@ -66,6 +79,8 @@ class ChatVM(
     private val filesManager: FilesManager,
     private val favoriteRepository: FavoriteRepository,
     private val backgroundShellManager: BackgroundShellManager,
+    private val draftStore: ChatDraftStore,
+    private val appScope: AppScope,
 ) : ViewModel() {
     private val _conversationId: Uuid = Uuid.parse(id)
     val conversation: StateFlow<Conversation> = chatService.getConversationFlow(_conversationId)
@@ -73,6 +88,11 @@ class ChatVM(
 
     // 聊天输入状态 - 保存在 ViewModel 中避免 TransactionTooLargeException
     val inputState = ChatInputState()
+
+    // 草稿恢复完成前不保存，否则空输入框会覆盖掉磁盘上的草稿；值为是否恢复出了草稿
+    private val draftRestored = CompletableDeferred<Boolean>()
+    private var savedDraft = ChatDraft()
+    private var incomingContentHandled = false
 
     val voiceSession = VoiceSessionController(viewModelScope, context::getString) {
         chatService.enqueueVoiceMessage(_conversationId, it)
@@ -97,14 +117,29 @@ class ChatVM(
         .getConversationJobs()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    @OptIn(FlowPreview::class)
+    private fun launchDraftSync() = viewModelScope.launch {
+        chatService.initializeConversation(_conversationId)
+        draftRestored.complete(restoreDraft())
+        launch {
+            chatService.conversationDeletedFlow.collect { id ->
+                if (id != _conversationId) return@collect
+                // 草稿文件和附件已经随会话删掉了，这里只清内存
+                savedDraft = ChatDraft()
+                inputState.clearInput()
+            }
+        }
+        snapshotFlow { inputState.toDraft() }
+            .debounce(DRAFT_SAVE_DEBOUNCE_MS)
+            .collect { saveDraft(it) }
+    }
+
     init {
         // 添加对话引用
         chatService.addConversationReference(_conversationId)
 
-        // 初始化对话
-        viewModelScope.launch {
-            chatService.initializeConversation(_conversationId)
-        }
+        // 初始化对话，之后恢复并持续保存输入草稿
+        launchDraftSync()
 
         // 记住对话ID, 方便下次启动恢复
         context.writeStringPreference("lastConversationId", _conversationId.toString())
@@ -112,9 +147,81 @@ class ChatVM(
 
     override fun onCleared() {
         voiceSession.stop()
+        flushDraft()
         super.onCleared()
         // 移除对话引用
         chatService.removeConversationReference(_conversationId)
+    }
+
+    /** 返回是否恢复出了草稿 */
+    private suspend fun restoreDraft(): Boolean {
+        val draft = draftStore.load(_conversationId) ?: return false
+        if (!inputState.isEmpty() || inputState.isEditing()) return false
+        val editingId = draft.editingMessageId
+        // 被编辑的消息不在了或者内容已经变了（比如在网页端改过），按原内容合并会覆盖掉新内容
+        val editingStale = editingId != null && conversation.value.getMessageNodeByMessageId(editingId)
+            ?.messages?.firstOrNull { it.id == editingId }?.parts != draft.editingParts
+        inputState.restoreDraft(if (editingStale) draft.withoutEditing() else draft)
+        savedDraft = draft
+        return true
+    }
+
+    /**
+     * 分享/快捷方式带进来的文字和文件。每个 VM 只处理一次，避免旋转屏幕时重复填入；
+     * 已经恢复出草稿时以草稿为准：进程被杀后重建页面，路由参数还在，但用户在草稿里可能已经改过了。
+     */
+    fun applyIncomingContent(files: List<Uri>, text: String?) {
+        if (incomingContentHandled) return
+        incomingContentHandled = true
+        if (files.isEmpty() && text.isNullOrEmpty()) return
+        viewModelScope.launch {
+            if (draftRestored.await()) return@launch
+            if (files.isNotEmpty()) {
+                inputState.messageContent = withContext(Dispatchers.IO) { createIncomingParts(files) }
+            }
+            if (!text.isNullOrEmpty()) inputState.setMessageText(text)
+        }
+    }
+
+    private fun createIncomingParts(files: List<Uri>): List<UIMessagePart> {
+        val localFiles = filesManager.createChatFilesByContents(files)
+        val contentTypes = files.mapNotNull { file -> filesManager.getFileMimeType(file) }
+        return buildList {
+            localFiles.forEachIndexed { index, file ->
+                val type = contentTypes.getOrNull(index)
+                when {
+                    type?.startsWith("image/") == true -> add(UIMessagePart.Image(url = file.toString()))
+                    type?.startsWith("video/") == true -> add(UIMessagePart.Video(url = file.toString()))
+                    type?.startsWith("audio/") == true -> add(UIMessagePart.Audio(url = file.toString()))
+                }
+            }
+        }
+    }
+
+    private suspend fun saveDraft(draft: ChatDraft) {
+        if (draft == savedDraft) return
+        draftStore.save(_conversationId, draft)
+        savedDraft = draft
+    }
+
+    // viewModelScope 已经取消，防抖中还没写盘的改动放到 appScope 里写
+    private fun flushDraft() {
+        if (!draftRestored.isCompleted) return
+        val draft = inputState.toDraft()
+        // 没落库的新会话只有“启动时打开上次的会话”才回得去
+        val reachable = chatService.isConversationPersisted(_conversationId) ||
+            (
+                !context.readBooleanPreference("create_new_conversation_on_start", true) &&
+                    context.readStringPreference("lastConversationId") == _conversationId.toString()
+                )
+        appScope.launch {
+            if (reachable) {
+                saveDraft(draft)
+            } else {
+                // 没落库的新会话离开后就找不回来了，草稿和它的附件一起清掉
+                draftStore.discard(_conversationId, draft)
+            }
+        }
     }
 
     // 用户设置
