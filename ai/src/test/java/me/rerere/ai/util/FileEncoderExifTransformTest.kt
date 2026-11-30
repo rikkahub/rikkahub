@@ -30,8 +30,8 @@ class FileEncoderExifTransformTest {
         val target = calculateImageTargetSize(
             width = 1272,
             height = 2800,
-            maxDimension = 10_000,
-            maxPixels = 4_000_000L
+            maxDimension = MAX_IMAGE_DIMENSION,
+            maxPixels = MAX_IMAGE_PIXELS
         )
 
         assertEquals(ImageSize(1272, 2800), target)
@@ -42,11 +42,11 @@ class FileEncoderExifTransformTest {
         val target = calculateImageTargetSize(
             width = 4000,
             height = 3000,
-            maxDimension = 10_000,
-            maxPixels = 4_000_000L
+            maxDimension = MAX_IMAGE_DIMENSION,
+            maxPixels = MAX_IMAGE_PIXELS
         )
 
-        assertTrue(target.width.toLong() * target.height <= 4_000_000L)
+        assertTrue(target.width.toLong() * target.height <= MAX_IMAGE_PIXELS)
         // 只按需缩小，不会因为 2 的幂次采样缩过头
         assertTrue(target.width.toLong() * target.height > 3_900_000L)
         assertEquals(4.0 / 3.0, target.width.toDouble() / target.height, 0.01)
@@ -57,11 +57,25 @@ class FileEncoderExifTransformTest {
         val target = calculateImageTargetSize(
             width = 100,
             height = 20_000,
-            maxDimension = 10_000,
-            maxPixels = 4_000_000L
+            maxDimension = MAX_IMAGE_DIMENSION,
+            maxPixels = MAX_IMAGE_PIXELS
         )
 
-        assertEquals(ImageSize(50, 10_000), target)
+        assertEquals(ImageSize(40, 8_000), target)
+    }
+
+    @Test
+    fun `long screenshots under pixel budget should still fit provider dimension limit`() {
+        // #2391：400x9000 只有 3.6M 像素，但长边超过 OpenAI 单边 8192px 上限
+        val target = calculateImageTargetSize(
+            width = 400,
+            height = 9_000,
+            maxDimension = MAX_IMAGE_DIMENSION,
+            maxPixels = MAX_IMAGE_PIXELS
+        )
+
+        assertTrue(maxOf(target.width, target.height) <= 8192)
+        assertEquals(ImageSize(355, 8_000), target)
     }
 
     @Test
