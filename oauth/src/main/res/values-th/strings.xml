@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="oauth_callback_invalid_message">การเรียกกลับการอนุญาตขาดข้อมูลหรือหมดอายุแล้ว</string>
+  <string name="oauth_callback_invalid_hint">กลับไปที่ RikkaHub แล้วเริ่มการอนุญาตอีกครั้ง</string>
+  <string name="oauth_callback_handled_title">จัดการการอนุญาตแล้ว</string>
+  <string name="oauth_callback_handled_message">การเรียกกลับการอนุญาตนี้ได้รับการจัดการแล้ว</string>
+  <string name="oauth_callback_handled_hint">คุณสามารถปิดแท็บนี้และกลับไปที่ RikkaHub ได้อย่างปลอดภัย</string>
+  <string name="oauth_notification_channel_name">การอนุญาต OAuth</string>
+  <string name="oauth_notification_title">กำลังดำเนินการอนุญาต OAuth</string>
+  <string name="oauth_notification_text">กำลังรอการเรียกกลับการอนุญาตจากเบราว์เซอร์…</string>
+  <string name="oauth_callback_success_title">อนุญาตเสร็จสมบูรณ์</string>
+  <string name="oauth_callback_success_message">เชื่อมต่อบัญชีสำเร็จแล้ว</string>
+  <string name="oauth_callback_success_hint">คุณสามารถปิดแท็บนี้และกลับไปที่ RikkaHub</string>
+  <string name="oauth_callback_error_title">การอนุญาตล้มเหลว</string>
+  <string name="oauth_callback_error_message">ผู้ให้บริการการอนุญาตไม่อนุมัติคำขอนี้</string>
+  <string name="oauth_callback_error_hint">ปิดแท็บนี้แล้วลองอีกครั้งจาก RikkaHub</string>
+  <string name="oauth_callback_invalid_title">การเรียกกลับการอนุญาตไม่ถูกต้อง</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="bing_desc">โปรดทราบว่าการค้นหาของ Bing อาศัย crawler ซึ่งอาจไม่เสถียรและไม่แนะนำให้ใช้</string>
+  <string name="click_to_get_api_key">คลิกเพื่อรับ API Key</string>
+  <string name="searxng_desc_1">settings.yml ต้องเปิดใช้งานการรองรับรูปแบบ json:</string>
+  <string name="searxng_desc_2">search:\n  formats:\n    - html\n    - json</string>
+  <string name="custom_js_desc">ผู้ให้บริการค้นหาแบบกำหนดเองที่ขับเคลื่อนด้วย QuickJS ใช้งานฟังก์ชัน search(query, resultSize) และอาจใช้งาน scrape(urls) ได้ ใช้ fetch(url, options?) สำหรับคำขอ HTTP</string>
+</resources>

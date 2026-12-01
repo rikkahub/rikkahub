@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="sketch_dialog_undo">เลิกทำ</string>
+  <string name="sketch_dialog_redo">ทำซ้ำ</string>
+  <string name="sketch_dialog_clear">ล้าง</string>
+  <string name="sketch_dialog_eraser">ยางลบ</string>
+  <string name="sketch_dialog_discard_title">ทิ้งภาพวาดหรือไม่?</string>
+  <string name="sketch_dialog_discard_message">ภาพวาดของคุณจะหายไป</string>
+  <string name="sketch_dialog_custom_color">สีกำหนดเอง</string>
+  <string name="sketch_dialog_paper">ผืนผ้าใบ</string>
+  <string name="sketch_dialog_paper_auto">พอดีกับหน้าจอ</string>
+  <string name="sketch_dialog_choose_image">เลือกภาพ</string>
+  <string name="chart_mode_chart">แผนภูมิ</string>
+  <string name="chart_mode_table">ตาราง</string>
+  <string name="chart_series">ชุดข้อมูล</string>
+  <string name="chart_series_name">ชุดข้อมูล %1$d</string>
+  <string name="image_crop_rotate">หมุน</string>
+  <string name="image_crop_reset">รีเซ็ต</string>
+  <string name="image_crop_free">อิสระ</string>
+  <string name="image_crop_original">ต้นฉบับ</string>
+  <string name="image_crop_load_failed">ไม่สามารถโหลดรูปภาพได้</string>
+  <string name="image_crop_failed">ไม่สามารถครอปรูปภาพได้</string>
+  <string name="sketch_dialog_remove_image">ลบรูปภาพ</string>
+  <string name="sketch_dialog_image_load_failed">ไม่สามารถโหลดรูปภาพได้</string>
+  <string name="sketch_dialog_brush_pen">ปากกา</string>
+  <string name="sketch_dialog_brush_marker">ปากกาเมจิก</string>
+  <string name="sketch_dialog_brush_highlighter">ปากกาไฮไลต์</string>
+  <string name="sketch_dialog_brush_dashed">เส้นประ</string>
+  <string name="sketch_dialog_brush_calligraphy">พู่กันคาลลิกราฟี</string>
+  <string name="sketch_dialog_brush_flat">ปากกาหัวแบน</string>
+  <string name="sketch_dialog_text">ข้อความ</string>
+  <string name="sketch_dialog_select">เลือก</string>
+</resources>
