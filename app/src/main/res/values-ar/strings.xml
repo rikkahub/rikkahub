@@ -774,8 +774,6 @@
   <string name="setting_display_page_custom_font_not_imported">لم يتم استيراد أي خط مخصص. يدعم ملفات .ttf و.otf و.ttc.</string>
   <string name="setting_display_page_custom_font_remove">إزالة الخط المخصص</string>
   <string name="setting_display_page_custom_font_title">خط مخصص</string>
-  <string name="setting_display_page_enable_auto_scroll_desc">التمرير تلقائيًا إلى الأسفل عندما يُنشئ الذكاء الاصطناعي المحتوى</string>
-  <string name="setting_display_page_enable_auto_scroll_title">تمرير تلقائي</string>
   <string name="setting_display_page_enable_blur_effect_desc">تفعيل تأثير الضبابية على شريط إدخال الدردشة</string>
   <string name="setting_display_page_enable_blur_effect_title">تفعيل تأثير الضبابية</string>
   <string name="setting_display_page_enable_latex_rendering_desc">عرض التعابير الرياضية والصيغ باستخدام صيغة LaTeX</string>
@@ -1932,4 +1930,8 @@
   <string name="setting_page_preferences_notification_battery_optimization">تجاهل تحسين البطارية</string>
   <string name="setting_page_preferences_notification_battery_optimization_on">مسموح. من غير المرجح أن يوقف النظام عملية التوليد في الخلفية</string>
   <string name="setting_page_preferences_notification_battery_optimization_off">غير مسموح. قد يوقف النظام عملية التوليد في الخلفية لتوفير طاقة البطارية</string>
+  <string name="setting_display_page_chat_scroll_mode_title">بعد الإرسال</string>
+  <string name="setting_display_page_chat_scroll_mode_desc">أبقِ رسالتك في الأعلى، أو تابع الرد بالتمرير</string>
+  <string name="setting_display_page_chat_scroll_mode_pin">تثبيت رسالتي</string>
+  <string name="setting_display_page_chat_scroll_mode_follow">متابعة الرد</string>
 </resources>

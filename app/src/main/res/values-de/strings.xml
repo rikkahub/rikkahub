@@ -663,8 +663,6 @@
   <string name="setting_display_page_custom_font_not_imported">Keine eigene Schriftart importiert. Unterstützt .ttf-, .otf- und .ttc-Dateien.</string>
   <string name="setting_display_page_custom_font_remove">Eigene Schriftart entfernen</string>
   <string name="setting_display_page_custom_font_title">Eigene Schriftart</string>
-  <string name="setting_display_page_enable_auto_scroll_desc">Scrollt automatisch nach unten, wenn die KI Inhalte generiert</string>
-  <string name="setting_display_page_enable_auto_scroll_title">Automatisches Scrollen</string>
   <string name="setting_display_page_enable_blur_effect_desc">Aktiviert den Weichzeichner-Effekt auf der Chat-Eingabeleiste</string>
   <string name="setting_display_page_enable_blur_effect_title">Weichzeichner-Effekt aktivieren</string>
   <string name="setting_display_page_enable_latex_rendering_desc">Stellt mathematische Ausdrücke und Formeln mit LaTeX-Syntax dar</string>
@@ -1932,4 +1930,8 @@
   <string name="setting_page_preferences_notification_battery_optimization">Akkuoptimierung ignorieren</string>
   <string name="setting_page_preferences_notification_battery_optimization_on">Zugelassen. Die Hintergrundgenerierung wird vom System seltener beendet</string>
   <string name="setting_page_preferences_notification_battery_optimization_off">Nicht erlaubt. Das System kann die Generierung im Hintergrund stoppen, um Akku zu sparen</string>
+  <string name="setting_display_page_chat_scroll_mode_title">Nach dem Senden</string>
+  <string name="setting_display_page_chat_scroll_mode_desc">Deine Nachricht oben halten oder mit der Antwort mitscrollen</string>
+  <string name="setting_display_page_chat_scroll_mode_pin">Meine Nachricht anheften</string>
+  <string name="setting_display_page_chat_scroll_mode_follow">Antwort folgen</string>
 </resources>

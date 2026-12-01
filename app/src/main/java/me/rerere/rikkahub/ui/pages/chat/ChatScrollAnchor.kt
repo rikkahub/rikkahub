@@ -33,10 +33,12 @@ private val AnchorPeekHeight = 120.dp
  *
  * 用户消息下面的内容不够一屏时，在最后一条消息下方补上空白，用户消息才能停在顶部；
  * 回复变长时空白同步变短，总高度不变，列表也就不会动。
+ *
+ * [followReply] 为 true 时不置顶：发送后滚到底部，之后由列表在底部时跟随输出。
  */
 @Stable
-class ChatScrollAnchorState {
-    /** 置顶的用户消息节点，没有时列表按原来的方式滚到底、跟随输出 */
+class ChatScrollAnchorState(val followReply: Boolean = false) {
+    /** 置顶的用户消息节点，没有时列表在底部就跟随输出 */
     var nodeId: Uuid? by mutableStateOf(null)
         private set
 
@@ -72,6 +74,7 @@ class ChatScrollAnchorState {
 
     /** 重新生成时置顶这条消息所在那一轮的用户消息 */
     fun anchorTurnOf(nodes: List<MessageNode>, messageId: Uuid) {
+        if (followReply) return
         val index = nodes.indexOfFirst { node -> node.messages.any { it.id == messageId } }
         if (index == -1) return
         val userIndex = (index downTo 0).firstOrNull { nodes[it].isAnchorable() } ?: return
@@ -88,9 +91,12 @@ class ChatScrollAnchorState {
     }
 
     private fun anchorTo(id: Uuid) {
-        // 同一条消息再次置顶时尺寸回调不会再来，保留之前量到的高度
-        if (id != nodeId) anchorMessageHeight = 0
-        nodeId = id
+        // 跟随模式只滚到底部，不记锚点
+        if (!followReply) {
+            // 同一条消息再次置顶时尺寸回调不会再来，保留之前量到的高度
+            if (id != nodeId) anchorMessageHeight = 0
+            nodeId = id
+        }
         pinned = false
         scrollPending = true
         scrollRequest++
@@ -147,6 +153,10 @@ internal fun ChatScrollAnchorState.rememberLastNodeMinHeight(
             // 等新消息排进列表、空白按新锚点算好，不然内容不够长滚不到顶
             withFrameNanos {}
             withFrameNanos {}
+            if (followReply) {
+                listState.requestScrollToItem(currentNodes.lastIndex + 10)
+                return@LaunchedEffect
+            }
             val index = anchorIndex
             if (index < 0) return@LaunchedEffect
             selfScrolling = true

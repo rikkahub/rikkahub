@@ -624,8 +624,6 @@
   <string name="setting_display_page_custom_font_not_imported">ยังไม่ได้นำเข้าฟอนต์กำหนดเอง รองรับไฟล์ .ttf, .otf และ .ttc</string>
   <string name="setting_display_page_custom_font_remove">ลบฟอนต์กำหนดเอง</string>
   <string name="setting_display_page_custom_font_title">ฟอนต์กำหนดเอง</string>
-  <string name="setting_display_page_enable_auto_scroll_desc">เลื่อนไปที่ด้านล่างโดยอัตโนมัติเมื่อ AI กำลังสร้างเนื้อหา</string>
-  <string name="setting_display_page_enable_auto_scroll_title">เลื่อนอัตโนมัติ</string>
   <string name="setting_display_page_enable_blur_effect_desc">เปิดใช้เอฟเฟกต์เบลอที่แถบป้อนแชท</string>
   <string name="setting_display_page_enable_blur_effect_title">เปิดใช้เอฟเฟกต์เบลอ</string>
   <string name="setting_display_page_enable_latex_rendering_desc">แสดงนิพจน์ทางคณิตศาสตร์และสูตรโดยใช้ไวยากรณ์ LaTeX</string>
@@ -1934,4 +1932,8 @@
   <string name="quick_start_page_deepseek_keep_using">ใช้โมเดล DeepSeek ต่อไป</string>
   <string name="quick_start_page_deepseek_api_title">เชื่อมต่อ API ของ DeepSeek</string>
   <string name="quick_start_page_deepseek_api_desc">บัญชีเว็บไซต์ของคุณและการใช้ API จะถูกคิดค่าบริการแยกกัน: สร้าง API key และเติมเงินบน DeepSeek Platform ป้อนคีย์นั้นในผู้ให้บริการ DeepSeek ที่มีมาให้และเพิ่มโมเดล จากนั้นตั้งเป็นโมเดลเริ่มต้นในแท็บทั่วไป</string>
+  <string name="setting_display_page_chat_scroll_mode_title">หลังส่ง</string>
+  <string name="setting_display_page_chat_scroll_mode_desc">ให้ข้อความของคุณอยู่ด้านบน หรือเลื่อนตามการตอบกลับ</string>
+  <string name="setting_display_page_chat_scroll_mode_pin">ปักหมุดข้อความของฉัน</string>
+  <string name="setting_display_page_chat_scroll_mode_follow">ติดตามการตอบกลับ</string>
 </resources>

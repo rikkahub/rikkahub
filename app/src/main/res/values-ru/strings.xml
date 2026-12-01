@@ -627,8 +627,6 @@
   <string name="setting_display_page_code_block_auto_wrap_title">Автоперенос блоков кода</string>
   <string name="setting_display_page_create_new_conversation_on_start_desc">Создавать новый диалог при запуске приложения</string>
   <string name="setting_display_page_create_new_conversation_on_start_title">Новый чат при запуске</string>
-  <string name="setting_display_page_enable_auto_scroll_desc">Автоматически прокручивать вниз при генерации контента ИИ</string>
-  <string name="setting_display_page_enable_auto_scroll_title">Автопрокрутка</string>
   <string name="setting_display_page_enable_blur_effect_desc">Включить эффект размытия на панели ввода чата</string>
   <string name="setting_display_page_enable_blur_effect_title">Включить эффект размытия</string>
   <string name="setting_display_page_enable_latex_rendering_desc">Отображать математические выражения и формулы с использованием синтаксиса LaTeX</string>
@@ -1934,4 +1932,8 @@
   <string name="setting_page_preferences_notification_battery_optimization">Игнорировать оптимизацию батареи</string>
   <string name="setting_page_preferences_notification_battery_optimization_on">Разрешено. Система реже останавливает фоновую генерацию</string>
   <string name="setting_page_preferences_notification_battery_optimization_off">Не разрешено. Система может останавливать генерацию в фоне для экономии заряда батареи</string>
+  <string name="setting_display_page_chat_scroll_mode_title">После отправки</string>
+  <string name="setting_display_page_chat_scroll_mode_desc">Оставляйте сообщение вверху или прокручивайте вместе с ответом</string>
+  <string name="setting_display_page_chat_scroll_mode_pin">Закрепить моё сообщение</string>
+  <string name="setting_display_page_chat_scroll_mode_follow">Следовать за ответом</string>
 </resources>
