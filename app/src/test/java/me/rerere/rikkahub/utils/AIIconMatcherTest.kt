@@ -7,6 +7,17 @@ import org.junit.Test
 class AIIconMatcherTest {
 
     @Test
+    fun `thinking machines models match thinking machines icon`() {
+        listOf(
+            "Inkling-2-Mini",
+            "thinkingmachines/inkling-2",
+            "Thinking Machines",
+        ).forEach { name ->
+            assertEquals(name, "thinkingmachines.svg", computeAIIconByName(name))
+        }
+    }
+
+    @Test
     fun `ling and ring models match ling icon`() {
         listOf(
             "Ling-1T",

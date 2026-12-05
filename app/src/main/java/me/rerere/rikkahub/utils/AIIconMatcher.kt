@@ -50,6 +50,7 @@ fun computeAIIconByName(name: String): String? {
         PATTERN_VERCEL.containsMatchIn(lowerName) -> "vercel.svg"
         PATTERN_GROQ.containsMatchIn(lowerName) -> "groq.svg"
         PATTERN_TOKENPONY.containsMatchIn(lowerName) -> "tokenpony.svg"
+        PATTERN_THINKING_MACHINES.containsMatchIn(lowerName) -> "thinkingmachines.svg"
         PATTERN_LING.containsMatchIn(lowerName) -> "ling.png"
         PATTERN_MIMO.containsMatchIn(lowerName) -> "xiaomimimo.svg"
         PATTERN_LONGCAT.containsMatchIn(lowerName) -> "longcat-color.svg"
@@ -115,6 +116,7 @@ private val PATTERN_PPIO = Regex("ppio|派欧")
 private val PATTERN_VERCEL = Regex("vercel")
 private val PATTERN_GROQ = Regex("groq")
 private val PATTERN_TOKENPONY = Regex("tokenpony|小马算力")
+private val PATTERN_THINKING_MACHINES = Regex("thinking.?machines|inkling")
 private val PATTERN_LING = Regex("\\b(ling|ring)(?![a-z])|百灵")
 private val PATTERN_MIMO = Regex("mimo|xiaomi|小米")
 private val PATTERN_LONGCAT = Regex("longcat")
