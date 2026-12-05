@@ -454,7 +454,6 @@
   <string name="photo">Photo</string>
   <string name="pin_chat">Pin the Chat</string>
   <string name="pinned_chats">Pinned Chats</string>
-  <string name="placeholder_battery_level">Battery Level</string>
   <string name="placeholder_char">Assistant Name</string>
   <string name="placeholder_current_date">Date</string>
   <string name="placeholder_device_info">Device Info</string>

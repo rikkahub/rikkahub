@@ -445,7 +445,6 @@
   <string name="photo">사진</string>
   <string name="pin_chat">채팅 고정</string>
   <string name="pinned_chats">고정된 채팅</string>
-  <string name="placeholder_battery_level">배터리 잔량</string>
   <string name="placeholder_char">어시스턴트명</string>
   <string name="placeholder_current_date">날짜</string>
   <string name="placeholder_device_info">기기 정보</string>

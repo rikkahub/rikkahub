@@ -464,7 +464,6 @@
   <string name="photo">รูปภาพ</string>
   <string name="pin_chat">ปักหมุดแชท</string>
   <string name="pinned_chats">แชทที่ปักหมุด</string>
-  <string name="placeholder_battery_level">ระดับแบตเตอรี่</string>
   <string name="placeholder_char">ชื่อผู้ช่วย</string>
   <string name="placeholder_current_date">วันที่</string>
   <string name="placeholder_device_info">ข้อมูลอุปกรณ์</string>

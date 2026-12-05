@@ -443,7 +443,6 @@
   <string name="photo">Foto</string>
   <string name="pin_chat">Chat anheften</string>
   <string name="pinned_chats">Angeheftete Chats</string>
-  <string name="placeholder_battery_level">Akkustand</string>
   <string name="placeholder_char">Name des Assistenten</string>
   <string name="placeholder_current_date">Datum</string>
   <string name="placeholder_device_info">Geräteinfo</string>
