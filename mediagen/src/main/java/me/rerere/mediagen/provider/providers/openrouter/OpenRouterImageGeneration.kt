@@ -41,7 +41,7 @@ internal class OpenRouterImageGeneration(
         // 本地图片要读出来编码成 data URI
         val body = withContext(Dispatchers.IO) { buildBody(model, request) }
         val httpRequest = setting.request("/images").postJson(body).build()
-        return parseTask(client.executeJson(httpRequest, id), model.modelId)
+        return parseTask(client.executeJson(httpRequest, setting, id), model.modelId)
     }
 
     internal fun buildBody(

@@ -39,7 +39,7 @@ internal class AliyunVideoGeneration(
         ).addHeader("X-DashScope-Async", "enable")
             .postJson(body)
             .build()
-        return parseTask(client.executeJson(httpRequest, id), model.modelId)
+        return parseTask(client.executeJson(httpRequest, setting, id), model.modelId)
     }
 
     suspend fun query(
@@ -51,7 +51,7 @@ internal class AliyunVideoGeneration(
             setting,
             "${setting.resolvedBaseUrl()}/tasks/$taskId",
         ).get().build()
-        return parseTask(client.executeJson(httpRequest, id), model.modelId)
+        return parseTask(client.executeJson(httpRequest, setting, id), model.modelId)
     }
 
     internal fun buildCreateBody(
@@ -69,7 +69,8 @@ internal class AliyunVideoGeneration(
                             when (input) {
                                 is MediaGenerationInput.Image -> {
                                     put(
-                                        "type", when (input.role) {
+                                        "type",
+                                        when (input.role) {
                                             ImageRole.FIRST_FRAME -> "first_frame"
                                             ImageRole.LAST_FRAME -> "last_frame"
                                             ImageRole.REFERENCE -> "reference_image"

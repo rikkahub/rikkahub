@@ -50,6 +50,7 @@ import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.FloppyDisk
 import me.rerere.hugeicons.stroke.Package01
+import me.rerere.hugeicons.stroke.Settings03
 import me.rerere.hugeicons.stroke.Tools
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.ui.components.nav.BackButton
@@ -58,6 +59,7 @@ import me.rerere.rikkahub.ui.components.ui.PagerTab
 import me.rerere.rikkahub.ui.components.ui.PagerTabs
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.context.LocalToaster
+import me.rerere.rikkahub.ui.pages.setting.components.MediaGenerationProviderAdvancedConfigure
 import me.rerere.rikkahub.ui.pages.setting.components.MediaGenerationProviderBasicConfigure
 import me.rerere.rikkahub.ui.pages.setting.components.MediaGenerationProviderModelsConfigure
 import me.rerere.rikkahub.ui.pages.setting.components.typeName
@@ -72,7 +74,8 @@ private enum class MediaProviderDetailTab(
     @param:StringRes private val labelRes: Int,
 ) : PagerTab {
     BASIC(HugeIcons.Tools, R.string.setting_provider_page_basic_settings),
-    MODELS(HugeIcons.Package01, R.string.setting_media_page_models);
+    MODELS(HugeIcons.Package01, R.string.setting_media_page_models),
+    ADVANCED(HugeIcons.Settings03, R.string.setting_provider_page_advanced_settings);
 
     override val label: String
         @Composable get() = stringResource(labelRes)
@@ -92,8 +95,11 @@ fun SettingMediaProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     val onSave = {
-        // 没填模型 ID 的行不保存
-        val saved = draft.copyProvider(models = draft.models.filter { it.modelId.isNotBlank() })
+        // 没填模型 ID 的模型、没填名字的请求头不保存
+        val saved = draft.copyProvider(
+            models = draft.models.filter { it.modelId.isNotBlank() },
+            customHeaders = draft.customHeaders.filter { it.name.isNotBlank() },
+        )
         vm.updateSettings { latest ->
             latest.copy(
                 mediaGenerationProviders = latest.mediaGenerationProviders.map {
@@ -170,6 +176,12 @@ fun SettingMediaProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                         )
 
                         MediaProviderDetailTab.MODELS -> MediaGenerationProviderModelsConfigure(
+                            setting = draft,
+                            onValueChange = { draft = it },
+                            modifier = pageModifier,
+                        )
+
+                        MediaProviderDetailTab.ADVANCED -> MediaGenerationProviderAdvancedConfigure(
                             setting = draft,
                             onValueChange = { draft = it },
                             modifier = pageModifier,

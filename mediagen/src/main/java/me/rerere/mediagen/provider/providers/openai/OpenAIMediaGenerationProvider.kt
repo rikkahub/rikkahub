@@ -52,7 +52,7 @@ class OpenAIMediaGenerationProvider(
         } else {
             builder.url("$baseUrl/images/edits").post(buildEditBody(setting, model, request))
         }.build()
-        parseTask(client.executeJson(httpRequest, id), model.modelId)
+        parseTask(client.executeJson(httpRequest, setting, id), model.modelId)
     }
 
     internal fun buildGenerationBody(

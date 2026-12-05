@@ -47,7 +47,7 @@ internal class VolcengineImageGeneration(
         val httpRequest = bearerRequest("${setting.baseUrl.trimEnd('/')}/images/generations", setting.apiKey)
             .postJson(body)
             .build()
-        return parseTask(client.executeJson(httpRequest, id), model.modelId)
+        return parseTask(client.executeJson(httpRequest, setting, id), model.modelId)
     }
 
     internal fun buildBody(

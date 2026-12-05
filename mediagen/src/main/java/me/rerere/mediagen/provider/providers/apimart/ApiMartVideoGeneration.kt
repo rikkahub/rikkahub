@@ -30,7 +30,7 @@ internal class ApiMartVideoGeneration(
         request: MediaGenerationRequest,
     ): MediaGenerationTask {
         val httpRequest = setting.request("/videos/generations").postJson(buildCreateBody(model, request)).build()
-        return ApiMartMediaGenerationProvider.parseSubmission(client.executeJson(httpRequest, id), model)
+        return ApiMartMediaGenerationProvider.parseSubmission(client.executeJson(httpRequest, setting, id), model)
     }
 
     internal fun buildCreateBody(

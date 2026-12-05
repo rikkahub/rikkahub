@@ -40,7 +40,7 @@ class MiniMaxMediaGenerationProvider(
             setting,
             "${setting.baseUrl.trimEnd('/')}/video_generation",
         ).postJson(buildCreateBody(model, request)).build()
-        val root = client.executeJson(httpRequest, id)
+        val root = client.executeJson(httpRequest, setting, id)
         MediaGenerationTask(
             id = root.string("task_id") ?: error("MiniMax response does not contain task_id"),
             provider = id,
@@ -59,7 +59,7 @@ class MiniMaxMediaGenerationProvider(
             setting,
             "${setting.baseUrl.trimEnd('/')}/query/video_generation/$taskId",
         ).get().build()
-        parseTask(client.executeJson(httpRequest, id))
+        parseTask(client.executeJson(httpRequest, setting, id))
     }
 
     internal fun buildCreateBody(
@@ -83,7 +83,8 @@ class MiniMaxMediaGenerationProvider(
                             put("type", "image_url")
                             put("image_url", buildJsonObject { put("url", input.url) })
                             put(
-                                "role", when (input.role) {
+                                "role",
+                                when (input.role) {
                                     ImageRole.FIRST_FRAME -> "first_frame"
                                     ImageRole.LAST_FRAME -> "last_frame"
                                     ImageRole.REFERENCE -> "reference_image"

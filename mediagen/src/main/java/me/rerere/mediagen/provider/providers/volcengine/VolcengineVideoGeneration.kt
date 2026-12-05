@@ -37,7 +37,7 @@ internal class VolcengineVideoGeneration(
             setting,
             "${setting.baseUrl.trimEnd('/')}/contents/generations/tasks",
         ).postJson(buildCreateBody(model, request)).build()
-        return parseTask(client.executeJson(httpRequest, id), model.modelId)
+        return parseTask(client.executeJson(httpRequest, setting, id), model.modelId)
     }
 
     suspend fun query(
@@ -49,7 +49,7 @@ internal class VolcengineVideoGeneration(
             setting,
             "${setting.baseUrl.trimEnd('/')}/contents/generations/tasks/$taskId",
         ).get().build()
-        return parseTask(client.executeJson(httpRequest, id), model.modelId)
+        return parseTask(client.executeJson(httpRequest, setting, id), model.modelId)
     }
 
     internal fun buildCreateBody(
@@ -73,7 +73,8 @@ internal class VolcengineVideoGeneration(
                             put("type", "image_url")
                             put("image_url", buildJsonObject { put("url", input.url) })
                             put(
-                                "role", when (input.role) {
+                                "role",
+                                when (input.role) {
                                     ImageRole.FIRST_FRAME -> "first_frame"
                                     ImageRole.LAST_FRAME -> "last_frame"
                                     ImageRole.REFERENCE -> "reference_image"

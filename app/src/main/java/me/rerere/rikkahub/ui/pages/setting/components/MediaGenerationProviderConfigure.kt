@@ -18,11 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import me.rerere.ai.provider.CustomHeader
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Add01
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.mediagen.model.MediaGenerationModel
 import me.rerere.mediagen.model.MediaKind
+import me.rerere.mediagen.provider.MediaGenerationCustomHeader
 import me.rerere.mediagen.provider.MediaGenerationProviderSetting
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.ui.components.ui.CardGroup
@@ -30,6 +32,7 @@ import me.rerere.rikkahub.ui.components.ui.CardGroupIcon
 import me.rerere.rikkahub.ui.components.ui.CardGroupValue
 import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceButtons
 import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceLabel
+import me.rerere.rikkahub.ui.pages.assistant.detail.CustomHeaders
 
 val MediaGenerationProviderSetting.typeName: String
     @Composable get() = when (this) {
@@ -61,6 +64,26 @@ private fun ConfigureColumn(
             .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 128.dp),
         content = content,
     )
+}
+
+@Composable
+fun MediaGenerationProviderAdvancedConfigure(
+    setting: MediaGenerationProviderSetting,
+    modifier: Modifier = Modifier,
+    onValueChange: (MediaGenerationProviderSetting) -> Unit
+) {
+    ConfigureColumn(modifier) {
+        CustomHeaders(
+            headers = setting.customHeaders.map { CustomHeader(it.name, it.value) },
+            onUpdate = { headers ->
+                onValueChange(
+                    setting.copyProvider(
+                        customHeaders = headers.map { MediaGenerationCustomHeader(it.name, it.value) }
+                    )
+                )
+            },
+        )
+    }
 }
 
 @Composable

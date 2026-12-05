@@ -15,6 +15,7 @@ import me.rerere.mediagen.model.MediaGenerationModel
 import me.rerere.mediagen.model.MediaGenerationRequest
 import me.rerere.mediagen.model.MediaGenerationStatus
 import me.rerere.mediagen.model.MediaKind
+import me.rerere.mediagen.provider.MediaGenerationCustomHeader
 import me.rerere.mediagen.provider.MediaGenerationManager
 import me.rerere.mediagen.provider.MediaGenerationProviderSetting
 import me.rerere.mediagen.provider.providers.MediaGenerationApiException
@@ -103,7 +104,12 @@ class OpenRouterMediaGenerationProviderTest {
             body(MediaGenerationRequest(prompt = "cat", watermark = false))
         }
         assertThrows(IllegalArgumentException::class.java) {
-            body(MediaGenerationRequest(prompt = "cat", inputs = listOf(MediaGenerationInput.Video("https://e.com/a.mp4"))))
+            body(
+                MediaGenerationRequest(
+                    prompt = "cat",
+                    inputs = listOf(MediaGenerationInput.Video("https://e.com/a.mp4"))
+                )
+            )
         }
     }
 
@@ -247,12 +253,18 @@ class OpenRouterMediaGenerationProviderTest {
         assertTrue(completed.outputs.all { it.mimeType == "video/mp4" })
         assertEquals(JsonPrimitive(0.25), completed.metadata["usage"]!!.jsonObject["cost"])
 
-        val failed = generation.parseTask(setting, parse("""{"id":"j","status":"failed","error":"Content policy violation"}"""))
+        val failed = generation.parseTask(
+            setting,
+            parse("""{"id":"j","status":"failed","error":"Content policy violation"}""")
+        )
         assertEquals(MediaGenerationStatus.FAILED, failed.status)
         assertEquals("Content policy violation", failed.error?.message)
         assertTrue(failed.outputs.isEmpty())
 
-        val expired = generation.parseTask(setting, parse("""{"id":"j","status":"expired","error":{"message":"too late"}}"""))
+        val expired = generation.parseTask(
+            setting,
+            parse("""{"id":"j","status":"expired","error":{"message":"too late"}}""")
+        )
         assertEquals(MediaGenerationStatus.EXPIRED, expired.status)
         assertEquals("too late", expired.error?.message)
         assertEquals(
@@ -271,7 +283,11 @@ class OpenRouterMediaGenerationProviderTest {
                     jsonResponse(request, """{"created":1,"data":[{"b64_json":"aGVsbG8=","media_type":"image/png"}]}""")
 
                 request.method == "POST" ->
-                    jsonResponse(request, """{"id":"job-1","polling_url":"/api/v1/videos/job-1","status":"pending"}""", 202)
+                    jsonResponse(
+                        request,
+                        """{"id":"job-1","polling_url":"/api/v1/videos/job-1","status":"pending"}""",
+                        202
+                    )
 
                 ++queries < 2 -> jsonResponse(request, """{"id":"job-1","status":"in_progress"}""")
 
@@ -281,7 +297,10 @@ class OpenRouterMediaGenerationProviderTest {
                 )
             }
         })
-        val setting = MediaGenerationProviderSetting.OpenRouter(apiKey = "key", baseUrl = "https://or.example.com/api/v1/")
+        val setting = MediaGenerationProviderSetting.OpenRouter(
+            apiKey = "key",
+            baseUrl = "https://or.example.com/api/v1/"
+        )
 
         assertEquals(setOf(MediaKind.IMAGE, MediaKind.VIDEO), setting.supportedKinds)
         val image = manager.generate(setting, imageModel, MediaGenerationRequest(prompt = "cat")).toList().single()
@@ -339,6 +358,58 @@ class OpenRouterMediaGenerationProviderTest {
             MediaGenerationProviderSetting.Volcengine(apiKey = "key")
                 .downloadHeaders("https://ark.cn-beijing.volces.com/api/v3/a.mp4")
                 .isEmpty()
+        )
+    }
+
+    @Test
+    fun customHeadersOverrideBuiltInHeadersOnEveryRequest() = runBlocking {
+        val requests = mutableListOf<Request>()
+        val manager = MediaGenerationManager(fakeClient(requests) { request ->
+            if (request.method == "POST") {
+                jsonResponse(request, """{"id":"job-1","polling_url":"/api/v1/videos/job-1","status":"pending"}""", 202)
+            } else {
+                jsonResponse(request, """{"id":"job-1","status":"in_progress"}""")
+            }
+        })
+        val setting = setting.copy(
+            customHeaders = listOf(
+                MediaGenerationCustomHeader("X-Relay-Token", "relay"),
+                MediaGenerationCustomHeader("authorization", "Bearer override"),
+                MediaGenerationCustomHeader(" ", "ignored"),
+            )
+        )
+
+        manager.create(setting, videoModel, MediaGenerationRequest(prompt = "cat")).getOrThrow()
+        manager.query(setting, videoModel, "job-1").getOrThrow()
+
+        assertEquals(2, requests.size)
+        requests.forEach { request ->
+            assertEquals("relay", request.header("X-Relay-Token"))
+            assertEquals(listOf("Bearer override"), request.headers("Authorization"))
+            assertEquals("RikkaHub", request.header("X-Title"))
+        }
+    }
+
+    @Test
+    fun downloadHeadersCarryCustomHeadersOnlyToTheApiHost() {
+        val setting = setting.copy(
+            customHeaders = listOf(
+                MediaGenerationCustomHeader("X-Relay-Token", "relay"),
+                MediaGenerationCustomHeader("AUTHORIZATION", "Bearer override"),
+            )
+        )
+
+        assertEquals(
+            mapOf("X-Relay-Token" to "relay", "AUTHORIZATION" to "Bearer override"),
+            setting.downloadHeaders("https://openrouter.ai/api/v1/videos/job-1/content?index=0"),
+        )
+        assertTrue(setting.downloadHeaders("https://storage.example.com/video.mp4").isEmpty())
+        assertEquals(
+            mapOf("X-Relay-Token" to "relay"),
+            MediaGenerationProviderSetting.Volcengine(
+                apiKey = "key",
+                customHeaders = listOf(MediaGenerationCustomHeader("X-Relay-Token", "relay")),
+            ).downloadHeaders("https://ark.cn-beijing.volces.com/api/v3/a.mp4"),
         )
     }
 }

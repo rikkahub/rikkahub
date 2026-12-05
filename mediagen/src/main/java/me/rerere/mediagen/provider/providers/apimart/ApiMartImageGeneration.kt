@@ -33,7 +33,7 @@ internal class ApiMartImageGeneration(
         // 本地图片要读出来编码成 data URI
         val body = withContext(Dispatchers.IO) { buildBody(model, request) }
         val httpRequest = setting.request("/images/generations").postJson(body).build()
-        return ApiMartMediaGenerationProvider.parseSubmission(client.executeJson(httpRequest, id), model)
+        return ApiMartMediaGenerationProvider.parseSubmission(client.executeJson(httpRequest, setting, id), model)
     }
 
     internal fun buildBody(

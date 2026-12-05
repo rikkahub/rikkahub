@@ -48,7 +48,7 @@ internal class AliyunImageGeneration(
             "${setting.resolvedBaseUrl()}/services/aigc/multimodal-generation/generation",
             setting.apiKey,
         ).postJson(body).build()
-        return parseTask(client.executeJson(httpRequest, id), model.modelId)
+        return parseTask(client.executeJson(httpRequest, setting, id), model.modelId)
     }
 
     internal fun buildBody(
