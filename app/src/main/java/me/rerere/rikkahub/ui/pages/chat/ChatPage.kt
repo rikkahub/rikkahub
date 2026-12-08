@@ -67,6 +67,7 @@ import kotlinx.coroutines.launch
 import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.ArrowLeft01
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.LeftToRightListBullet
 import me.rerere.hugeicons.stroke.Menu03
@@ -126,8 +127,10 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
     // 新会话发出第一条消息前，跟随抽屉当前选中的文件夹（#2133）
     val drawerVm: ChatDrawerVM = koinViewModel(viewModelStoreOwner = LocalContext.current as ComponentActivity)
     val selectedFolderId by drawerVm.selectedFolderId.collectAsStateWithLifecycle()
-    LaunchedEffect(selectedFolderId) {
-        vm.updateDraftFolder(selectedFolderId)
+    // IM 模式没有抽屉，新会话不归入任何文件夹
+    val imMode = navController.isImMode
+    LaunchedEffect(selectedFolderId, imMode) {
+        vm.updateDraftFolder(if (imMode) null else selectedFolderId)
     }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -186,6 +189,29 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
     }
 
     when {
+        // IM 模式下聊天页是从 Home 推进来的二级页面，不带抽屉
+        imMode -> {
+            ChatPageContent(
+                onStartVoiceMode = startVoiceMode,
+                inputState = inputState,
+                loadingJob = loadingJob,
+                processingStatus = processingStatus,
+                setting = setting,
+                conversation = conversation,
+                drawerState = drawerState,
+                navController = navController,
+                vm = vm,
+                chatListState = chatListState,
+                assistant = assistant,
+                currentChatModel = currentChatModel,
+                bigScreen = false,
+                imMode = true,
+                errors = errors,
+                onDismissError = { vm.dismissError(it) },
+                onClearAllErrors = { vm.clearAllErrors() },
+            )
+        }
+
         isBigScreen -> {
             PermanentNavigationDrawer(
                 drawerContent = {
@@ -264,6 +290,7 @@ private fun ChatPageContent(
     processingStatus: String? = null,
     setting: Settings,
     bigScreen: Boolean,
+    imMode: Boolean = false,
     conversation: Conversation,
     drawerState: DrawerState,
     navController: Navigator,
@@ -337,6 +364,7 @@ private fun ChatPageContent(
                     conversation = conversation,
                     bigScreen = bigScreen,
                     drawerState = drawerState,
+                    onBack = if (imMode) navController::popBackStack else null,
                     hazeState = hazeState,
                     showCapsuleBackground = listScrolledUnderTopBar,
                     onNewChat = {
@@ -510,7 +538,8 @@ private fun ChatPageContent(
                 showDeleteConfirm = false
                 scope.launch {
                     vm.deleteConversation(conversation).join()
-                    navigateToChatPage(navController)
+                    // IM 模式删完回到会话列表，经典模式开一个新会话
+                    if (imMode) navController.popBackStack() else navigateToChatPage(navController)
                 }
             },
             onDismiss = { showDeleteConfirm = false },
@@ -613,6 +642,7 @@ private fun TopBar(
     conversation: Conversation,
     drawerState: DrawerState,
     bigScreen: Boolean,
+    onBack: (() -> Unit)?,
     hazeState: HazeState,
     showCapsuleBackground: Boolean,
     onNewChat: () -> Unit,
@@ -630,7 +660,18 @@ private fun TopBar(
     TopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         navigationIcon = {
-            if (!bigScreen) {
+            if (onBack != null) {
+                ChatTopBarCapsule(
+                    hazeState = hazeState,
+                    displaySetting = settings.displaySetting,
+                    showBackground = showCapsuleBackground,
+                    modifier = Modifier.padding(start = 8.dp, end = 4.dp),
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(HugeIcons.ArrowLeft01, stringResource(R.string.back))
+                    }
+                }
+            } else if (!bigScreen) {
                 ChatTopBarCapsule(
                     hazeState = hazeState,
                     displaySetting = settings.displaySetting,

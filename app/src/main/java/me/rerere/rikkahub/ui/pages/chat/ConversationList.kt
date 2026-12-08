@@ -48,7 +48,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import android.content.Context
+import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
+import androidx.paging.insertSeparators
+import androidx.paging.map
 import androidx.paging.compose.itemKey
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.ConversationSortOrder
@@ -74,6 +78,55 @@ sealed class ConversationListItem {
         val conversation: Conversation
     ) : ConversationListItem()
 }
+
+/** 会话在列表里归入哪一天：按创建时间排序时以创建日期分组，否则以更新日期分组 */
+fun Conversation.sortDate(sortOrder: ConversationSortOrder): LocalDate {
+    val instant = when (sortOrder) {
+        ConversationSortOrder.UPDATE_TIME -> updateAt
+        ConversationSortOrder.CREATE_TIME -> createAt
+    }
+    return instant.atZone(ZoneId.systemDefault()).toLocalDate()
+}
+
+/** 日期分组标题：今天、昨天，更早的显示日期（跨年时带年份） */
+fun Context.conversationDateLabel(date: LocalDate): String {
+    val today = LocalDate.now()
+    return when (date) {
+        today -> getString(R.string.chat_page_today)
+        today.minusDays(1) -> getString(R.string.chat_page_yesterday)
+        else -> date.toLocalString(date.year != today.year)
+    }
+}
+
+/** 给按「置顶优先、再按时间」排好序的会话插入置顶标题和日期分组标题 */
+fun PagingData<Conversation>.withConversationHeaders(
+    sortOrder: ConversationSortOrder,
+    dateLabel: (LocalDate) -> String,
+): PagingData<ConversationListItem> = map { ConversationListItem.Item(it) }
+    .insertSeparators<ConversationListItem.Item, ConversationListItem> { before, after ->
+        when {
+            after == null -> null
+            after.conversation.isPinned -> {
+                if (before == null) ConversationListItem.PinnedHeader else null
+            }
+
+            else -> {
+                val afterDate = after.conversation.sortDate(sortOrder)
+                val sameGroup = before != null &&
+                    !before.conversation.isPinned &&
+                    before.conversation.sortDate(sortOrder) == afterDate
+                if (sameGroup) {
+                    null
+                } else {
+                    ConversationListItem.DateHeader(
+                        date = afterDate,
+                        label = dateLabel(afterDate),
+                        sortOrder = sortOrder,
+                    )
+                }
+            }
+        }
+    }
 
 @Composable
 fun ColumnScope.ConversationList(
