@@ -37,7 +37,10 @@ data class Conversation(
     // 所属文件夹（助手内分组），null 表示未归入任何文件夹
     val folderId: Uuid? = null,
     @Transient
-    val newConversation: Boolean = false
+    val newConversation: Boolean = false,
+    // 列表查询带出的最后一条消息摘要，只读；保存时会按 messageNodes 重新计算，不读这个字段
+    @Transient
+    val preview: String = "",
 ) {
     val files: List<Uri>
         get() = messageNodes
@@ -258,3 +261,31 @@ internal fun UIMessagePart.mapLocalFileUrls(transform: (String) -> String): UIMe
         else -> this
     }
 }
+
+private const val PREVIEW_MAX_LENGTH = 100
+
+// 摘要里不需要的 Markdown 标记：代码围栏、行内代码、粗体/删除线、标题和引用的前缀、链接和图片
+private val PreviewMarkdownNoise =
+    Regex("""```[\w-]*|`|\*\*|__|~~|^\s{0,3}#{1,6}\s+|^\s{0,3}>\s?|!?\[([^\]]*)]\([^)]*\)""", RegexOption.MULTILINE)
+private val PreviewWhitespace = Regex("""\s+""")
+
+/**
+ * 会话列表显示的最后一条消息摘要：从最新的消息往前，取第一条有文字的用户或助手消息，
+ * 去掉常见的 Markdown 标记并压成一行。还在思考、只有工具调用或图片的消息会被跳过。
+ */
+fun conversationPreview(messagesNewestFirst: Sequence<UIMessage>): String = messagesNewestFirst
+    .filter { (it.role == MessageRole.USER || it.role == MessageRole.ASSISTANT) && !it.isContextCheckpoint }
+    .map { it.toText().toPreviewLine() }
+    .firstOrNull { it.isNotEmpty() }
+    .orEmpty()
+
+/** 按当前选中的分支算出的最后一条消息摘要 */
+fun Conversation.computePreview(): String = conversationPreview(
+    messageNodes.asReversed().asSequence().mapNotNull { it.messages.getOrNull(it.selectIndex) }
+)
+
+private fun String.toPreviewLine(): String = take(PREVIEW_MAX_LENGTH * 20)
+    .replace(PreviewMarkdownNoise) { it.groupValues[1] }
+    .replace(PreviewWhitespace, " ")
+    .trim()
+    .take(PREVIEW_MAX_LENGTH)

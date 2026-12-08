@@ -194,8 +194,13 @@ private fun ConversationRow(
                 )
             },
             supportingContent = {
+                // 头像已经能看出是哪个助手，第二行优先显示最后一条消息；还没有消息时显示助手名
                 Text(
-                    text = if (generating) "正在回复…" else assistantName,
+                    text = when {
+                        generating -> "正在回复…"
+                        conversation.preview.isNotEmpty() -> conversation.preview
+                        else -> assistantName
+                    },
                     color = if (generating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
