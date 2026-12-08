@@ -14,6 +14,7 @@ export interface DisplaySetting {
   codeBlockAutoWrap: boolean;
   codeBlockAutoCollapse: boolean;
   showLineNumbers: boolean;
+  enableLatexRendering: boolean;
   sendOnEnter: boolean;
   chatScrollMode: "pin_message" | "follow_reply";
   fontSizeRatio: number;

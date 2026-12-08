@@ -17,6 +17,10 @@ import "katex/dist/contrib/mhchem.mjs";
 import "./markdown.css";
 import "streamdown/styles.css";
 
+type RehypePlugins = React.ComponentProps<typeof Streamdown>["rehypePlugins"];
+
+const REMARK_PLUGINS = [remarkGfm, remarkMath];
+
 // Regex patterns for preprocessing
 const INLINE_LATEX_REGEX = /\\\((.+?)\\\)/g;
 const BLOCK_LATEX_REGEX = /\\\[(.+?)\\\]/gs;
@@ -87,6 +91,12 @@ export default function Markdown({
   const { t } = useTranslation("markdown");
   const workbench = useOptionalWorkbench();
   const displaySetting = useSettingsStore((state) => state.settings?.displaySetting);
+  // 与 App 端一致：关闭 LaTeX 渲染时仍解析公式语法，但不交给 KaTeX，而是以等宽字体显示源码
+  const enableLatex = displaySetting?.enableLatexRendering ?? true;
+  const rehypePlugins = React.useMemo<RehypePlugins>(
+    () => (enableLatex ? [[rehypeKatex, { trust: true, strict: false }], rehypeRaw] : [rehypeRaw]),
+    [enableLatex],
+  );
   const processedContent = React.useMemo(() => preProcess(content), [content]);
   const handlePreviewCode = React.useCallback(
     (language: string, code: string) => {
@@ -112,16 +122,27 @@ export default function Markdown({
   return (
     <div className={cn("markdown", className)}>
       <Streamdown
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[[rehypeKatex, { trust: true, strict: false }], rehypeRaw]}
+        remarkPlugins={REMARK_PLUGINS}
+        rehypePlugins={rehypePlugins}
         plugins={{ cjk: cjk }}
-        animated={{ animation: "fadeIn", sep: 'word', duration: 150 }}
+        animated={{ animation: "fadeIn", sep: "word", duration: 150 }}
         isAnimating={isAnimating}
-        controls={{code: false, mermaid: false}}
+        controls={{ code: false, mermaid: false }}
         components={{
           pre: ({ children }) => <>{children}</>,
           code: ({ className, children, ...props }) => {
-            const match = /language-([A-Za-z0-9_-]+)/.exec(className || "");
+            // 未启用 KaTeX 时 remark-math 输出的公式节点：行内公式按行内代码显示，块级公式按 latex 代码块显示
+            if (className?.includes("math-inline")) {
+              return (
+                <code className="inline-code" {...props}>
+                  {children}
+                </code>
+              );
+            }
+            const isMathDisplay = className?.includes("math-display") ?? false;
+            const match = isMathDisplay
+              ? ["", "latex"]
+              : /language-([A-Za-z0-9_-]+)/.exec(className || "");
             const code = String(children).replace(/\n$/, "");
             const isBlock = code.includes("\n");
 
