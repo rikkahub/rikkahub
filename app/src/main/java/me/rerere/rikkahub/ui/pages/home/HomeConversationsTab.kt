@@ -33,7 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -194,14 +197,30 @@ private fun ConversationRow(
                 )
             },
             supportingContent = {
-                // 头像已经能看出是哪个助手，第二行优先显示最后一条消息；还没有消息时显示助手名
+                // 「助手名: 最后一条消息」；正在回复时消息换成提示，还没有消息时只显示助手名
+                val nameColor = MaterialTheme.colorScheme.onSurface
+                val generatingColor = MaterialTheme.colorScheme.primary
+                val text = remember(assistantName, conversation.preview, generating, nameColor, generatingColor) {
+                    buildAnnotatedString {
+                        val message = if (generating) "正在回复…" else conversation.preview
+                        if (message.isEmpty()) {
+                            append(assistantName)
+                            return@buildAnnotatedString
+                        }
+                        withStyle(SpanStyle(color = nameColor, fontWeight = FontWeight.Medium)) {
+                            append(assistantName)
+                            append(": ")
+                        }
+                        if (generating) {
+                            withStyle(SpanStyle(color = generatingColor)) { append(message) }
+                        } else {
+                            append(message)
+                        }
+                    }
+                }
                 Text(
-                    text = when {
-                        generating -> "正在回复…"
-                        conversation.preview.isNotEmpty() -> conversation.preview
-                        else -> assistantName
-                    },
-                    color = if (generating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = text,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
