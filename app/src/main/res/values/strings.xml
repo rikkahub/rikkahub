@@ -1940,4 +1940,6 @@
   <string name="setting_display_page_chain_of_thought_style_text">Text</string>
   <string name="chain_of_thought_summary_tools">Tools used: %1$d</string>
   <string name="chain_of_thought_summary_steps">Steps: %1$d</string>
+  <string name="setting_display_page_swipe_to_conversation_map_title">Swipe Left for Conversation Map</string>
+  <string name="setting_display_page_swipe_to_conversation_map_desc">Swipe left on the chat page to open the conversation map. Turn off to avoid opening it by accident while scrolling formulas or code</string>
 </resources>

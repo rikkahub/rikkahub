@@ -1940,4 +1940,6 @@
   <string name="setting_display_page_chain_of_thought_style_text">ข้อความ</string>
   <string name="chain_of_thought_summary_tools">เครื่องมือที่ใช้: %1$d</string>
   <string name="chain_of_thought_summary_steps">ขั้นตอน: %1$d</string>
+  <string name="setting_display_page_swipe_to_conversation_map_title">ปัดไปทางซ้ายเพื่อดูแผนผังบทสนทนา</string>
+  <string name="setting_display_page_swipe_to_conversation_map_desc">ปัดซ้ายบนหน้าแชทเพื่อเปิดแผนผังบทสนทนา ปิดเพื่อหลีกเลี่ยงการเปิดโดยไม่ตั้งใจขณะเลื่อนสูตรหรือโค้ด</string>
 </resources>

@@ -1938,4 +1938,6 @@
   <string name="setting_display_page_chain_of_thought_style_text">Text</string>
   <string name="chain_of_thought_summary_tools">Verwendete Tools: %1$d</string>
   <string name="chain_of_thought_summary_steps">Schritte: %1$d</string>
+  <string name="setting_display_page_swipe_to_conversation_map_title">Nach links wischen für Konversationskarte</string>
+  <string name="setting_display_page_swipe_to_conversation_map_desc">Wische auf der Chat-Seite nach links, um die Konversationskarte zu öffnen. Deaktiviere dies, um zu vermeiden, dass sie beim Scrollen durch Formeln oder Code versehentlich geöffnet wird</string>
 </resources>

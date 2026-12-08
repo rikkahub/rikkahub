@@ -1940,4 +1940,6 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="setting_display_page_chain_of_thought_style_text">텍스트</string>
   <string name="chain_of_thought_summary_tools">사용된 도구: %1$d</string>
   <string name="chain_of_thought_summary_steps">단계: %1$d</string>
+  <string name="setting_display_page_swipe_to_conversation_map_title">왼쪽으로 스와이프하여 대화 맵 보기</string>
+  <string name="setting_display_page_swipe_to_conversation_map_desc">채팅 페이지에서 왼쪽으로 스와이프하면 대화 맵이 열립니다. 수식이나 코드를 스크롤할 때 실수로 열리지 않게 하려면 끄세요</string>
 </resources>

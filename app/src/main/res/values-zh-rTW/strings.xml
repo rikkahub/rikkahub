@@ -1938,4 +1938,6 @@
   <string name="setting_display_page_chain_of_thought_style_text">文字</string>
   <string name="chain_of_thought_summary_tools">調用了 %1$d 個工具</string>
   <string name="chain_of_thought_summary_steps">%1$d 個步驟</string>
+  <string name="setting_display_page_swipe_to_conversation_map_title">左滑進入對話地圖</string>
+  <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天頁面向左滑動即可開啟對話地圖。關閉此功能可避免在捲動公式或程式碼時不小心開啟</string>
 </resources>
