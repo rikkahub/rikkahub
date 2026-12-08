@@ -1935,4 +1935,9 @@
   <string name="setting_display_page_chat_scroll_mode_desc">Оставляйте сообщение вверху или прокручивайте вместе с ответом</string>
   <string name="setting_display_page_chat_scroll_mode_pin">Закрепить моё сообщение</string>
   <string name="setting_display_page_chat_scroll_mode_follow">Следовать за ответом</string>
+  <string name="setting_display_page_chain_of_thought_style_title">Стиль размышлений &amp; шагов инструментов</string>
+  <string name="setting_display_page_chain_of_thought_style_card">Карточка</string>
+  <string name="setting_display_page_chain_of_thought_style_text">Текст</string>
+  <string name="chain_of_thought_summary_tools">Использовано инструментов: %1$d</string>
+  <string name="chain_of_thought_summary_steps">Шаги: %1$d</string>
 </resources>

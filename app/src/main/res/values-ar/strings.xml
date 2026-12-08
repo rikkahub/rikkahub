@@ -1933,4 +1933,9 @@
   <string name="setting_display_page_chat_scroll_mode_desc">أبقِ رسالتك في الأعلى، أو تابع الرد بالتمرير</string>
   <string name="setting_display_page_chat_scroll_mode_pin">تثبيت رسالتي</string>
   <string name="setting_display_page_chat_scroll_mode_follow">متابعة الرد</string>
+  <string name="setting_display_page_chain_of_thought_style_title">نمط التفكير &amp; خطوات الأدوات</string>
+  <string name="setting_display_page_chain_of_thought_style_card">بطاقة</string>
+  <string name="setting_display_page_chain_of_thought_style_text">نص</string>
+  <string name="chain_of_thought_summary_tools">الأدوات المستخدمة: %1$d</string>
+  <string name="chain_of_thought_summary_steps">الخطوات: %1$d</string>
 </resources>

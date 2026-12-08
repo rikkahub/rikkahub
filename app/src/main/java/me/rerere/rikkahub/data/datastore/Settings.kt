@@ -148,6 +148,17 @@ enum class ConversationSortOrder {
 }
 
 @Serializable
+enum class ChainOfThoughtStyle {
+    // 卡片包裹，步骤之间用时间线串起来
+    @SerialName("card")
+    CARD,
+
+    // 无容器，步骤以图标 + 文字平铺在消息流里
+    @SerialName("text")
+    TEXT,
+}
+
+@Serializable
 data class DisplaySetting(
     val userAvatar: Avatar = Avatar.Dummy,
     val userNickname: String = "",
@@ -161,6 +172,7 @@ data class DisplaySetting(
     val showTokenUsage: Boolean = true,
     val showThinkingContent: Boolean = true,
     val autoCloseThinking: Boolean = true,
+    val chainOfThoughtStyle: ChainOfThoughtStyle = ChainOfThoughtStyle.CARD,
     val updateCheckDisabledUntilEpochMillis: Long = 0L,
     val showMessageJumper: Boolean = true,
     val messageJumperOnLeft: Boolean = false,

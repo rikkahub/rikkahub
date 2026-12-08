@@ -1933,4 +1933,9 @@
   <string name="setting_display_page_chat_scroll_mode_desc">Deine Nachricht oben halten oder mit der Antwort mitscrollen</string>
   <string name="setting_display_page_chat_scroll_mode_pin">Meine Nachricht anheften</string>
   <string name="setting_display_page_chat_scroll_mode_follow">Antwort folgen</string>
+  <string name="setting_display_page_chain_of_thought_style_title">Stil für Denken &amp; Tool-Schritte</string>
+  <string name="setting_display_page_chain_of_thought_style_card">Karte</string>
+  <string name="setting_display_page_chain_of_thought_style_text">Text</string>
+  <string name="chain_of_thought_summary_tools">Verwendete Tools: %1$d</string>
+  <string name="chain_of_thought_summary_steps">Schritte: %1$d</string>
 </resources>

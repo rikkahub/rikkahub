@@ -1937,4 +1937,9 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_display_page_chat_scroll_mode_desc">将你的消息固定在顶部，或跟随回复一起滚动</string>
   <string name="setting_display_page_chat_scroll_mode_pin">置顶我的消息</string>
   <string name="setting_display_page_chat_scroll_mode_follow">跟随回复</string>
+  <string name="setting_display_page_chain_of_thought_style_title">思考与工具步骤样式</string>
+  <string name="setting_display_page_chain_of_thought_style_card">卡片</string>
+  <string name="setting_display_page_chain_of_thought_style_text">文本</string>
+  <string name="chain_of_thought_summary_tools">调用了 %1$d 个工具</string>
+  <string name="chain_of_thought_summary_steps">%1$d 个步骤</string>
 </resources>

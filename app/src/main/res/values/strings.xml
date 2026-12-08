@@ -1935,4 +1935,9 @@
   <string name="setting_display_page_chat_scroll_mode_desc">Keep your message at the top, or scroll along with the reply</string>
   <string name="setting_display_page_chat_scroll_mode_pin">Pin my message</string>
   <string name="setting_display_page_chat_scroll_mode_follow">Follow reply</string>
+  <string name="setting_display_page_chain_of_thought_style_title">Thinking &amp; tool steps style</string>
+  <string name="setting_display_page_chain_of_thought_style_card">Card</string>
+  <string name="setting_display_page_chain_of_thought_style_text">Text</string>
+  <string name="chain_of_thought_summary_tools">Tools used: %1$d</string>
+  <string name="chain_of_thought_summary_steps">Steps: %1$d</string>
 </resources>

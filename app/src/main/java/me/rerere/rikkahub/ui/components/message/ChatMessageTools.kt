@@ -17,7 +17,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -62,6 +61,16 @@ import me.rerere.rikkahub.ui.components.message.tools.ToolUIContext
 import me.rerere.rikkahub.ui.components.message.tools.ToolUIRegistry
 import me.rerere.rikkahub.ui.components.richtext.ZoomableAsyncImage
 import me.rerere.rikkahub.ui.components.ui.ChainOfThoughtScope
+import me.rerere.ai.ui.ServerToolStatus
+import kotlinx.serialization.json.JsonNull
+import me.rerere.common.http.jsonObjectOrNull
+import me.rerere.hugeicons.stroke.AlertCircle
+import me.rerere.rikkahub.data.datastore.ChainOfThoughtStyle
+import me.rerere.rikkahub.ui.components.ui.StepContentBlock
+import me.rerere.rikkahub.ui.components.ui.stepIconTint
+import me.rerere.rikkahub.ui.components.ui.stepLabelColor
+import me.rerere.rikkahub.ui.components.ui.stepLabelMaxLines
+import me.rerere.rikkahub.ui.components.ui.stepLabelTextStyle
 import me.rerere.rikkahub.ui.modifier.shimmer
 import me.rerere.rikkahub.utils.JsonInstant
 import me.rerere.ui.components.DotLoading
@@ -73,26 +82,27 @@ import kotlin.time.DurationUnit
 @Composable
 fun ChainOfThoughtScope.ChatMessageServerToolStep(tool: UIMessagePart.ServerTool) {
     val loading = !tool.isFinished
+    val failed = tool.status == ServerToolStatus.FAILED
     ChainOfThoughtStep(
         icon = {
             if (loading) {
                 DotLoading(size = 10.dp)
             } else {
                 Icon(
-                    imageVector = HugeIcons.Tools,
+                    imageVector = if (failed && style == ChainOfThoughtStyle.TEXT) HugeIcons.AlertCircle else HugeIcons.Tools,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = LocalContentColor.current.copy(alpha = 0.7f),
+                    tint = stepIconTint(failed = failed),
                 )
             }
         },
         label = {
             Text(
                 text = stringResource(R.string.chat_message_tool_call_generic, tool.toolName),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.secondary,
+                style = stepLabelTextStyle,
+                color = stepLabelColor(failed = failed),
                 modifier = Modifier.shimmer(isLoading = loading),
-                maxLines = 2,
+                maxLines = stepLabelMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         },
@@ -108,24 +118,26 @@ fun ChainOfThoughtScope.ChatMessageNoticeStep(notice: UIMessagePart.Notice) {
                 imageVector = HugeIcons.Notification01,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
-                tint = LocalContentColor.current.copy(alpha = 0.7f),
+                tint = stepIconTint(),
             )
         },
         label = {
             Text(
                 text = notice.title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.secondary,
-                maxLines = 2,
+                style = stepLabelTextStyle,
+                color = stepLabelColor(),
+                maxLines = stepLabelMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         },
         content = {
-            Text(
-                text = notice.text,
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            StepContentBlock {
+                Text(
+                    text = notice.text,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         },
     )
 }
@@ -170,18 +182,25 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
 
     var showResult by remember { mutableStateOf(false) }
     var showDenyDialog by remember { mutableStateOf(false) }
-    var expanded by remember { mutableStateOf(true) }
+    // 文本样式的步骤内容默认收起
+    var expanded by remember { mutableStateOf(style == ChainOfThoughtStyle.CARD) }
     val isPending = tool.isPending
     val isDenied = tool.approvalState is ToolApprovalState.Denied
+    // 执行出错（含被拒绝）时输出是带 error 字段的 JSON，见 AgentLoop 的 errorOutput
+    val failed = isDenied || outputJson?.jsonObjectOrNull?.get("error").let { it != null && it !is JsonNull }
     val images = tool.output.filterIsInstance<UIMessagePart.Image>()
     val duration = rememberToolDuration(tool, loading)
 
     // 摘要由注册的渲染器决定; 图片输出与拒绝原因为所有工具通用
     val hasExtraContent = renderer.hasSummary(context) || isDenied || images.isNotEmpty()
+    // 行点击固定用来打开详情，没有地方切换展开，文本样式下普通摘要就一直收起；
+    // 但等待审批（要看清批准的是什么）、被拒绝（拒绝原因）、有图片输出时必须直接显示
+    val alwaysShowContent = isPending || isDenied || images.isNotEmpty()
 
     ControlledChainOfThoughtStep(
         expanded = expanded,
         onExpandedChange = { expanded = it },
+        contentVisible = expanded || alwaysShowContent,
         icon = {
             if (loading) {
                 DotLoading(
@@ -189,20 +208,24 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
                 )
             } else {
                 Icon(
-                    imageVector = renderer.icon(context),
+                    imageVector = if (failed && style == ChainOfThoughtStyle.TEXT) {
+                        HugeIcons.AlertCircle
+                    } else {
+                        renderer.icon(context)
+                    },
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = LocalContentColor.current.copy(alpha = 0.7f)
+                    tint = stepIconTint(failed = failed),
                 )
             }
         },
         label = {
             Text(
                 text = renderer.title(context),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.secondary,
+                style = stepLabelTextStyle,
+                color = stepLabelColor(failed = failed),
                 modifier = Modifier.shimmer(isLoading = loading),
-                maxLines = 2,
+                maxLines = stepLabelMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         },
@@ -238,7 +261,7 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
                 Text(
                     text = duration.toString(DurationUnit.SECONDS, 1),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = stepLabelColor(),
                     modifier = Modifier.shimmer(isLoading = loading),
                 )
             }
@@ -368,7 +391,8 @@ private fun ChainOfThoughtScope.AskUserToolStep(
 
     val firstQuestion = questions.firstOrNull()?.question ?: "..."
 
-    var expanded by remember { mutableStateOf(true) }
+    // 等待回答时必须展开，否则看不到问题和输入框
+    var expanded by remember { mutableStateOf(style == ChainOfThoughtStyle.CARD || isPending) }
 
     ControlledChainOfThoughtStep(
         expanded = expanded,
@@ -381,7 +405,7 @@ private fun ChainOfThoughtScope.AskUserToolStep(
                     imageVector = HugeIcons.BubbleChatQuestion,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = LocalContentColor.current.copy(alpha = 0.7f)
+                    tint = stepIconTint(),
                 )
             }
         },
@@ -391,10 +415,10 @@ private fun ChainOfThoughtScope.AskUserToolStep(
                     R.string.chat_message_tool_ask_questions,
                     questions.size
                 ),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.secondary,
+                style = stepLabelTextStyle,
+                color = stepLabelColor(),
                 modifier = Modifier.shimmer(isLoading = loading),
-                maxLines = 2,
+                maxLines = stepLabelMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         },

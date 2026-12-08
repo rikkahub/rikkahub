@@ -1935,4 +1935,9 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="setting_display_page_chat_scroll_mode_desc">메시지를 상단에 유지하거나 답변과 함께 스크롤합니다</string>
   <string name="setting_display_page_chat_scroll_mode_pin">내 메시지 고정</string>
   <string name="setting_display_page_chat_scroll_mode_follow">응답 따라가기</string>
+  <string name="setting_display_page_chain_of_thought_style_title">사고 및 도구 단계 스타일</string>
+  <string name="setting_display_page_chain_of_thought_style_card">카드</string>
+  <string name="setting_display_page_chain_of_thought_style_text">텍스트</string>
+  <string name="chain_of_thought_summary_tools">사용된 도구: %1$d</string>
+  <string name="chain_of_thought_summary_steps">단계: %1$d</string>
 </resources>
