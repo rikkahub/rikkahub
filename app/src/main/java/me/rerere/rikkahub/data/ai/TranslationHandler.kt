@@ -44,7 +44,7 @@ class TranslationHandler(
             // Use regular translation with prompt
             val prompt = settings.translatePrompt.applyPlaceholders(
                 "source_text" to sourceText,
-                "target_lang" to targetLanguage.toString(),
+                "target_lang" to targetLanguage.getDisplayName(Locale.ENGLISH),
             )
 
             var messages = listOf(UIMessage.user(prompt))
