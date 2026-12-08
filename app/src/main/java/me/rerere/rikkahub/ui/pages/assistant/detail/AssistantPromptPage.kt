@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -164,9 +164,12 @@ private fun AssistantPromptContent(
     ) {
         CardGroup {
             formItem {
-                val systemPromptValue = rememberTextFieldState(
-                    initialText = assistant.systemPrompt,
-                )
+                // 不使用 rememberTextFieldState：它会把整段文本和撤销历史写进 saved state，
+                // 提示词过大时切后台会触发 TransactionTooLargeException。
+                // 内容已通过 onUpdate 持久化，无需再走 saved state。
+                val systemPromptValue = remember {
+                    TextFieldState(initialText = assistant.systemPrompt)
+                }
                 LaunchedEffect(Unit) {
                     snapshotFlow { systemPromptValue.text }.collect {
                         onUpdate(
