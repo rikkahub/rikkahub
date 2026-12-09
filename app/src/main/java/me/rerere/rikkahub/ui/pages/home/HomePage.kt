@@ -75,6 +75,7 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
     val navController = LocalNavController.current
     val settings = LocalSettings.current
     var tab by rememberSaveable { mutableStateOf(HomeTab.Conversations) }
+    var showAssistantPicker by rememberSaveable { mutableStateOf(false) }
     val generatingIds by vm.generatingIds.collectAsStateWithLifecycle()
     // 宽屏并排时高亮右侧正在显示的会话
     val selectedId = if (isHomeTwoPane()) navController.currentChat?.id else null
@@ -147,13 +148,31 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
                 selected = tab,
                 generatingCount = generatingIds.size,
                 onSelect = { tab = it },
-                // 新会话用当前助手（即最近打开的会话所属的助手）
-                onNewChat = { navigateToChatPage(navController) },
+                // 会话不按助手区分，新建前先选助手；只有一个助手时不用选
+                onNewChat = {
+                    val only = settings.assistants.singleOrNull()
+                    if (only != null) {
+                        vm.startChatWith(only) { navigateToChatPage(navController) }
+                    } else {
+                        showAssistantPicker = true
+                    }
+                },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = innerPadding.calculateBottomPadding() + FloatingToolbarDefaults.ScreenOffset),
             )
         }
+    }
+
+    if (showAssistantPicker) {
+        NewChatAssistantSheet(
+            settings = settings,
+            onSelect = { assistant ->
+                showAssistantPicker = false
+                vm.startChatWith(assistant) { navigateToChatPage(navController) }
+            },
+            onDismiss = { showAssistantPicker = false },
+        )
     }
 }
 

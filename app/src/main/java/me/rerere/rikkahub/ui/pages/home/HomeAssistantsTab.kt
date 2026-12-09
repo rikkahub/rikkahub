@@ -63,7 +63,7 @@ private val AssistantShapes = listOf(
     MaterialShapes.Gem,
 )
 
-private fun Assistant.expressiveShape() = AssistantShapes[(id.hashCode() and Int.MAX_VALUE) % AssistantShapes.size]
+internal fun Assistant.expressiveShape() = AssistantShapes[(id.hashCode() and Int.MAX_VALUE) % AssistantShapes.size]
 
 /** 助手 tab：卡片网格，点一下用这个助手开新会话 */
 @Composable
@@ -77,11 +77,7 @@ fun AssistantsTab(
     // 存 tag 的字符串形式，rememberSaveable 才能直接保存
     var selectedTagIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val assistants = remember(settings.assistants, selectedTagIds) {
-        if (selectedTagIds.isEmpty()) {
-            settings.assistants
-        } else {
-            settings.assistants.filter { assistant -> assistant.tags.any { it.toString() in selectedTagIds } }
-        }
+        settings.assistants.filterByTags(selectedTagIds)
     }
 
     LazyVerticalGrid(
@@ -94,23 +90,12 @@ fun AssistantsTab(
     ) {
         if (settings.assistantTags.isNotEmpty()) {
             item(key = "tags", span = { GridItemSpan(maxLineSpan) }, contentType = "tags") {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                AssistantTagFilter(
+                    settings = settings,
+                    selectedTagIds = selectedTagIds,
+                    onChange = { selectedTagIds = it },
                     contentPadding = PaddingValues(bottom = 8.dp),
-                ) {
-                    items(settings.assistantTags, key = { it.id }) { tag ->
-                        val id = tag.id.toString()
-                        // 选中时按钮从胶囊变成圆角方形
-                        ToggleButton(
-                            checked = id in selectedTagIds,
-                            onCheckedChange = { checked ->
-                                selectedTagIds = if (checked) selectedTagIds + id else selectedTagIds - id
-                            },
-                        ) {
-                            Text(tag.name)
-                        }
-                    }
-                }
+                )
             }
         }
 
@@ -122,6 +107,38 @@ fun AssistantsTab(
                 onEdit = { onEdit(assistant) },
                 modifier = Modifier.animateItem(),
             )
+        }
+    }
+}
+
+/** 按标签筛选助手，[tagIds] 为空时不筛选 */
+internal fun List<Assistant>.filterByTags(tagIds: List<String>): List<Assistant> =
+    if (tagIds.isEmpty()) this else filter { assistant -> assistant.tags.any { it.toString() in tagIds } }
+
+/** 助手标签筛选条：可多选，选中时按钮从胶囊变成圆角方形 */
+@Composable
+internal fun AssistantTagFilter(
+    settings: Settings,
+    selectedTagIds: List<String>,
+    onChange: (List<String>) -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+) {
+    LazyRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = contentPadding,
+    ) {
+        items(settings.assistantTags, key = { it.id }) { tag ->
+            val id = tag.id.toString()
+            ToggleButton(
+                checked = id in selectedTagIds,
+                onCheckedChange = { checked ->
+                    onChange(if (checked) selectedTagIds + id else selectedTagIds - id)
+                },
+            ) {
+                Text(tag.name)
+            }
         }
     }
 }
