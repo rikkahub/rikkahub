@@ -27,6 +27,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -113,7 +116,9 @@ import me.rerere.rikkahub.ui.pages.log.LogPage
 import me.rerere.rikkahub.ui.pages.mediacreation.MediaCreationPage
 import me.rerere.rikkahub.ui.pages.mediacreation.MediaCreationSessionsPage
 import me.rerere.rikkahub.ui.pages.search.SearchPage
+import me.rerere.rikkahub.ui.pages.home.HomeDetailPlaceholder
 import me.rerere.rikkahub.ui.pages.home.HomePage
+import me.rerere.rikkahub.ui.pages.home.homePaneDirective
 import me.rerere.rikkahub.ui.pages.home.ProfilePage
 import me.rerere.rikkahub.ui.pages.setting.SettingAboutPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesPage
@@ -314,6 +319,11 @@ class RouteActivity : ComponentActivity() {
 
         val backStack = rememberNavBackStack(startScreen)
         val imMode by remember(backStack) { derivedStateOf { backStack.firstOrNull() == Screen.Home } }
+        // IM 模式宽屏时首页和聊天页并排；返回键先关掉右侧的会话，和手机上从聊天页返回首页一致
+        val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
+            backNavigationBehavior = BackNavigationBehavior.PopLatest,
+            directive = homePaneDirective(),
+        )
         SideEffect {
             navStack = backStack
             while (pendingIntents.isNotEmpty()) {
@@ -344,6 +354,7 @@ class RouteActivity : ComponentActivity() {
                             rememberViewModelStoreNavEntryDecorator(),
                         ),
                         modifier = Modifier.fillMaxSize(),
+                        sceneStrategies = listOf(listDetailStrategy),
                         // 同一帧内连续两次返回时 NavDisplay 的返回状态还没更新，会多回调一次，不加判断会把栈弹空
                         onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                         transitionSpec = {
@@ -363,9 +374,10 @@ class RouteActivity : ComponentActivity() {
                         },
                         entryProvider = entryProvider {
                             entry<Screen.Chat>(
-                                // 经典模式下聊天页是栈底，切换会话用淡入淡出；IM 模式下它是从 Home 推进来的二级页面
+                                // 经典模式下聊天页是栈底，切换会话用淡入淡出；
+                                // IM 模式下它是从 Home 推进来的二级页面，宽屏时作为 Home 右侧的详情栏
                                 metadata = if (imMode) {
-                                    emptyMap()
+                                    ListDetailSceneStrategy.detailPane()
                                 } else {
                                     NavDisplay.transitionSpec { fadeIn() togetherWith fadeOut() } +
                                         NavDisplay.popTransitionSpec { fadeIn() togetherWith fadeOut() }
@@ -379,7 +391,11 @@ class RouteActivity : ComponentActivity() {
                                 )
                             }
 
-                            entry<Screen.Home> {
+                            entry<Screen.Home>(
+                                metadata = ListDetailSceneStrategy.listPane(
+                                    detailPlaceholder = { HomeDetailPlaceholder() },
+                                ),
+                            ) {
                                 HomePage()
                             }
 

@@ -99,6 +99,7 @@ import me.rerere.rikkahub.ui.context.Navigator
 import me.rerere.rikkahub.ui.hooks.ChatInputState
 import me.rerere.rikkahub.ui.hooks.EditStateContent
 import me.rerere.rikkahub.ui.hooks.useEditState
+import me.rerere.rikkahub.ui.pages.home.isHomeTwoPane
 import me.rerere.rikkahub.utils.base64Decode
 import me.rerere.rikkahub.utils.navigateToChatPage
 import org.koin.androidx.compose.koinViewModel
@@ -189,7 +190,7 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
     }
 
     when {
-        // IM 模式下聊天页是从 Home 推进来的二级页面，不带抽屉
+        // IM 模式下聊天页是从 Home 推进来的二级页面，不带抽屉；宽屏时它在首页右侧，不需要返回按钮
         imMode -> {
             ChatPageContent(
                 onStartVoiceMode = startVoiceMode,
@@ -204,7 +205,7 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
                 chatListState = chatListState,
                 assistant = assistant,
                 currentChatModel = currentChatModel,
-                bigScreen = false,
+                bigScreen = isHomeTwoPane(),
                 imMode = true,
                 errors = errors,
                 onDismissError = { vm.dismissError(it) },
@@ -364,7 +365,7 @@ private fun ChatPageContent(
                     conversation = conversation,
                     bigScreen = bigScreen,
                     drawerState = drawerState,
-                    onBack = if (imMode) navController::popBackStack else null,
+                    onBack = if (imMode && !bigScreen) navController::popBackStack else null,
                     hazeState = hazeState,
                     showCapsuleBackground = listScrolledUnderTopBar,
                     onNewChat = {

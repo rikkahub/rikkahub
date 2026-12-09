@@ -34,6 +34,9 @@ class Navigator(private val backStack: MutableList<NavKey>) {
     /** IM 模式下 [Screen.Home] 固定在栈底，聊天页压在它上面；经典模式下聊天页本身就是栈底 */
     val isImMode: Boolean get() = backStack.firstOrNull() == Screen.Home
 
+    /** 栈顶的聊天页；IM 模式宽屏时首页用它高亮右侧正在显示的会话 */
+    val currentChat: Screen.Chat? get() = backStack.lastOrNull() as? Screen.Chat
+
     /** 打开聊天页：经典模式清空整个栈，IM 模式只保留栈底的 Home */
     fun navigateToChat(screen: Screen.Chat) {
         if (!isImMode) {

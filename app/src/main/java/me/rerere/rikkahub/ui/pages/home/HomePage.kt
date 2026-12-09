@@ -76,6 +76,8 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
     val settings = LocalSettings.current
     var tab by rememberSaveable { mutableStateOf(HomeTab.Conversations) }
     val generatingIds by vm.generatingIds.collectAsStateWithLifecycle()
+    // 宽屏并排时高亮右侧正在显示的会话
+    val selectedId = if (isHomeTwoPane()) navController.currentChat?.id else null
 
     // 每个 tab 各自记住滚动位置
     val conversationListState = rememberLazyListState()
@@ -117,6 +119,7 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
                     HomeTab.Conversations -> ConversationsTab(
                         conversations = vm.conversations.collectAsLazyPagingItems(),
                         generatingIds = generatingIds,
+                        selectedId = selectedId,
                         settings = settings,
                         listState = conversationListState,
                         contentPadding = contentPadding,

@@ -73,6 +73,7 @@ import kotlin.uuid.Uuid
 fun ConversationsTab(
     conversations: LazyPagingItems<ConversationListItem>,
     generatingIds: Set<Uuid>,
+    selectedId: String?,
     settings: Settings,
     listState: LazyListState,
     contentPadding: PaddingValues,
@@ -122,6 +123,7 @@ fun ConversationsTab(
                         conversation = item.conversation,
                         settings = settings,
                         generating = item.conversation.id in generatingIds,
+                        selected = item.conversation.id.toString() == selectedId,
                         onClick = { onClick(item.conversation) },
                         onTogglePinned = { onTogglePinned(item.conversation) },
                         onRegenerateTitle = { onRegenerateTitle(item.conversation) },
@@ -169,6 +171,7 @@ private fun ConversationRow(
     conversation: Conversation,
     settings: Settings,
     generating: Boolean,
+    selected: Boolean,
     onClick: () -> Unit,
     onTogglePinned: () -> Unit,
     onRegenerateTitle: () -> Unit,
@@ -182,9 +185,13 @@ private fun ConversationRow(
 
     Box(modifier = modifier) {
         ListItem(
+            selected = selected,
             onClick = onClick,
             onLongClick = { showMenu = true },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            colors = ListItemDefaults.colors(
+                containerColor = Color.Transparent,
+                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            ),
             leadingContent = {
                 // 正在回复时头像会变成旋转的饼干形状
                 UIAvatar(
