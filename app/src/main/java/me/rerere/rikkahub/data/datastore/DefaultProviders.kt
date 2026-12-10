@@ -308,6 +308,38 @@ val DEFAULT_PROVIDERS = listOf(
             Text("主打 DeepSeek 系列，为角色扮演与长剧情打造")
         },
     ),
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("228e2443-f3bb-4222-970c-2c800aff514d"),
+        name = "钠API",
+        baseUrl = "https://naapi.cc/v1",
+        apiKey = "",
+        enabled = true,
+        builtIn = true,
+        description = {
+            Text(
+                text = buildAnnotatedString {
+                    append("钠API（naapi.cc）是 OpenAI 兼容的 LLM 网关，以优惠价格提供 OpenAI、Anthropic、Google 等 300+ 模型访问")
+                    appendLine()
+                    append("官网：")
+                    withLink(LinkAnnotation.Url("https://naapi.cc/register?aff=rikkahub")) {
+                        withStyle(SpanStyle(MaterialTheme.colorScheme.primary)) {
+                            append("https://naapi.cc")
+                        }
+                    }
+                    appendLine()
+                    append("充值：")
+                    withLink(LinkAnnotation.Url("https://naapi.cc/console/topup")) {
+                        withStyle(SpanStyle(MaterialTheme.colorScheme.primary)) {
+                            append("https://naapi.cc/console/topup")
+                        }
+                    }
+                }
+            )
+        },
+        shortDescription = {
+            Text("OpenAI 兼容网关，优惠价提供 300+ 模型")
+        },
+    ),
     ProviderSetting.Claude(
         id = Uuid.parse("b4deabea-20fb-4101-a74c-65679c7e4754"),
         name = "MiniMax",
