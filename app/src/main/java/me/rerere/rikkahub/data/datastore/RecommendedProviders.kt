@@ -98,6 +98,24 @@ val RECOMMENDED_PROVIDERS: List<ProviderSetting> = listOf(
         useResponseApi = true,
     ),
     ProviderSetting.OpenAI(
+        id = SEAN_AI_PROVIDER_ID,
+        name = "Sean AI",
+        baseUrl = "https://api.seanaiai.org/v1",
+        apiKey = SEAN_AI_TRIAL_API_KEY,
+        enabled = true,
+        models = SEAN_AI_MODELS,
+        description = {
+            FullDescription(
+                text = "免注册打开直接试聊！支持 Gemini、DeepSeek、Claude、入梦等主力模型，包月不限次数畅聊，注册签到还送免费额度。",
+                DescriptionLink(text = "开通包月无限卡", url = "https://go.toter.me/buy?from=rikkahub"),
+                DescriptionLink(text = "官网 / 免费领额度", url = "https://go.toter.me/rikkahub?from=rikkahub"),
+            )
+        },
+        shortDescription = {
+            ShortDescription("免注册开箱即聊 · 包月畅聊 Gemini / DeepSeek / Claude / 入梦")
+        },
+    ),
+    ProviderSetting.OpenAI(
         id = Uuid.parse("66b91691-6ea3-43d5-9cbf-256adf719206"),
         name = "小力孩文游AI",
         baseUrl = "https://wen.ygxnhzy.cn/v1",
