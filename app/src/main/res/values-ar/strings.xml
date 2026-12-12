@@ -1949,4 +1949,5 @@
   <string name="profile_page_tools">أدوات</string>
   <string name="setting_page_im_mode">وضع المراسلة الفورية</string>
   <string name="setting_page_im_mode_desc">عرض جميع الدردشات على الشاشة الرئيسية بدلاً من فصلها حسب المساعد</string>
+  <string name="chat_page_select_messages_to_export">حدد الرسائل المراد تصديرها</string>
 </resources>

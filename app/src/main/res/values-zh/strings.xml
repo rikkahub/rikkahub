@@ -1953,4 +1953,5 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="profile_page_tools">工具</string>
   <string name="setting_page_im_mode">IM 模式</string>
   <string name="setting_page_im_mode_desc">首页显示会话列表，不再按助手区分会话</string>
+  <string name="chat_page_select_messages_to_export">选择要导出的消息</string>
 </resources>

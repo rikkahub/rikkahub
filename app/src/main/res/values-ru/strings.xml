@@ -1951,4 +1951,5 @@
   <string name="profile_page_tools">Инструменты</string>
   <string name="setting_page_im_mode">Режим IM</string>
   <string name="setting_page_im_mode_desc">Показывать все чаты на главном экране, не разделяя их по ассистентам</string>
+  <string name="chat_page_select_messages_to_export">Выберите сообщения для экспорта</string>
 </resources>

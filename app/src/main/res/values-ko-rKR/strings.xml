@@ -1951,4 +1951,5 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="profile_page_tools">도구</string>
   <string name="setting_page_im_mode">IM 모드</string>
   <string name="setting_page_im_mode_desc">어시스턴트별로 구분하지 않고 홈 화면에 모든 채팅을 표시합니다</string>
+  <string name="chat_page_select_messages_to_export">내보낼 메시지 선택</string>
 </resources>

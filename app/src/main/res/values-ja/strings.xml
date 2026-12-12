@@ -1951,4 +1951,5 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="profile_page_tools">ツール</string>
   <string name="setting_page_im_mode">IMモード</string>
   <string name="setting_page_im_mode_desc">アシスタントごとに分けず、すべてのチャットをホーム画面に表示します</string>
+  <string name="chat_page_select_messages_to_export">エクスポートするメッセージを選択</string>
 </resources>
