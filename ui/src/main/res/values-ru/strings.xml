@@ -30,4 +30,5 @@
   <string name="image_crop_original">Оригинал</string>
   <string name="image_crop_load_failed">Не удалось загрузить изображение</string>
   <string name="image_crop_failed">Не удалось обрезать изображение</string>
+  <string name="select_toggle_options">Показать параметры</string>
 </resources>

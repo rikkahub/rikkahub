@@ -1952,4 +1952,19 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="setting_page_im_mode">IMモード</string>
   <string name="setting_page_im_mode_desc">アシスタントごとに分けず、すべてのチャットをホーム画面に表示します</string>
   <string name="chat_page_select_messages_to_export">エクスポートするメッセージを選択</string>
+  <string name="chat_page_open_conversation_list">会話一覧</string>
+  <string name="chat_page_new_conversation">新しい会話</string>
+  <string name="clear">クリア</string>
+  <string name="download">ダウンロード</string>
+  <string name="refresh">更新</string>
+  <string name="chat_message_previous_branch">前のブランチ</string>
+  <string name="chat_message_next_branch">次のブランチ</string>
+  <string name="compress_context_decrease">減らす</string>
+  <string name="compress_context_increase">増やす</string>
+  <string name="conversation_list_pinned">ピン留め</string>
+  <string name="conversation_list_generating">生成中</string>
+  <string name="webview_page_forward">進む</string>
+  <string name="media_creation_page_add_reference_image">参照画像を追加</string>
+  <string name="setting_provider_page_remove_provider_override">プロバイダーのオーバーライドを削除</string>
+  <string name="error_card_copy_message">エラーメッセージをコピー</string>
 </resources>

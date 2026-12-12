@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -77,6 +78,7 @@ import me.rerere.bettertext.text.InlineMetrics
 import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 import kotlin.time.Clock
+import me.rerere.rikkahub.R
 
 @Preview(showBackground = true)
 @Composable
@@ -390,7 +392,7 @@ private fun TableCard(table: MarkdownBlock.Table) {
 
                 Icon(
                     imageVector = HugeIcons.Copy01,
-                    contentDescription = "Copy",
+                    contentDescription = stringResource(R.string.copy),
                     tint = iconTint,
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
@@ -405,7 +407,7 @@ private fun TableCard(table: MarkdownBlock.Table) {
 
                 Icon(
                     imageVector = HugeIcons.Download04,
-                    contentDescription = "Download",
+                    contentDescription = stringResource(R.string.download),
                     tint = iconTint,
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))

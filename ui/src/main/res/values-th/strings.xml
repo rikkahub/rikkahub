@@ -30,4 +30,5 @@
   <string name="sketch_dialog_brush_flat">ปากกาหัวแบน</string>
   <string name="sketch_dialog_text">ข้อความ</string>
   <string name="sketch_dialog_select">เลือก</string>
+  <string name="select_toggle_options">แสดงตัวเลือก</string>
 </resources>

@@ -1952,4 +1952,19 @@
   <string name="setting_page_im_mode">โหมด IM</string>
   <string name="setting_page_im_mode_desc">แสดงแชททั้งหมดบนหน้าจอหลักแทนการแยกตามผู้ช่วย</string>
   <string name="chat_page_select_messages_to_export">เลือกข้อความที่จะส่งออก</string>
+  <string name="chat_page_open_conversation_list">รายการบทสนทนา</string>
+  <string name="chat_page_new_conversation">บทสนทนาใหม่</string>
+  <string name="clear">ล้าง</string>
+  <string name="download">ดาวน์โหลด</string>
+  <string name="refresh">รีเฟรช</string>
+  <string name="chat_message_previous_branch">แขนงก่อนหน้า</string>
+  <string name="chat_message_next_branch">แขนงถัดไป</string>
+  <string name="compress_context_decrease">ลด</string>
+  <string name="compress_context_increase">เพิ่ม</string>
+  <string name="conversation_list_pinned">ที่ปักหมุด</string>
+  <string name="conversation_list_generating">กำลังสร้าง</string>
+  <string name="webview_page_forward">ไปข้างหน้า</string>
+  <string name="media_creation_page_add_reference_image">เพิ่มรูปภาพอ้างอิง</string>
+  <string name="setting_provider_page_remove_provider_override">ลบการแทนที่ของผู้ให้บริการ</string>
+  <string name="error_card_copy_message">คัดลอกข้อความข้อผิดพลาด</string>
 </resources>

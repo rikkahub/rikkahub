@@ -1950,4 +1950,19 @@
   <string name="setting_page_im_mode">IM-Modus</string>
   <string name="setting_page_im_mode_desc">Alle Chats auf dem Startbildschirm anzeigen, statt sie nach Assistent zu trennen</string>
   <string name="chat_page_select_messages_to_export">Nachrichten zum Exportieren auswählen</string>
+  <string name="chat_page_open_conversation_list">Unterhaltungsliste</string>
+  <string name="chat_page_new_conversation">Neue Unterhaltung</string>
+  <string name="clear">Leeren</string>
+  <string name="download">Herunterladen</string>
+  <string name="refresh">Aktualisieren</string>
+  <string name="chat_message_previous_branch">Vorheriger Zweig</string>
+  <string name="chat_message_next_branch">Nächster Zweig</string>
+  <string name="compress_context_decrease">Verringern</string>
+  <string name="compress_context_increase">Erhöhen</string>
+  <string name="conversation_list_pinned">Angepinnt</string>
+  <string name="conversation_list_generating">Wird generiert</string>
+  <string name="webview_page_forward">Vorwärts</string>
+  <string name="media_creation_page_add_reference_image">Referenzbild hinzufügen</string>
+  <string name="setting_provider_page_remove_provider_override">Anbieter-Überschreibung entfernen</string>
+  <string name="error_card_copy_message">Fehlermeldung kopieren</string>
 </resources>

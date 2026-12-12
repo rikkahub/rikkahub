@@ -1952,4 +1952,19 @@
   <string name="setting_page_im_mode">IM mode</string>
   <string name="setting_page_im_mode_desc">Show all chats on the home screen instead of separating them by assistant</string>
   <string name="chat_page_select_messages_to_export">Select messages to export</string>
+  <string name="chat_page_open_conversation_list">Conversation list</string>
+  <string name="chat_page_new_conversation">New conversation</string>
+  <string name="clear">Clear</string>
+  <string name="download">Download</string>
+  <string name="refresh">Refresh</string>
+  <string name="chat_message_previous_branch">Previous branch</string>
+  <string name="chat_message_next_branch">Next branch</string>
+  <string name="compress_context_decrease">Decrease</string>
+  <string name="compress_context_increase">Increase</string>
+  <string name="conversation_list_pinned">Pinned</string>
+  <string name="conversation_list_generating">Generating</string>
+  <string name="webview_page_forward">Forward</string>
+  <string name="media_creation_page_add_reference_image">Add reference image</string>
+  <string name="setting_provider_page_remove_provider_override">Remove provider override</string>
+  <string name="error_card_copy_message">Copy error message</string>
 </resources>

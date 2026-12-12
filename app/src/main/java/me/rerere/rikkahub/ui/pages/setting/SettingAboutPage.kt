@@ -128,6 +128,7 @@ fun SettingAboutPage() {
                     )
                     // 每点一次，轮廓变形到下一个形状
                     var shapeIndex by remember { mutableIntStateOf(0) }
+                    val appName = stringResource(R.string.app_name)
                     val shapePosition by animateFloatAsState(
                         targetValue = shapeIndex.toFloat(),
                         animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
@@ -142,7 +143,7 @@ fun SettingAboutPage() {
                         Box(
                             modifier = Modifier
                                 .size(136.dp)
-                                .semantics { contentDescription = "Logo" }
+                                .semantics { contentDescription = appName }
                                 .onGloballyPositioned { logoCoordinates = it }
                                 .graphicsLayer {
                                     scaleX = logoScale

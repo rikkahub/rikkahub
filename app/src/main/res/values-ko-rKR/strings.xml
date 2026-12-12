@@ -413,7 +413,7 @@
   <string name="model_list_no_providers">사용 가능한 AI 제공업체가 없습니다. 설정에서 추가하세요</string>
   <string name="model_list_search_placeholder">모델 이름을 입력하여 검색</string>
   <string name="model_list_select_model">모델 선택</string>
-  <string name="more_options">추가 옵션</string>
+  <string name="more_options">옵션 더보기</string>
   <string name="no_text_content_to_copy">복사할 텍스트 콘텐츠가 없습니다</string>
   <string name="notification_channel_chat_completed">채팅 완료</string>
   <string name="notification_channel_chat_live_update">채팅 생성 진행률</string>
@@ -1952,4 +1952,19 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="setting_page_im_mode">IM 모드</string>
   <string name="setting_page_im_mode_desc">어시스턴트별로 구분하지 않고 홈 화면에 모든 채팅을 표시합니다</string>
   <string name="chat_page_select_messages_to_export">내보낼 메시지 선택</string>
+  <string name="chat_page_open_conversation_list">대화 목록</string>
+  <string name="chat_page_new_conversation">새 대화</string>
+  <string name="clear">지우기</string>
+  <string name="download">다운로드</string>
+  <string name="refresh">새로 고침</string>
+  <string name="chat_message_previous_branch">이전 브랜치</string>
+  <string name="chat_message_next_branch">다음 분기</string>
+  <string name="compress_context_decrease">줄이기</string>
+  <string name="compress_context_increase">늘리기</string>
+  <string name="conversation_list_pinned">고정됨</string>
+  <string name="conversation_list_generating">생성 중</string>
+  <string name="webview_page_forward">앞으로</string>
+  <string name="media_creation_page_add_reference_image">참조 이미지 추가</string>
+  <string name="setting_provider_page_remove_provider_override">제공자 재정의 제거</string>
+  <string name="error_card_copy_message">오류 메시지 복사</string>
 </resources>

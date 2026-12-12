@@ -1950,4 +1950,19 @@
   <string name="setting_page_im_mode">IM 模式</string>
   <string name="setting_page_im_mode_desc">在主畫面顯示所有對話，而不依助理分開顯示</string>
   <string name="chat_page_select_messages_to_export">選擇要匯出的訊息</string>
+  <string name="chat_page_open_conversation_list">對話列表</string>
+  <string name="chat_page_new_conversation">新對話</string>
+  <string name="clear">清除</string>
+  <string name="download">下載</string>
+  <string name="refresh">重新整理</string>
+  <string name="chat_message_previous_branch">上一個分支</string>
+  <string name="chat_message_next_branch">下一個分支</string>
+  <string name="compress_context_decrease">減少</string>
+  <string name="compress_context_increase">增加</string>
+  <string name="conversation_list_pinned">已置頂</string>
+  <string name="conversation_list_generating">生成中</string>
+  <string name="webview_page_forward">下一頁</string>
+  <string name="media_creation_page_add_reference_image">新增參考圖片</string>
+  <string name="setting_provider_page_remove_provider_override">移除提供商覆寫</string>
+  <string name="error_card_copy_message">複製錯誤訊息</string>
 </resources>

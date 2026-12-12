@@ -1421,7 +1421,7 @@
   <string name="media_creation_page_resume">Продолжить получение результата</string>
   <string name="media_creation_page_retry">Повторить</string>
   <string name="media_creation_page_edit">Изменить</string>
-  <string name="media_creation_page_copy_prompt">Скопировать промпт</string>
+  <string name="media_creation_page_copy_prompt">Копировать промпт</string>
   <string name="media_creation_page_prompt_copied">Промпт скопирован</string>
   <string name="media_creation_page_no_providers">Провайдер генерации медиа ещё не настроен</string>
   <string name="media_creation_page_cancelled_task_running">Ожидание остановлено. Задача может всё ещё выполняться на сервере.</string>
@@ -1952,4 +1952,19 @@
   <string name="setting_page_im_mode">Режим IM</string>
   <string name="setting_page_im_mode_desc">Показывать все чаты на главном экране, не разделяя их по ассистентам</string>
   <string name="chat_page_select_messages_to_export">Выберите сообщения для экспорта</string>
+  <string name="chat_page_open_conversation_list">Список чатов</string>
+  <string name="chat_page_new_conversation">Новый диалог</string>
+  <string name="clear">Очистить</string>
+  <string name="download">Скачать</string>
+  <string name="refresh">Обновить</string>
+  <string name="chat_message_previous_branch">Предыдущая ветка</string>
+  <string name="chat_message_next_branch">Следующая ветка</string>
+  <string name="compress_context_decrease">Уменьшить</string>
+  <string name="compress_context_increase">Увеличить</string>
+  <string name="conversation_list_pinned">Закреплённые</string>
+  <string name="conversation_list_generating">Генерация</string>
+  <string name="webview_page_forward">Вперёд</string>
+  <string name="media_creation_page_add_reference_image">Добавить референсное изображение</string>
+  <string name="setting_provider_page_remove_provider_override">Удалить переопределение провайдера</string>
+  <string name="error_card_copy_message">Копировать сообщение об ошибке</string>
 </resources>

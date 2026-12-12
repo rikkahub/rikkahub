@@ -1950,4 +1950,19 @@
   <string name="setting_page_im_mode">وضع المراسلة الفورية</string>
   <string name="setting_page_im_mode_desc">عرض جميع الدردشات على الشاشة الرئيسية بدلاً من فصلها حسب المساعد</string>
   <string name="chat_page_select_messages_to_export">حدد الرسائل المراد تصديرها</string>
+  <string name="chat_page_open_conversation_list">قائمة المحادثات</string>
+  <string name="chat_page_new_conversation">محادثة جديدة</string>
+  <string name="clear">مسح</string>
+  <string name="download">تنزيل</string>
+  <string name="refresh">تحديث</string>
+  <string name="chat_message_previous_branch">الفرع السابق</string>
+  <string name="chat_message_next_branch">الفرع التالي</string>
+  <string name="compress_context_decrease">تقليل</string>
+  <string name="compress_context_increase">زيادة</string>
+  <string name="conversation_list_pinned">مثبتة</string>
+  <string name="conversation_list_generating">جارٍ التوليد</string>
+  <string name="webview_page_forward">إلى الأمام</string>
+  <string name="media_creation_page_add_reference_image">إضافة صورة مرجعية</string>
+  <string name="setting_provider_page_remove_provider_override">إزالة تجاوز المزوّد</string>
+  <string name="error_card_copy_message">نسخ رسالة الخطأ</string>
 </resources>

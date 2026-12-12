@@ -30,4 +30,5 @@
   <string name="image_crop_original">Original</string>
   <string name="image_crop_load_failed">Das Bild konnte nicht geladen werden</string>
   <string name="image_crop_failed">Das Bild konnte nicht zugeschnitten werden</string>
+  <string name="select_toggle_options">Optionen anzeigen</string>
 </resources>

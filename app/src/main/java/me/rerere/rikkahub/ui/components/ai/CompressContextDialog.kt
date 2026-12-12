@@ -84,7 +84,7 @@ fun CompressContextDialog(
                             onClick = { keepRecentText = (keepRecentMessages - 1).toString() },
                             enabled = keepRecentMessages > 0,
                         ) {
-                            Icon(HugeIcons.Remove01, contentDescription = "Decrease")
+                            Icon(HugeIcons.Remove01, contentDescription = stringResource(R.string.compress_context_decrease))
                         }
                         BasicTextField(
                             value = keepRecentText,
@@ -109,7 +109,7 @@ fun CompressContextDialog(
                                 .padding(vertical = 8.dp),
                         )
                         FilledTonalIconButton(onClick = { keepRecentText = (keepRecentMessages + 1).toString() }) {
-                            Icon(HugeIcons.Add01, contentDescription = "Increase")
+                            Icon(HugeIcons.Add01, contentDescription = stringResource(R.string.compress_context_increase))
                         }
                     }
                     Text(

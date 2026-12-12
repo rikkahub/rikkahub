@@ -1954,4 +1954,19 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_page_im_mode">IM 模式</string>
   <string name="setting_page_im_mode_desc">首页显示会话列表，不再按助手区分会话</string>
   <string name="chat_page_select_messages_to_export">选择要导出的消息</string>
+  <string name="chat_page_open_conversation_list">对话列表</string>
+  <string name="chat_page_new_conversation">新建对话</string>
+  <string name="clear">清除</string>
+  <string name="download">下载</string>
+  <string name="refresh">刷新</string>
+  <string name="chat_message_previous_branch">上一个分支</string>
+  <string name="chat_message_next_branch">下一个分支</string>
+  <string name="compress_context_decrease">减少</string>
+  <string name="compress_context_increase">增加</string>
+  <string name="conversation_list_pinned">已置顶</string>
+  <string name="conversation_list_generating">生成中</string>
+  <string name="webview_page_forward">前进</string>
+  <string name="media_creation_page_add_reference_image">添加参考图片</string>
+  <string name="setting_provider_page_remove_provider_override">移除提供商重写</string>
+  <string name="error_card_copy_message">复制错误消息</string>
 </resources>
