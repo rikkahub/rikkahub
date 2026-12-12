@@ -6,12 +6,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,12 +27,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import me.rerere.ai.provider.CustomBody
 import me.rerere.ai.provider.CustomHeader
-import me.rerere.bettertext.highlight.LocalCodeHighlighter
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.ui.components.ui.CardGroup
-import me.rerere.rikkahub.ui.components.richtext.HighlightCodeVisualTransformation
-import me.rerere.rikkahub.ui.theme.JetbrainsMono
-import me.rerere.rikkahub.ui.theme.LocalDarkMode
+import me.rerere.rikkahub.ui.components.richtext.CodeTextField
 import me.rerere.ui.components.SelectTextField
 
 private val jsonLenient = Json {
@@ -163,8 +161,16 @@ fun CustomBodies(customBodies: List<CustomBody>, onUpdate: (List<CustomBody>) ->
             customBodies.forEachIndexed { index, body ->
                 formItem {
                     var bodyKey by remember(body.key) { mutableStateOf(body.key) }
-                    var bodyValueString by remember(body.value) {
+                    var bodyValueString by remember {
                         mutableStateOf(jsonLenient.encodeToString(JsonElement.serializer(), body.value))
+                    }
+                    // Rows are reused by position, so after a row above is removed this row shows
+                    // another body. Replace the text then, but not when it's the value just typed.
+                    LaunchedEffect(body.value) {
+                        val typed = runCatching { jsonLenient.parseToJsonElement(bodyValueString) }.getOrNull()
+                        if (typed != body.value) {
+                            bodyValueString = jsonLenient.encodeToString(JsonElement.serializer(), body.value)
+                        }
                     }
                     var jsonParseError by remember { mutableStateOf<String?>(null) }
 
@@ -187,7 +193,7 @@ fun CustomBodies(customBodies: List<CustomBody>, onUpdate: (List<CustomBody>) ->
                                 label = { Text(stringResource(R.string.assistant_page_body_key)) },
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            OutlinedTextField(
+                            CodeTextField(
                                 value = bodyValueString,
                                 onValueChange = { newString ->
                                     bodyValueString = newString
@@ -214,14 +220,11 @@ fun CustomBodies(customBodies: List<CustomBody>, onUpdate: (List<CustomBody>) ->
                                         Text(jsonParseError!!)
                                     }
                                 },
-                                minLines = 3,
-                                maxLines = 5,
-                                visualTransformation = HighlightCodeVisualTransformation(
-                                    language = "json",
-                                    highlighter = LocalCodeHighlighter.current,
-                                    darkMode = LocalDarkMode.current
+                                language = "json",
+                                lineLimits = TextFieldLineLimits.MultiLine(
+                                    minHeightInLines = 3,
+                                    maxHeightInLines = 5,
                                 ),
-                                textStyle = LocalTextStyle.current.merge(fontFamily = JetbrainsMono),
                             )
                         }
                         IconButton(onClick = {
