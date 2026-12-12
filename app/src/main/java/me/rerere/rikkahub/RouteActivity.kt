@@ -27,10 +27,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,6 +116,10 @@ import me.rerere.rikkahub.ui.pages.log.LogPage
 import me.rerere.rikkahub.ui.pages.mediacreation.MediaCreationPage
 import me.rerere.rikkahub.ui.pages.mediacreation.MediaCreationSessionsPage
 import me.rerere.rikkahub.ui.pages.search.SearchPage
+import me.rerere.rikkahub.ui.pages.home.HomeDetailPlaceholder
+import me.rerere.rikkahub.ui.pages.home.HomePage
+import me.rerere.rikkahub.ui.pages.home.homePaneDirective
+import me.rerere.rikkahub.ui.pages.home.ProfilePage
 import me.rerere.rikkahub.ui.pages.setting.SettingAboutPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesPage
 import me.rerere.rikkahub.ui.pages.setting.SettingPreferencesThemePage
@@ -251,7 +260,17 @@ class RouteActivity : ComponentActivity() {
                 text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty(),
             )
             else -> mediaCreationDestination(intent)
-                ?: intent.getStringExtra(EXTRA_CONVERSATION_ID)?.let { Screen.Chat(it) }
+                ?: intent.getStringExtra(EXTRA_CONVERSATION_ID)?.let { conversationId ->
+                    val chat = Screen.Chat(conversationId)
+                    val navigator = Navigator(backStack)
+                    // IM 模式下聊天页要紧挨着栈底的 Home，宽屏才能并排显示
+                    if (navigator.isImMode) {
+                        if (navigator.currentChat?.id != conversationId) navigator.navigateToChat(chat)
+                        null
+                    } else {
+                        chat
+                    }
+                }
         }
         if (destination != null && backStack.lastOrNull() != destination) {
             backStack.add(destination)
@@ -292,18 +311,29 @@ class RouteActivity : ComponentActivity() {
         }
         val migrationState by DatabaseMigrationTracker.state.collectAsStateWithLifecycle()
 
-        val startScreen = Screen.Chat(
-            id = if (readBooleanPreference("create_new_conversation_on_start", true)) {
-                Uuid.random().toString()
-            } else {
-                readStringPreference(
-                    "lastConversationId",
+        // IM 模式开关放在 SharedPreferences 里：启动时 Settings 可能还没读完，栈底要同步决定
+        val startScreen = if (readBooleanPreference(IM_MODE_PREFERENCE, false)) {
+            Screen.Home
+        } else {
+            Screen.Chat(
+                id = if (readBooleanPreference("create_new_conversation_on_start", true)) {
                     Uuid.random().toString()
-                ) ?: Uuid.random().toString()
-            }
-        )
+                } else {
+                    readStringPreference(
+                        "lastConversationId",
+                        Uuid.random().toString()
+                    ) ?: Uuid.random().toString()
+                }
+            )
+        }
 
         val backStack = rememberNavBackStack(startScreen)
+        val imMode by remember(backStack) { derivedStateOf { backStack.firstOrNull() == Screen.Home } }
+        // IM 模式宽屏时首页和聊天页并排；返回键先关掉右侧的会话，和手机上从聊天页返回首页一致
+        val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(
+            backNavigationBehavior = BackNavigationBehavior.PopLatest,
+            directive = homePaneDirective(),
+        )
         SideEffect {
             navStack = backStack
             while (pendingIntents.isNotEmpty()) {
@@ -334,6 +364,7 @@ class RouteActivity : ComponentActivity() {
                             rememberViewModelStoreNavEntryDecorator(),
                         ),
                         modifier = Modifier.fillMaxSize(),
+                        sceneStrategies = listOf(listDetailStrategy),
                         // 同一帧内连续两次返回时 NavDisplay 的返回状态还没更新，会多回调一次，不加判断会把栈弹空
                         onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                         transitionSpec = {
@@ -353,15 +384,34 @@ class RouteActivity : ComponentActivity() {
                         },
                         entryProvider = entryProvider {
                             entry<Screen.Chat>(
-                                metadata = NavDisplay.transitionSpec { fadeIn() togetherWith fadeOut() }
-                                    + NavDisplay.popTransitionSpec { fadeIn() togetherWith fadeOut() }
+                                // 经典模式下聊天页是栈底，切换会话用淡入淡出；
+                                // IM 模式下它是从 Home 推进来的二级页面，宽屏时作为 Home 右侧的详情栏
+                                metadata = if (imMode) {
+                                    ListDetailSceneStrategy.detailPane()
+                                } else {
+                                    NavDisplay.transitionSpec { fadeIn() togetherWith fadeOut() } +
+                                        NavDisplay.popTransitionSpec { fadeIn() togetherWith fadeOut() }
+                                }
                             ) { key ->
                                 ChatPage(
                                     id = Uuid.parse(key.id),
                                     text = key.text,
                                     files = key.files.map { it.toUri() },
-                                    nodeId = key.nodeId?.let { Uuid.parse(it) }
+                                    nodeId = key.nodeId?.let { Uuid.parse(it) },
+                                    assistantId = key.assistantId?.let { Uuid.parse(it) },
                                 )
+                            }
+
+                            entry<Screen.Home>(
+                                metadata = ListDetailSceneStrategy.listPane(
+                                    detailPlaceholder = { HomeDetailPlaceholder() },
+                                ),
+                            ) {
+                                HomePage()
+                            }
+
+                            entry<Screen.Profile> {
+                                ProfilePage()
                             }
 
                             entry<Screen.ShareHandler> { key ->
@@ -655,13 +705,25 @@ class RouteActivity : ComponentActivity() {
     }
 }
 
+const val IM_MODE_PREFERENCE = "im_mode"
+
 sealed interface Screen : NavKey {
+    /** IM 模式的首页（会话 / 助手 tab），只在 IM 模式下作为栈底出现 */
+    @Serializable
+    data object Home : Screen
+
+    /** IM 模式下的个人页：资料、更新/备份提醒和原来抽屉里的各个入口 */
+    @Serializable
+    data object Profile : Screen
+
     @Serializable
     data class Chat(
         val id: String,
         val text: String? = null,
         val files: List<String> = emptyList(),
-        val nodeId: String? = null
+        val nodeId: String? = null,
+        // 会话还不存在时用哪个助手新建；为空则用当前助手，会话已存在时忽略
+        val assistantId: String? = null,
     ) : Screen
 
     @Serializable

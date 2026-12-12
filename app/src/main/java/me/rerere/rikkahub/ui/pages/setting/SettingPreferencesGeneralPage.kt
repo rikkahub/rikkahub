@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
+import me.rerere.rikkahub.IM_MODE_PREFERENCE
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.AUTO_COMPRESS_THRESHOLD_RANGE
 import me.rerere.rikkahub.data.datastore.BackgroundEffectType
@@ -33,6 +34,7 @@ import me.rerere.rikkahub.ui.components.ui.CardGroupValue
 import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceButtons
 import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceLabel
 import me.rerere.rikkahub.ui.components.ui.switchItem
+import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.hooks.rememberSharedPreferenceBoolean
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.utils.plus
@@ -79,7 +81,18 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                     "create_new_conversation_on_start",
                     true
                 )
+                var imMode by rememberSharedPreferenceBoolean(IM_MODE_PREFERENCE, false)
+                val navController = LocalNavController.current
                 CardGroup {
+                    switchItem(
+                        checked = imMode,
+                        onCheckedChange = {
+                            imMode = it
+                            navController.applyImMode(it)
+                        },
+                        supportingContent = { Text(stringResource(R.string.setting_page_im_mode_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_im_mode)) },
+                    )
                     switchItem(
                         checked = createNewConversationOnStart,
                         onCheckedChange = { createNewConversationOnStart = it },

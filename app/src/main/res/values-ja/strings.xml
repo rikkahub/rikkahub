@@ -1942,4 +1942,13 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="chain_of_thought_summary_steps">ステップ: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">左スワイプで会話マップ</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">チャットページを左にスワイプすると、会話マップが開きます。数式やコードのスクロール中に誤って開かないようにするには、オフにしてください</string>
+  <string name="home_page_tab_conversations">チャット</string>
+  <string name="home_page_tab_assistants">アシスタント</string>
+  <string name="home_page_replying">応答中…</string>
+  <string name="home_page_empty_hint">右下のボタンをタップして、最初のチャットを始めましょう</string>
+  <string name="home_page_detail_placeholder">チャットを選択して開始</string>
+  <string name="home_page_choose_assistant">アシスタントを選択</string>
+  <string name="profile_page_tools">ツール</string>
+  <string name="setting_page_im_mode">IMモード</string>
+  <string name="setting_page_im_mode_desc">アシスタントごとに分けず、すべてのチャットをホーム画面に表示します</string>
 </resources>
