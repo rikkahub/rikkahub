@@ -138,7 +138,7 @@ fun ProfilePage(vm: ProfileVM = koinViewModel()) {
                     )
                     QuickTile(
                         icon = HugeIcons.ChartColumn,
-                        label = "统计数据",
+                        label = stringResource(R.string.stats_page_title),
                         polygon = MaterialShapes.Sunny,
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -150,7 +150,7 @@ fun ProfilePage(vm: ProfileVM = koinViewModel()) {
         }
 
         item(key = "tools") {
-            CardGroup(title = { Text("工具") }) {
+            CardGroup(title = { Text(stringResource(R.string.profile_page_tools)) }) {
                 entry(HugeIcons.ImageToVideo, labelRes = R.string.media_creation_title) {
                     navController.navigate(Screen.MediaCreationSessions)
                 }

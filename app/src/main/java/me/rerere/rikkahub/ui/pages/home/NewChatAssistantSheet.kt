@@ -63,7 +63,7 @@ fun NewChatAssistantSheet(
         sheetState = sheetState,
     ) {
         Text(
-            text = "选择助手",
+            text = stringResource(R.string.home_page_choose_assistant),
             style = MaterialTheme.typography.titleLargeEmphasized,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
         )

@@ -17,9 +17,11 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.BubbleChat
+import me.rerere.rikkahub.R
 
 /**
  * IM 模式首页 / 聊天页的双栏布局指令。
@@ -59,7 +61,7 @@ fun HomeDetailPlaceholder() {
                 )
             }
             Text(
-                text = "选择一个会话开始聊天",
+                text = stringResource(R.string.home_page_detail_placeholder),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

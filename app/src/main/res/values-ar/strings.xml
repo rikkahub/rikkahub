@@ -1940,4 +1940,13 @@
   <string name="chain_of_thought_summary_steps">الخطوات: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">اسحب لليسار لعرض خريطة المحادثة</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">اسحب لليسار في صفحة الدردشة لفتح خريطة المحادثة. أوقف التفعيل لتجنب فتحها عن غير قصد أثناء تمرير الصيغ أو التعليمات البرمجية</string>
+  <string name="home_page_tab_conversations">المحادثات</string>
+  <string name="home_page_tab_assistants">المساعدون</string>
+  <string name="home_page_replying">جارٍ الرد…</string>
+  <string name="home_page_empty_hint">اضغط على الزر أسفل اليمين لبدء محادثتك الأولى</string>
+  <string name="home_page_detail_placeholder">اختر محادثة للبدء</string>
+  <string name="home_page_choose_assistant">اختر مساعدًا</string>
+  <string name="profile_page_tools">أدوات</string>
+  <string name="setting_page_im_mode">وضع المراسلة الفورية</string>
+  <string name="setting_page_im_mode_desc">عرض جميع الدردشات على الشاشة الرئيسية بدلاً من فصلها حسب المساعد</string>
 </resources>

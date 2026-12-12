@@ -1942,4 +1942,13 @@
   <string name="chain_of_thought_summary_steps">Steps: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">Swipe Left for Conversation Map</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">Swipe left on the chat page to open the conversation map. Turn off to avoid opening it by accident while scrolling formulas or code</string>
+  <string name="home_page_tab_conversations">Chats</string>
+  <string name="home_page_tab_assistants">Assistants</string>
+  <string name="home_page_replying">Replying…</string>
+  <string name="home_page_empty_hint">Tap the button at the bottom right to start your first chat</string>
+  <string name="home_page_detail_placeholder">Select a chat to start</string>
+  <string name="home_page_choose_assistant">Choose an assistant</string>
+  <string name="profile_page_tools">Tools</string>
+  <string name="setting_page_im_mode">IM mode</string>
+  <string name="setting_page_im_mode_desc">Show all chats on the home screen instead of separating them by assistant</string>
 </resources>

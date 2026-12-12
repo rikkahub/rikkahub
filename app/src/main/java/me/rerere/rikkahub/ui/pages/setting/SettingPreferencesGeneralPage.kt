@@ -90,8 +90,8 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             imMode = it
                             navController.applyImMode(it)
                         },
-                        supportingContent = { Text("首页显示会话列表，不再按助手区分会话") },
-                        headlineContent = { Text("IM 模式") },
+                        supportingContent = { Text(stringResource(R.string.setting_page_im_mode_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_im_mode)) },
                     )
                     switchItem(
                         checked = createNewConversationOnStart,

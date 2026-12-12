@@ -207,9 +207,10 @@ private fun ConversationRow(
                 // 「助手名: 最后一条消息」；正在回复时消息换成提示，还没有消息时只显示助手名
                 val nameColor = MaterialTheme.colorScheme.onSurface
                 val generatingColor = MaterialTheme.colorScheme.primary
-                val text = remember(assistantName, conversation.preview, generating, nameColor, generatingColor) {
+                val replyingText = stringResource(R.string.home_page_replying)
+                val text = remember(assistantName, conversation.preview, generating, replyingText, nameColor, generatingColor) {
                     buildAnnotatedString {
-                        val message = if (generating) "正在回复…" else conversation.preview
+                        val message = if (generating) replyingText else conversation.preview
                         if (message.isEmpty()) {
                             append(assistantName)
                             return@buildAnnotatedString
@@ -342,7 +343,7 @@ private fun EmptyConversations(contentPadding: PaddingValues) {
                 style = MaterialTheme.typography.headlineSmallEmphasized,
             )
             Text(
-                text = "点右下角的按钮，开始第一段对话",
+                text = stringResource(R.string.home_page_empty_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

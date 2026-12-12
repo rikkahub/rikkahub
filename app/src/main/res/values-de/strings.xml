@@ -1940,4 +1940,13 @@
   <string name="chain_of_thought_summary_steps">Schritte: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">Nach links wischen für Konversationskarte</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">Wische auf der Chat-Seite nach links, um die Konversationskarte zu öffnen. Deaktiviere dies, um zu vermeiden, dass sie beim Scrollen durch Formeln oder Code versehentlich geöffnet wird</string>
+  <string name="home_page_tab_conversations">Chats</string>
+  <string name="home_page_tab_assistants">Assistenten</string>
+  <string name="home_page_replying">Antwortet…</string>
+  <string name="home_page_empty_hint">Tippe unten rechts auf die Schaltfläche, um deinen ersten Chat zu starten</string>
+  <string name="home_page_detail_placeholder">Wähle einen Chat aus, um zu beginnen</string>
+  <string name="home_page_choose_assistant">Wähle einen Assistenten</string>
+  <string name="profile_page_tools">Tools</string>
+  <string name="setting_page_im_mode">IM-Modus</string>
+  <string name="setting_page_im_mode_desc">Alle Chats auf dem Startbildschirm anzeigen, statt sie nach Assistent zu trennen</string>
 </resources>

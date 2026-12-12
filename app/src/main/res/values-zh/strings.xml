@@ -1944,4 +1944,13 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="chain_of_thought_summary_steps">%1$d 个步骤</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">左滑进入对话地图</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天页向左滑动打开对话地图。关闭后可避免滑动公式或代码时误触</string>
+  <string name="home_page_tab_conversations">会话</string>
+  <string name="home_page_tab_assistants">助手</string>
+  <string name="home_page_replying">正在回复…</string>
+  <string name="home_page_empty_hint">点右下角的按钮，开始第一段对话</string>
+  <string name="home_page_detail_placeholder">选择一个会话开始聊天</string>
+  <string name="home_page_choose_assistant">选择助手</string>
+  <string name="profile_page_tools">工具</string>
+  <string name="setting_page_im_mode">IM 模式</string>
+  <string name="setting_page_im_mode_desc">首页显示会话列表，不再按助手区分会话</string>
 </resources>

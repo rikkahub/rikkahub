@@ -1942,4 +1942,13 @@
   <string name="chain_of_thought_summary_steps">Шаги: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">Смахните влево для карты диалога</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">Смахните влево на странице чата, чтобы открыть карту диалога. Выключите, чтобы избежать случайного открытия при прокрутке формул или кода.</string>
+  <string name="home_page_tab_conversations">Чаты</string>
+  <string name="home_page_tab_assistants">Ассистенты</string>
+  <string name="home_page_replying">Отвечает…</string>
+  <string name="home_page_empty_hint">Нажмите кнопку в правом нижнем углу, чтобы начать первый чат.</string>
+  <string name="home_page_detail_placeholder">Выберите чат, чтобы начать</string>
+  <string name="home_page_choose_assistant">Выберите ассистента</string>
+  <string name="profile_page_tools">Инструменты</string>
+  <string name="setting_page_im_mode">Режим IM</string>
+  <string name="setting_page_im_mode_desc">Показывать все чаты на главном экране, не разделяя их по ассистентам</string>
 </resources>

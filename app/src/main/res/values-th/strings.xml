@@ -1942,4 +1942,13 @@
   <string name="chain_of_thought_summary_steps">ขั้นตอน: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">ปัดไปทางซ้ายเพื่อดูแผนผังบทสนทนา</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">ปัดซ้ายบนหน้าแชทเพื่อเปิดแผนผังบทสนทนา ปิดเพื่อหลีกเลี่ยงการเปิดโดยไม่ตั้งใจขณะเลื่อนสูตรหรือโค้ด</string>
+  <string name="home_page_tab_conversations">แชท</string>
+  <string name="home_page_tab_assistants">ผู้ช่วย</string>
+  <string name="home_page_replying">กำลังตอบกลับ…</string>
+  <string name="home_page_empty_hint">แตะปุ่มที่มุมขวาล่างเพื่อเริ่มแชทครั้งแรกของคุณ</string>
+  <string name="home_page_detail_placeholder">เลือกแชทเพื่อเริ่มต้น</string>
+  <string name="home_page_choose_assistant">เลือกผู้ช่วย</string>
+  <string name="profile_page_tools">เครื่องมือ</string>
+  <string name="setting_page_im_mode">โหมด IM</string>
+  <string name="setting_page_im_mode_desc">แสดงแชททั้งหมดบนหน้าจอหลักแทนการแยกตามผู้ช่วย</string>
 </resources>

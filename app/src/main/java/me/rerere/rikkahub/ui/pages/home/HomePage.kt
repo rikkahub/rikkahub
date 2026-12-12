@@ -1,5 +1,6 @@
 package me.rerere.rikkahub.ui.pages.home
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -62,9 +63,9 @@ import me.rerere.rikkahub.utils.navigateToChatPage
 import me.rerere.rikkahub.utils.plus
 import org.koin.androidx.compose.koinViewModel
 
-private enum class HomeTab(val label: String, val icon: ImageVector) {
-    Conversations("会话", HugeIcons.BubbleChat),
-    Assistants("助手", HugeIcons.LookTop),
+private enum class HomeTab(@StringRes val labelRes: Int, val icon: ImageVector) {
+    Conversations(R.string.home_page_tab_conversations, HugeIcons.BubbleChat),
+    Assistants(R.string.home_page_tab_assistants, HugeIcons.LookTop),
 }
 
 // 内容底部给悬浮工具栏留出的高度，最后一行不会被挡住
@@ -94,7 +95,7 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
                     onProfile = { navController.navigate(Screen.Profile) },
                 )
                 SectionHeader(
-                    title = tab.label,
+                    title = stringResource(tab.labelRes),
                     actions = {
                         // 新建、排序、删除助手都在原来的助手管理页
                         if (tab == HomeTab.Assistants) {
@@ -290,7 +291,7 @@ private fun HomeToolbar(
                         }
                     },
                 ) {
-                    Icon(item.icon, contentDescription = item.label)
+                    Icon(item.icon, contentDescription = stringResource(item.labelRes))
                 }
             }
         }
