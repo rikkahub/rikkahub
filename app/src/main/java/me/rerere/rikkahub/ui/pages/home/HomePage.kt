@@ -136,7 +136,7 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
                         gridState = assistantGridState,
                         contentPadding = contentPadding,
                         onStartChat = { assistant ->
-                            vm.startChatWith(assistant) { navigateToChatPage(navController) }
+                            navigateToChatPage(navController, assistantId = assistant.id)
                         },
                         onEdit = { assistant ->
                             navController.navigate(Screen.AssistantDetail(id = assistant.id.toString()))
@@ -153,7 +153,7 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
                 onNewChat = {
                     val only = settings.assistants.singleOrNull()
                     if (only != null) {
-                        vm.startChatWith(only) { navigateToChatPage(navController) }
+                        navigateToChatPage(navController, assistantId = only.id)
                     } else {
                         showAssistantPicker = true
                     }
@@ -170,7 +170,7 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
             settings = settings,
             onSelect = { assistant ->
                 showAssistantPicker = false
-                vm.startChatWith(assistant) { navigateToChatPage(navController) }
+                navigateToChatPage(navController, assistantId = assistant.id)
             },
             onDismiss = { showAssistantPicker = false },
         )

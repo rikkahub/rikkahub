@@ -36,9 +36,9 @@ import me.rerere.rikkahub.ui.components.ai.ModelListSheet
 import me.rerere.rikkahub.ui.components.ai.rememberModelListState
 import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.context.LocalNavController
+import me.rerere.rikkahub.utils.navigateToChatPage
 import me.rerere.tts.provider.TTSProviderSetting
 import androidx.compose.ui.res.stringResource
-import kotlin.uuid.Uuid
 
 // 必要步骤只有提供商和默认模型，搜索和语音都有不用配置就能用的默认服务
 private const val REQUIRED_STEPS = 2
@@ -97,7 +97,7 @@ internal fun QuickStartGeneralTab(vm: QuickStartVM) {
             }
             if (doneSteps == REQUIRED_STEPS) {
                 Button(
-                    onClick = { navController.clearAndNavigate(Screen.Chat(Uuid.random().toString())) },
+                    onClick = { navigateToChatPage(navController) },
                     modifier = Modifier.align(Alignment.End),
                 ) {
                     Text(stringResource(R.string.quick_start_page_start_chat))

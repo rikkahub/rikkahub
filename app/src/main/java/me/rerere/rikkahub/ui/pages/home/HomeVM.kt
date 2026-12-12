@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.rerere.rikkahub.data.datastore.SettingsStore
-import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.data.repository.ConversationRepository
 import me.rerere.rikkahub.service.ChatService
@@ -25,7 +24,7 @@ import kotlin.uuid.Uuid
 
 class HomeVM(
     private val context: Application,
-    private val settingsStore: SettingsStore,
+    settingsStore: SettingsStore,
     conversationRepo: ConversationRepository,
     private val chatService: ChatService,
 ) : ViewModel() {
@@ -55,15 +54,5 @@ class HomeVM(
 
     fun deleteConversation(conversation: Conversation) {
         viewModelScope.launch { chatService.deleteConversation(conversation.id) }
-    }
-
-    /**
-     * 切到 [assistant] 再打开新会话：新会话的助手取自当前助手，必须等切换生效后再跳转。
-     */
-    fun startChatWith(assistant: Assistant, navigate: () -> Unit) {
-        viewModelScope.launch {
-            settingsStore.selectAssistant(assistant.id)
-            navigate()
-        }
     }
 }

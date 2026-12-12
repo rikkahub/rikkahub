@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,6 +77,11 @@ fun AssistantsTab(
 ) {
     // 存 tag 的字符串形式，rememberSaveable 才能直接保存
     var selectedTagIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    // 编辑助手时没人用的标签会被删掉，去掉已不存在的选中项，否则网格为空且可能没有筛选栏来取消
+    LaunchedEffect(settings.assistantTags) {
+        val validIds = settings.assistantTags.map { it.id.toString() }.toSet()
+        if (selectedTagIds.any { it !in validIds }) selectedTagIds = selectedTagIds.filter { it in validIds }
+    }
     val assistants = remember(settings.assistants, selectedTagIds) {
         settings.assistants.filterByTags(selectedTagIds)
     }
