@@ -383,6 +383,33 @@ val DEFAULT_PROVIDERS = listOf(
             Text("免注册开箱即聊 · 包月畅聊 Gemini / DeepSeek / Claude / 入梦")
         },
     ),
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("12570f38-c170-4ef6-b92c-d02f5646902a"),
+        name = "砂糖酒馆",
+        baseUrl = "https://ai.ota1245.top/v1",
+        apiKey = "",
+        enabled = true,
+        builtIn = true,
+        description = {
+            Text(
+                text = buildAnnotatedString {
+                    append(
+                        "主营角色聊天，按次收费，价格透明。提供 Gemini、Claude、DeepSeek 等主流文本模型，以及 NAI 生图和视频模型。注重隐私，无数据倒卖，无模型掺水，充值额度 1:1。"
+                    )
+                    appendLine()
+                    append("注册：")
+                    withLink(LinkAnnotation.Url("https://ai.ota1245.top/sign-up?aff=ESIF")) {
+                        withStyle(SpanStyle(MaterialTheme.colorScheme.primary)) {
+                            append("https://ai.ota1245.top")
+                        }
+                    }
+                }
+            )
+        },
+        shortDescription = {
+            Text("主营角色聊天，按次收费，Gemini / Claude / DeepSeek / NAI 生图")
+        },
+    ),
     ProviderSetting.Claude(
         id = Uuid.parse("b4deabea-20fb-4101-a74c-65679c7e4754"),
         name = "MiniMax",

@@ -131,6 +131,26 @@ val RECOMMENDED_PROVIDERS: List<ProviderSetting> = listOf(
             ShortDescription("主打 DeepSeek 系列，为角色扮演与长剧情打造")
         },
     ),
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("12570f38-c170-4ef6-b92c-d02f5646902a"),
+        name = "砂糖酒馆",
+        baseUrl = "https://ai.ota1245.top/v1",
+        apiKey = "",
+        enabled = true,
+        description = {
+            FullDescription(
+                text = "主营角色聊天，按次收费，价格透明。提供 Gemini、Claude、DeepSeek 等主流文本模型，以及 NAI 生图和视频模型。注重隐私，无数据倒卖，无模型掺水，充值额度 1:1。",
+                DescriptionLink(
+                    prefix = "注册：",
+                    text = "https://ai.ota1245.top",
+                    url = "https://ai.ota1245.top/sign-up?aff=ESIF"
+                ),
+            )
+        },
+        shortDescription = {
+            ShortDescription("主营角色聊天，按次收费，Gemini / Claude / DeepSeek / NAI 生图")
+        },
+    ),
 )
 
 private data class DescriptionLink(
