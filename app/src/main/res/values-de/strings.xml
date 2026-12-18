@@ -1965,4 +1965,6 @@
   <string name="media_creation_page_add_reference_image">Referenzbild hinzufügen</string>
   <string name="setting_provider_page_remove_provider_override">Anbieter-Überschreibung entfernen</string>
   <string name="error_card_copy_message">Fehlermeldung kopieren</string>
+  <string name="setting_page_preferences_network_force_http1">HTTP/1.1 erzwingen</string>
+  <string name="setting_page_preferences_network_force_http1_desc">Versuche, dies zu aktivieren, wenn lange Unterhaltungen hinter einigen Proxys mit \"stream was reset\" fehlschlagen. Wird nach einem Neustart der App wirksam.</string>
 </resources>

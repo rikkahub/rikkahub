@@ -1967,4 +1967,6 @@
   <string name="media_creation_page_add_reference_image">Add reference image</string>
   <string name="setting_provider_page_remove_provider_override">Remove provider override</string>
   <string name="error_card_copy_message">Copy error message</string>
+  <string name="setting_page_preferences_network_force_http1">Force HTTP/1.1</string>
+  <string name="setting_page_preferences_network_force_http1_desc">Try enabling this if long conversations fail with \"stream was reset\" behind some proxies. Takes effect after restarting the app.</string>
 </resources>

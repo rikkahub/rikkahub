@@ -1965,4 +1965,6 @@
   <string name="media_creation_page_add_reference_image">新增參考圖片</string>
   <string name="setting_provider_page_remove_provider_override">移除提供商覆寫</string>
   <string name="error_card_copy_message">複製錯誤訊息</string>
+  <string name="setting_page_preferences_network_force_http1">強制使用 HTTP/1.1</string>
+  <string name="setting_page_preferences_network_force_http1_desc">若在部分代理環境下，長時間對話因 \"stream was reset\" 而失敗，請嘗試啟用此選項。重新啟動應用程式後生效。</string>
 </resources>

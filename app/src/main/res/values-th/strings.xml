@@ -1967,4 +1967,6 @@
   <string name="media_creation_page_add_reference_image">เพิ่มรูปภาพอ้างอิง</string>
   <string name="setting_provider_page_remove_provider_override">ลบการแทนที่ของผู้ให้บริการ</string>
   <string name="error_card_copy_message">คัดลอกข้อความข้อผิดพลาด</string>
+  <string name="setting_page_preferences_network_force_http1">บังคับใช้ HTTP/1.1</string>
+  <string name="setting_page_preferences_network_force_http1_desc">ลองเปิดใช้งานตัวเลือกนี้หากบทสนทนายาวๆ ล้มเหลวด้วยข้อความ \"stream was reset\" เมื่อใช้งานผ่านพร็อกซี่บางประเภท มีผลหลังจากรีสตาร์ทแอป</string>
 </resources>

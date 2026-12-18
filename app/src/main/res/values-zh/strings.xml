@@ -1969,4 +1969,6 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="media_creation_page_add_reference_image">添加参考图片</string>
   <string name="setting_provider_page_remove_provider_override">移除提供商重写</string>
   <string name="error_card_copy_message">复制错误消息</string>
+  <string name="setting_page_preferences_network_force_http1">强制使用 HTTP/1.1</string>
+  <string name="setting_page_preferences_network_force_http1_desc">部分代理环境下长对话请求报 \"stream was reset\" 时可尝试开启，重启应用后生效</string>
 </resources>

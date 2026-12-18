@@ -1967,4 +1967,6 @@
   <string name="media_creation_page_add_reference_image">Добавить референсное изображение</string>
   <string name="setting_provider_page_remove_provider_override">Удалить переопределение провайдера</string>
   <string name="error_card_copy_message">Копировать сообщение об ошибке</string>
+  <string name="setting_page_preferences_network_force_http1">Принудительно использовать HTTP/1.1</string>
+  <string name="setting_page_preferences_network_force_http1_desc">Попробуйте включить эту опцию, если длинные диалоги завершаются ошибкой \"stream was reset\" при использовании некоторых прокси. Вступает в силу после перезапуска приложения.</string>
 </resources>
