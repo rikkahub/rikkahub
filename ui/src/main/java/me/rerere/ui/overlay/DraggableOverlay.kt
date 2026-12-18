@@ -3,7 +3,7 @@ package me.rerere.ui.overlay
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +35,7 @@ fun DraggableOverlay(
         var offset by remember { mutableStateOf(Offset.Zero) }
         var size by remember { mutableStateOf(IntSize.Zero) }
         val space = IntSize(constraints.maxWidth, constraints.maxHeight)
+        // 偏移量和边界都按物理坐标算（align 已经按布局方向换算过），所以用 absoluteOffset，RTL 下不能再翻转一次。
         // 偏移量相对对齐位置；内容尺寸或容器大小变了（展开、旋转）也不会被推出容器
         val base = alignment.align(size, space, layoutDirection)
         fun Offset.clamped() = Offset(
@@ -45,7 +46,7 @@ fun DraggableOverlay(
         Box(
             modifier = Modifier
                 .align(alignment)
-                .offset { offset.clamped().round() }
+                .absoluteOffset { offset.clamped().round() }
                 .onSizeChanged { size = it }
                 .pointerInput(Unit) {
                     detectDragGestures { change, dragAmount ->
