@@ -142,10 +142,10 @@ class RootfsPatcher {
         listOf("tmp", "var/tmp", "root").forEach { path ->
             File(linuxDir, path).mkdirs()
         }
+        // 必须带粘滞位: 所有人可写又没有粘滞位的 /tmp 会被视为不安全, Claude Code 等工具拒绝在里面建 socket
         listOf(File(linuxDir, "tmp"), File(linuxDir, "var/tmp")).forEach { dir ->
-            dir.setReadable(true, false)
-            dir.setWritable(true, false)
-            dir.setExecutable(true, false)
+            // Rootfs 里可能是指向绝对路径的软链接, 在宿主机上解析不到, 失败时跳过
+            runCatching { Files.setAttribute(dir.toPath(), "unix:mode", TEMP_DIR_MODE) }
         }
         File(linuxDir, "root").apply {
             setReadable(true, true)
@@ -167,6 +167,9 @@ class RootfsPatcher {
 
     private companion object {
         private const val MAX_DNS_SERVERS = 3
+
+        /** 八进制 1777 */
+        private const val TEMP_DIR_MODE = 0b001_111_111_111
         private const val DEFAULT_HOSTNAME = "localhost"
         private val WHITESPACE_REGEX = Regex("\\s+")
         private val LOCAL_RESOLVERS = setOf(
