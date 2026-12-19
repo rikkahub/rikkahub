@@ -241,10 +241,10 @@ private fun buildWorkspacePrompt(
         storageMounts.forEach { mount ->
             appendLine("  - `${mount.path}`")
         }
-        // 实测: 共享存储 (FUSE) 拒绝建软链接; PRoot 的 link2symlink 模拟硬链接时会先把原文件改名成 .l2s.*,
-        // 建软链接失败后不回滚, 原文件名就消失了
+        // 实测: 共享存储 (FUSE) 拒绝建软链接, PRoot 的 link2symlink 用软链接模拟硬链接, 所以两种链接都会失败;
+        // git 建硬链接失败后会改用重命名, 可以正常提交
         appendLine(
-            "  These directories are on Android shared storage, which supports neither symbolic nor hard links. Never run `ln` there: a failed hard link renames the original file to a hidden `.l2s.*` file. Tools that create links (such as git, which hard-links object files, or package managers) can break there, so run them in `/workspace` and copy the results back."
+            "  These directories are on Android shared storage, which supports neither symbolic nor hard links. `ln` fails there with a permission error. Tools that rely on links (such as package managers that create symlinks) can break there, so run them in `/workspace` and copy the results back."
         )
     }
     if (!cwd.isNullOrBlank()) {
