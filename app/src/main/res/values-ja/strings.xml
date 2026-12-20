@@ -1969,4 +1969,5 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="error_card_copy_message">エラーメッセージをコピー</string>
   <string name="setting_page_preferences_network_force_http1">HTTP/1.1 を強制</string>
   <string name="setting_page_preferences_network_force_http1_desc">一部のプロキシ環境で、長時間の会話が \"stream was reset\" で失敗する場合は、この設定を有効にしてみてください。アプリを再起動すると反映されます。</string>
+  <string name="safe_mode_report_hint">以下のエラー詳細をコピーして、開発者に報告できます。</string>
 </resources>

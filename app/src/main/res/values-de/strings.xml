@@ -1967,4 +1967,5 @@
   <string name="error_card_copy_message">Fehlermeldung kopieren</string>
   <string name="setting_page_preferences_network_force_http1">HTTP/1.1 erzwingen</string>
   <string name="setting_page_preferences_network_force_http1_desc">Versuche, dies zu aktivieren, wenn lange Unterhaltungen hinter einigen Proxys mit \"stream was reset\" fehlschlagen. Wird nach einem Neustart der App wirksam.</string>
+  <string name="safe_mode_report_hint">Du kannst die Fehlerdetails unten kopieren und sie dem Entwickler melden.</string>
 </resources>

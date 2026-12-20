@@ -290,6 +290,11 @@ class SafeModeActivity : ComponentActivity() {
                                     Text(stringResource(R.string.safe_mode_copy))
                                 }
                             }
+                            Text(
+                                text = stringResource(R.string.safe_mode_report_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
