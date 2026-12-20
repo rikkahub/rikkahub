@@ -1968,4 +1968,21 @@
   <string name="setting_page_preferences_network_force_http1">HTTP/1.1 erzwingen</string>
   <string name="setting_page_preferences_network_force_http1_desc">Versuche, dies zu aktivieren, wenn lange Unterhaltungen hinter einigen Proxys mit \"stream was reset\" fehlschlagen. Wird nach einem Neustart der App wirksam.</string>
   <string name="safe_mode_report_hint">Du kannst die Fehlerdetails unten kopieren und sie dem Entwickler melden.</string>
+  <string name="workspace_detail_import_result">Importergebnis</string>
+  <string name="workspace_detail_export_result">Exportergebnis</string>
+  <string name="workspace_detail_importing">Importiere %1$d/%2$d</string>
+  <string name="workspace_detail_exporting">Exportiere %1$d/%2$d</string>
+  <string name="workspace_detail_imported_count">Importierte Dateien: %1$d/%2$d</string>
+  <string name="workspace_detail_exported_count">Exportierte Dateien: %1$d/%2$d</string>
+  <string name="workspace_detail_import_failed">Import fehlgeschlagen</string>
+  <string name="workspace_detail_export_failed">Export fehlgeschlagen</string>
+  <string name="workspace_detail_load_failed">Dateien konnten nicht geladen werden</string>
+  <string name="workspace_detail_delete_failed">Löschen fehlgeschlagen</string>
+  <string name="workspace_detail_create_folder_failed">Ordner konnte nicht erstellt werden</string>
+  <string name="workspace_detail_open_source_failed">Die Datei kann nicht geöffnet werden</string>
+  <string name="workspace_detail_open_target_failed">Die Zieldatei kann nicht geöffnet werden</string>
+  <string name="workspace_detail_create_target_failed">Die Zieldatei kann nicht erstellt werden</string>
+  <string name="workspace_detail_select_file">Datei auswählen</string>
+  <string name="workspace_detail_exit_selection">Auswahl beenden</string>
+  <string name="workspace_detail_name_exists">Eine Datei oder ein Ordner mit diesem Namen existiert bereits</string>
 </resources>

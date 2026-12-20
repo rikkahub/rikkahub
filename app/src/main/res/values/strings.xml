@@ -1970,4 +1970,21 @@
   <string name="setting_page_preferences_network_force_http1">Force HTTP/1.1</string>
   <string name="setting_page_preferences_network_force_http1_desc">Try enabling this if long conversations fail with \"stream was reset\" behind some proxies. Takes effect after restarting the app.</string>
   <string name="safe_mode_report_hint">You can copy the error details below and report them to the developer.</string>
+  <string name="workspace_detail_import_result">Import Result</string>
+  <string name="workspace_detail_export_result">Export Result</string>
+  <string name="workspace_detail_importing">Importing %1$d/%2$d</string>
+  <string name="workspace_detail_exporting">Exporting %1$d/%2$d</string>
+  <string name="workspace_detail_imported_count">Files imported: %1$d/%2$d</string>
+  <string name="workspace_detail_exported_count">Files exported: %1$d/%2$d</string>
+  <string name="workspace_detail_import_failed">Import failed</string>
+  <string name="workspace_detail_export_failed">Export failed</string>
+  <string name="workspace_detail_load_failed">Failed to load files</string>
+  <string name="workspace_detail_delete_failed">Failed to delete</string>
+  <string name="workspace_detail_create_folder_failed">Failed to create folder</string>
+  <string name="workspace_detail_open_source_failed">Cannot open the file</string>
+  <string name="workspace_detail_open_target_failed">Cannot open the target file</string>
+  <string name="workspace_detail_create_target_failed">Cannot create the target file</string>
+  <string name="workspace_detail_select_file">Select file</string>
+  <string name="workspace_detail_exit_selection">Exit selection</string>
+  <string name="workspace_detail_name_exists">A file or folder with this name already exists</string>
 </resources>

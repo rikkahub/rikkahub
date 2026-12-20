@@ -35,6 +35,9 @@ interface WorkspaceBackend {
         inputStream: InputStream,
     ): WorkspaceFileEntry
 
+    /** 新建目录, 父目录必须已存在; 同名文件或目录已存在时报错 */
+    fun createDirectory(area: WorkspaceStorageArea, path: String): WorkspaceFileEntry
+
     fun fileSize(area: WorkspaceStorageArea, path: String): Long
 
     fun exportFile(area: WorkspaceStorageArea, path: String, outputStream: OutputStream)

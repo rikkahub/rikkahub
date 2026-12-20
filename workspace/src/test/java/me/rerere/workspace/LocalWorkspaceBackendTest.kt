@@ -2,6 +2,7 @@ package me.rerere.workspace
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -54,6 +55,25 @@ class LocalWorkspaceBackendTest {
         assertEquals("", layout.relativeToWorkspace("/workspace"))
         assertEquals("src", layout.relativeToWorkspace("/workspace/src"))
         assertEquals("src", layout.relativeToWorkspace("src"))
+    }
+
+    @Test
+    fun createDirectoryRejectsExistingAndEscapingPaths() {
+        val (manager, _) = createManager()
+        val backend = manager.backend(root)
+
+        val entry = backend.createDirectory(WorkspaceStorageArea.FILES, "data")
+        assertEquals("data", entry.path)
+        assertTrue(entry.isDirectory)
+        assertEquals("data/sub", backend.createDirectory(WorkspaceStorageArea.FILES, "data/sub").path)
+        assertEquals(listOf("sub"), backend.listFiles(WorkspaceStorageArea.FILES, "data").map { it.name })
+
+        backend.writeText("a.txt", "hello", overwrite = true)
+        listOf("data", "a.txt", "../outside", "missing/sub").forEach { path ->
+            assertThrows(IllegalArgumentException::class.java) {
+                backend.createDirectory(WorkspaceStorageArea.FILES, path)
+            }
+        }
     }
 
     @Test

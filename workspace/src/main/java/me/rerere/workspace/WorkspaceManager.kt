@@ -112,6 +112,12 @@ class WorkspaceManager(
         return fileSystem.importBytes(areaRoot, targetPath, inputStream)
     }
 
+    fun createDirectory(
+        root: String,
+        path: String,
+        area: WorkspaceStorageArea = WorkspaceStorageArea.FILES,
+    ): WorkspaceFileEntry = fileSystem.createDirectory(areaDir(root, area), path)
+
     fun fileSize(
         root: String,
         path: String,
@@ -377,6 +383,9 @@ class WorkspaceMountUnavailableException(
     "Mounted directories are unavailable (missing, or storage permission not granted): " +
         targets.joinToString() + ". Fix or remove them in the workspace settings."
 )
+
+/** 新建的目标已存在; 消息是英文, 界面自行本地化 */
+class WorkspacePathExistsException(path: String) : IllegalArgumentException("Path already exists: $path")
 
 /** Rootfs 内绝对路径在宿主机上的落点 */
 data class RootfsLocation(

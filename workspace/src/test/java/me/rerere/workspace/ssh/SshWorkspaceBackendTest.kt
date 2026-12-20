@@ -27,6 +27,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.util.Base64
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -242,6 +243,30 @@ class SshWorkspaceBackendTest {
         assertTrue(backend.deleteFile(WorkspaceStorageArea.FILES, "notes", recursive = true))
         assertFalse(File(remoteDir, "notes").exists())
         assertFalse(backend.deleteFile(WorkspaceStorageArea.FILES, "notes", recursive = true))
+    }
+
+    @Test
+    fun createDirectory() {
+        val backend = backend()
+
+        // 名字里的通配符按字面处理
+        val entry = backend.createDirectory(WorkspaceStorageArea.FILES, "data*")
+        assertEquals("data*", entry.path)
+        assertTrue(entry.isDirectory)
+        assertEquals("data*/sub", backend.createDirectory(WorkspaceStorageArea.FILES, "data*/sub").path)
+        assertTrue(File(remoteDir, "data*/sub").isDirectory)
+
+        val systemPath = "${remoteDir.path}/system".removePrefix("/")
+        assertEquals(systemPath, backend.createDirectory(WorkspaceStorageArea.LINUX, systemPath).path)
+
+        listOf("data*", "../outside").forEach { path ->
+            assertThrows(IllegalArgumentException::class.java) {
+                backend.createDirectory(WorkspaceStorageArea.FILES, path)
+            }
+        }
+        assertThrows(IOException::class.java) {
+            backend.createDirectory(WorkspaceStorageArea.FILES, "missing/sub")
+        }
     }
 
     @Test

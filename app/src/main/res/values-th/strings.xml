@@ -1970,4 +1970,21 @@
   <string name="setting_page_preferences_network_force_http1">บังคับใช้ HTTP/1.1</string>
   <string name="setting_page_preferences_network_force_http1_desc">ลองเปิดใช้งานตัวเลือกนี้หากบทสนทนายาวๆ ล้มเหลวด้วยข้อความ \"stream was reset\" เมื่อใช้งานผ่านพร็อกซี่บางประเภท มีผลหลังจากรีสตาร์ทแอป</string>
   <string name="safe_mode_report_hint">คุณสามารถคัดลอกรายละเอียดข้อผิดพลาดด้านล่างและส่งรายงานให้นักพัฒนาได้</string>
+  <string name="workspace_detail_import_result">ผลการนำเข้า</string>
+  <string name="workspace_detail_export_result">ผลการส่งออก</string>
+  <string name="workspace_detail_importing">กำลังนำเข้า %1$d/%2$d</string>
+  <string name="workspace_detail_exporting">กำลังส่งออก %1$d/%2$d</string>
+  <string name="workspace_detail_imported_count">นำเข้าไฟล์แล้ว: %1$d/%2$d</string>
+  <string name="workspace_detail_exported_count">ส่งออกไฟล์แล้ว: %1$d/%2$d</string>
+  <string name="workspace_detail_import_failed">นำเข้าไม่สำเร็จ</string>
+  <string name="workspace_detail_export_failed">ส่งออกไม่สำเร็จ</string>
+  <string name="workspace_detail_load_failed">ไม่สามารถโหลดไฟล์ได้</string>
+  <string name="workspace_detail_delete_failed">ลบไม่สำเร็จ</string>
+  <string name="workspace_detail_create_folder_failed">ไม่สามารถสร้างโฟลเดอร์ได้</string>
+  <string name="workspace_detail_open_source_failed">ไม่สามารถเปิดไฟล์ได้</string>
+  <string name="workspace_detail_open_target_failed">ไม่สามารถเปิดไฟล์เป้าหมายได้</string>
+  <string name="workspace_detail_create_target_failed">ไม่สามารถสร้างไฟล์เป้าหมายได้</string>
+  <string name="workspace_detail_select_file">เลือกไฟล์</string>
+  <string name="workspace_detail_exit_selection">ออกจากการเลือก</string>
+  <string name="workspace_detail_name_exists">มีไฟล์หรือโฟลเดอร์ชื่อนี้อยู่แล้ว</string>
 </resources>

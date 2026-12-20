@@ -1972,4 +1972,21 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_page_preferences_network_force_http1">强制使用 HTTP/1.1</string>
   <string name="setting_page_preferences_network_force_http1_desc">部分代理环境下长对话请求报 \"stream was reset\" 时可尝试开启，重启应用后生效</string>
   <string name="safe_mode_report_hint">可以复制下方的报错信息，报告给作者。</string>
+  <string name="workspace_detail_import_result">导入结果</string>
+  <string name="workspace_detail_export_result">导出结果</string>
+  <string name="workspace_detail_importing">正在导入 %1$d/%2$d</string>
+  <string name="workspace_detail_exporting">正在导出 %1$d/%2$d</string>
+  <string name="workspace_detail_imported_count">已导入文件：%1$d/%2$d</string>
+  <string name="workspace_detail_exported_count">已导出文件：%1$d/%2$d</string>
+  <string name="workspace_detail_import_failed">导入失败</string>
+  <string name="workspace_detail_export_failed">导出失败</string>
+  <string name="workspace_detail_load_failed">加载文件失败</string>
+  <string name="workspace_detail_delete_failed">删除失败</string>
+  <string name="workspace_detail_create_folder_failed">创建文件夹失败</string>
+  <string name="workspace_detail_open_source_failed">无法打开文件</string>
+  <string name="workspace_detail_open_target_failed">无法打开目标文件</string>
+  <string name="workspace_detail_create_target_failed">无法创建目标文件</string>
+  <string name="workspace_detail_select_file">选择文件</string>
+  <string name="workspace_detail_exit_selection">退出选择</string>
+  <string name="workspace_detail_name_exists">已存在同名的文件或文件夹</string>
 </resources>

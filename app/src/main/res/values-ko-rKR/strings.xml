@@ -1970,4 +1970,21 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="setting_page_preferences_network_force_http1">HTTP/1.1 강제 사용</string>
   <string name="setting_page_preferences_network_force_http1_desc">일부 프록시 환경에서 긴 대화가 \"stream was reset\" 오류로 실패하면 이 옵션을 활성화해 보세요. 앱을 다시 시작한 후 적용됩니다.</string>
   <string name="safe_mode_report_hint">아래 오류 세부 정보를 복사하여 개발자에게 보고할 수 있습니다.</string>
+  <string name="workspace_detail_import_result">가져오기 결과</string>
+  <string name="workspace_detail_export_result">내보내기 결과</string>
+  <string name="workspace_detail_importing">가져오는 중 %1$d/%2$d</string>
+  <string name="workspace_detail_exporting">%1$d/%2$d 내보내는 중</string>
+  <string name="workspace_detail_imported_count">가져온 파일: %1$d/%2$d</string>
+  <string name="workspace_detail_exported_count">내보낸 파일: %1$d/%2$d</string>
+  <string name="workspace_detail_import_failed">가져오기 실패</string>
+  <string name="workspace_detail_export_failed">내보내기 실패</string>
+  <string name="workspace_detail_load_failed">파일을 불러오지 못했습니다</string>
+  <string name="workspace_detail_delete_failed">삭제하지 못했습니다</string>
+  <string name="workspace_detail_create_folder_failed">폴더를 만들지 못했습니다</string>
+  <string name="workspace_detail_open_source_failed">파일을 열 수 없습니다</string>
+  <string name="workspace_detail_open_target_failed">대상 파일을 열 수 없습니다</string>
+  <string name="workspace_detail_create_target_failed">대상 파일을 만들 수 없습니다</string>
+  <string name="workspace_detail_select_file">파일 선택</string>
+  <string name="workspace_detail_exit_selection">선택 종료</string>
+  <string name="workspace_detail_name_exists">이 이름의 파일 또는 폴더가 이미 존재합니다</string>
 </resources>

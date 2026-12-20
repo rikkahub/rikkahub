@@ -1970,4 +1970,21 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="setting_page_preferences_network_force_http1">HTTP/1.1 を強制</string>
   <string name="setting_page_preferences_network_force_http1_desc">一部のプロキシ環境で、長時間の会話が \"stream was reset\" で失敗する場合は、この設定を有効にしてみてください。アプリを再起動すると反映されます。</string>
   <string name="safe_mode_report_hint">以下のエラー詳細をコピーして、開発者に報告できます。</string>
+  <string name="workspace_detail_import_result">インポート結果</string>
+  <string name="workspace_detail_export_result">エクスポート結果</string>
+  <string name="workspace_detail_importing">インポート中 %1$d/%2$d</string>
+  <string name="workspace_detail_exporting">エクスポート中 %1$d/%2$d</string>
+  <string name="workspace_detail_imported_count">インポートしたファイル: %1$d/%2$d</string>
+  <string name="workspace_detail_exported_count">エクスポート済みファイル: %1$d/%2$d</string>
+  <string name="workspace_detail_import_failed">インポートに失敗しました</string>
+  <string name="workspace_detail_export_failed">エクスポートに失敗しました</string>
+  <string name="workspace_detail_load_failed">ファイルの読み込みに失敗しました</string>
+  <string name="workspace_detail_delete_failed">削除に失敗しました</string>
+  <string name="workspace_detail_create_folder_failed">フォルダの作成に失敗しました</string>
+  <string name="workspace_detail_open_source_failed">ファイルを開けません</string>
+  <string name="workspace_detail_open_target_failed">ターゲットファイルを開けません</string>
+  <string name="workspace_detail_create_target_failed">ターゲットファイルを作成できません</string>
+  <string name="workspace_detail_select_file">ファイルを選択</string>
+  <string name="workspace_detail_exit_selection">選択を終了</string>
+  <string name="workspace_detail_name_exists">この名前のファイルまたはフォルダは既に存在します</string>
 </resources>

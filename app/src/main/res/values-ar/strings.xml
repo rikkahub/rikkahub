@@ -1968,4 +1968,21 @@
   <string name="setting_page_preferences_network_force_http1">فرض HTTP/1.1</string>
   <string name="setting_page_preferences_network_force_http1_desc">جرّب تفعيل هذا إذا فشلت المحادثات الطويلة مع رسالة \"stream was reset\" خلف بعض البروكسيات. يُطبَّق بعد إعادة تشغيل التطبيق.</string>
   <string name="safe_mode_report_hint">يمكنك نسخ تفاصيل الخطأ أدناه والإبلاغ عنها إلى المطوّر.</string>
+  <string name="workspace_detail_import_result">نتيجة الاستيراد</string>
+  <string name="workspace_detail_export_result">نتيجة التصدير</string>
+  <string name="workspace_detail_importing">جارٍ استيراد %1$d/%2$d</string>
+  <string name="workspace_detail_exporting">جارٍ تصدير %1$d/%2$d</string>
+  <string name="workspace_detail_imported_count">تم استيراد الملفات: %1$d/%2$d</string>
+  <string name="workspace_detail_exported_count">تم تصدير الملفات: %1$d/%2$d</string>
+  <string name="workspace_detail_import_failed">فشل الاستيراد</string>
+  <string name="workspace_detail_export_failed">فشل التصدير</string>
+  <string name="workspace_detail_load_failed">فشل تحميل الملفات</string>
+  <string name="workspace_detail_delete_failed">فشل الحذف</string>
+  <string name="workspace_detail_create_folder_failed">فشل إنشاء المجلد</string>
+  <string name="workspace_detail_open_source_failed">تعذّر فتح الملف</string>
+  <string name="workspace_detail_open_target_failed">تعذّر فتح الملف المستهدف</string>
+  <string name="workspace_detail_create_target_failed">لا يمكن إنشاء الملف الهدف</string>
+  <string name="workspace_detail_select_file">اختيار ملف</string>
+  <string name="workspace_detail_exit_selection">إنهاء التحديد</string>
+  <string name="workspace_detail_name_exists">يوجد ملف أو مجلد بهذا الاسم بالفعل</string>
 </resources>

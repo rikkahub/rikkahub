@@ -1968,4 +1968,21 @@
   <string name="setting_page_preferences_network_force_http1">強制使用 HTTP/1.1</string>
   <string name="setting_page_preferences_network_force_http1_desc">若在部分代理環境下，長時間對話因 \"stream was reset\" 而失敗，請嘗試啟用此選項。重新啟動應用程式後生效。</string>
   <string name="safe_mode_report_hint">您可以複製下方的錯誤詳細資訊，並回報給開發人員。</string>
+  <string name="workspace_detail_import_result">匯入結果</string>
+  <string name="workspace_detail_export_result">匯出結果</string>
+  <string name="workspace_detail_importing">正在匯入 %1$d/%2$d</string>
+  <string name="workspace_detail_exporting">正在匯出 %1$d/%2$d</string>
+  <string name="workspace_detail_imported_count">已匯入檔案：%1$d/%2$d</string>
+  <string name="workspace_detail_exported_count">已匯出檔案：%1$d/%2$d</string>
+  <string name="workspace_detail_import_failed">匯入失敗</string>
+  <string name="workspace_detail_export_failed">匯出失敗</string>
+  <string name="workspace_detail_load_failed">載入檔案失敗</string>
+  <string name="workspace_detail_delete_failed">刪除失敗</string>
+  <string name="workspace_detail_create_folder_failed">無法建立資料夾</string>
+  <string name="workspace_detail_open_source_failed">無法開啟檔案</string>
+  <string name="workspace_detail_open_target_failed">無法開啟目標檔案</string>
+  <string name="workspace_detail_create_target_failed">無法建立目標檔案</string>
+  <string name="workspace_detail_select_file">選擇檔案</string>
+  <string name="workspace_detail_exit_selection">退出選取</string>
+  <string name="workspace_detail_name_exists">已有相同名稱的檔案或資料夾</string>
 </resources>
