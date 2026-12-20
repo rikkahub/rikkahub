@@ -24,7 +24,7 @@ Click to join our Discord server 👉 [【RikkaHub】](https://discord.gg/9weBqx
 > There are many forked versions of RikkaHub. Issues with forks are unrelated to RikkaHub, so please use forks with caution to avoid privacy leaks or excessive permission requests.
 
 > <a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub"><img src="docs/sponsors/miyu.png" alt="MIYU's AI" width="20" /></a> <b><a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub">MIYU's AI</a></b> · <sub>Sponsor</sub><br />
-> <sub>拒绝模型降智，把高端模型价格打穿！<b>自营稳定号池</b>，<b>Codex 低至 0.04 倍率起</b>，<b>满血 Claude 0.65 倍率起</b>，原生直连不阉割思考深度。填入 Key 开箱即用 👉 <a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub">立即体验</a></sub>
+> <sub><b>0.04 倍率不降智 GPT</b>，<b>0.65 倍率满血 CC Max</b>，散客可用。注册可申请试用额度 👉 <a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub">立即体验</a></sub>
 
 ## 💖 Sponsors
 

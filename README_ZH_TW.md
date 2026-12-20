@@ -24,7 +24,7 @@
 > RikkaHub 存在許多 fork 版本，fork 版本出現問題與 RikkaHub 無關，請謹慎使用 fork 版本，避免隱私洩露或者過度索要權限問題。
 
 > <a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub"><img src="docs/sponsors/miyu.png" alt="MIYU's AI" width="20" /></a> <b><a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub">MIYU's AI</a></b> · <sub>贊助商</sub><br />
-> <sub>拒絕模型降智，把高端模型價格打穿！<b>自營穩定號池</b>，<b>Codex 低至 0.04 倍率起</b>，<b>滿血 Claude 0.65 倍率起</b>，原生直連不閹割思考深度。填入 Key 開箱即用 👉 <a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub">立即體驗</a></sub>
+> <sub><b>0.04 倍率不降智 GPT</b>，<b>0.65 倍率滿血 CC Max</b>，散客可用。註冊可申請試用額度 👉 <a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub">立即體驗</a></sub>
 
 ## 💖 贊助商
 
