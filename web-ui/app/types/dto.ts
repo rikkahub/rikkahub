@@ -61,12 +61,18 @@ export interface ConversationListInvalidateEventDto {
 }
 
 /**
+ * Message role as sent by the web API: the Kotlin enum name (`role.name`), upper case,
+ * unlike the lower-case `MessageRole` used when a UIMessage is serialized directly
+ */
+export type MessageDtoRole = "SYSTEM" | "USER" | "ASSISTANT" | "TOOL";
+
+/**
  * Message DTO (for API response)
  * @see app/src/main/java/me/rerere/rikkahub/web/dto/WebDto.kt - MessageDto
  */
 export interface MessageDto {
   id: string;
-  role: string;
+  role: MessageDtoRole;
   parts: UIMessagePart[];
   annotations?: UIMessageAnnotation[];
   createdAt: string;

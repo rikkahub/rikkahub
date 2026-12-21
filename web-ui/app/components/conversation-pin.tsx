@@ -36,7 +36,7 @@ interface NodeMessage {
 }
 
 export function isPinnableMessage(message: MessageDto): boolean {
-  return message.role === "user" && !isNoticeOnly(message) && !message.isContextCheckpoint;
+  return message.role === "USER" && !isNoticeOnly(message) && !message.isContextCheckpoint;
 }
 
 export function findLastPinnableNodeId(nodes: NodeMessage[]): string | null {
