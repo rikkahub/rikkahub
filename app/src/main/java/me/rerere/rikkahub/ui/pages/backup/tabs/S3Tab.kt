@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.backup.tabs
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -7,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -97,6 +100,17 @@ fun S3Tab(
 
         CardGroup {
             s3ConnectionItems(config = s3Config, onUpdate = ::updateS3Config)
+            formItem(
+                headlineContent = { Text(stringResource(R.string.backup_page_path)) },
+            ) {
+                OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = s3Config.path,
+                    onValueChange = { updateS3Config(s3Config.copy(path = it.trim())) },
+                    placeholder = { Text("rikkahub_backups") },
+                    singleLine = true
+                )
+            }
         }
 
         CardGroup {
