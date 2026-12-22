@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 import me.rerere.ai.agent.AgentEvent
 import me.rerere.ai.agent.AgentFinishReason
 import me.rerere.ai.agent.RetryAttempt
+import me.rerere.ai.agent.isAdmissionTimeout
 import me.rerere.ai.agent.runAgent
 import me.rerere.ai.core.MessageRole
 import me.rerere.ai.provider.BuiltInTools
@@ -904,16 +905,18 @@ class ChatService(
     private fun logRetry(attempt: RetryAttempt) {
         Log.w(
             TAG,
-            "Provider connection failed, retrying in ${attempt.delay} (${attempt.retry}/${attempt.maxRetries})",
+            "Provider request failed, retrying in ${attempt.delay} (${attempt.retry}/${attempt.maxRetries})",
             attempt.cause,
         )
     }
 
     private fun retryStatus(attempt: RetryAttempt): String {
-        val reason = when (attempt.cause) {
-            is UnknownHostException -> R.string.chat_generation_network_unknown_host
-            is SocketTimeoutException -> R.string.chat_generation_network_timeout
-            is ConnectException, is NoRouteToHostException -> R.string.chat_generation_network_unreachable
+        val cause = attempt.cause
+        val reason = when {
+            cause.isAdmissionTimeout() -> R.string.chat_generation_provider_busy
+            cause is UnknownHostException -> R.string.chat_generation_network_unknown_host
+            cause is SocketTimeoutException -> R.string.chat_generation_network_timeout
+            cause is ConnectException || cause is NoRouteToHostException -> R.string.chat_generation_network_unreachable
             else -> R.string.chat_generation_network_disconnected
         }
         return context.getString(

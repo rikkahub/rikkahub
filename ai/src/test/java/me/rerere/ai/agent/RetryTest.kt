@@ -6,6 +6,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
+import me.rerere.ai.util.HttpException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,6 +47,58 @@ class RetryTest {
         assertTrue(error is IOException)
         assertEquals(4, calls)
     }
+
+    @Test
+    fun `openrouter admission timeouts are retried with longer delays`() = runTest {
+        val delays = mutableListOf<Duration>()
+
+        val error = runCatching {
+            withRetry(RetryPolicy.NETWORK, onRetry = { delays += it.delay }) { throw admissionTimeout() }
+        }.exceptionOrNull()
+
+        assertTrue(error is HttpException)
+        assertEquals(listOf(5.seconds, 15.seconds, 30.seconds), delays)
+    }
+
+    @Test
+    fun `retry after takes precedence but is capped`() = runTest {
+        val delays = mutableListOf<Duration>()
+        val waits = mutableListOf(12.seconds, 600.seconds)
+
+        withRetry(RetryPolicy.NETWORK, onRetry = { delays += it.delay }) {
+            waits.removeFirstOrNull()?.let { throw admissionTimeout(retryAfter = it) }
+        }
+
+        assertEquals(listOf(12.seconds, 60.seconds), delays)
+    }
+
+    @Test
+    fun `other rate limits are not retried`() = runTest {
+        val limits = listOf(
+            HttpException("rate limited", statusCode = 429, retryAfter = 1.seconds),
+            HttpException("in flight", statusCode = 402, limitSource = "openrouter_in_flight_budget"),
+            HttpException("unavailable", statusCode = 503, retryAfter = 1.seconds),
+        )
+        limits.forEach { limit ->
+            var calls = 0
+            val error = runCatching {
+                withRetry(RetryPolicy.NETWORK) {
+                    calls++
+                    throw limit
+                }
+            }.exceptionOrNull()
+
+            assertEquals(limit.message, error?.message)
+            assertEquals(1, calls)
+        }
+    }
+
+    private fun admissionTimeout(retryAfter: Duration? = null) = HttpException(
+        message = "could not verify available credits",
+        statusCode = 429,
+        retryAfter = retryAfter,
+        limitSource = "openrouter_admission_control",
+    )
 
     @Test
     fun `other errors are thrown without retrying`() = runTest {

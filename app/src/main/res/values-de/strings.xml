@@ -1985,4 +1985,5 @@
   <string name="workspace_detail_select_file">Datei auswählen</string>
   <string name="workspace_detail_exit_selection">Auswahl beenden</string>
   <string name="workspace_detail_name_exists">Eine Datei oder ein Ordner mit diesem Namen existiert bereits</string>
+  <string name="chat_generation_provider_busy">Anbieter ist vorübergehend ausgelastet</string>
 </resources>

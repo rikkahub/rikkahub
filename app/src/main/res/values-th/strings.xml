@@ -1987,4 +1987,5 @@
   <string name="workspace_detail_select_file">เลือกไฟล์</string>
   <string name="workspace_detail_exit_selection">ออกจากการเลือก</string>
   <string name="workspace_detail_name_exists">มีไฟล์หรือโฟลเดอร์ชื่อนี้อยู่แล้ว</string>
+  <string name="chat_generation_provider_busy">ผู้ให้บริการไม่ว่างชั่วคราว</string>
 </resources>

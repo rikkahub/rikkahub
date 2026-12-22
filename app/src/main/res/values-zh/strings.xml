@@ -1989,4 +1989,5 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="workspace_detail_select_file">选择文件</string>
   <string name="workspace_detail_exit_selection">退出选择</string>
   <string name="workspace_detail_name_exists">已存在同名的文件或文件夹</string>
+  <string name="chat_generation_provider_busy">提供商暂时繁忙</string>
 </resources>

@@ -1987,4 +1987,5 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="workspace_detail_select_file">ファイルを選択</string>
   <string name="workspace_detail_exit_selection">選択を終了</string>
   <string name="workspace_detail_name_exists">この名前のファイルまたはフォルダは既に存在します</string>
+  <string name="chat_generation_provider_busy">プロバイダーが一時的に混雑しています</string>
 </resources>
