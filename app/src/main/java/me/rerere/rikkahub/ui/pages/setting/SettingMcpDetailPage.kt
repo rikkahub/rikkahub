@@ -79,6 +79,7 @@ import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.FloppyDisk
 import me.rerere.hugeicons.stroke.Login03
 import me.rerere.hugeicons.stroke.Logout03
+import me.rerere.hugeicons.stroke.MagicWand01
 import me.rerere.hugeicons.stroke.Settings03
 import me.rerere.hugeicons.stroke.Tools
 import me.rerere.hugeicons.stroke.View
@@ -87,6 +88,7 @@ import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.ai.mcp.McpManager
 import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
 import me.rerere.rikkahub.data.ai.mcp.McpServerInfo
+import me.rerere.rikkahub.data.ai.mcp.McpSkill
 import me.rerere.rikkahub.data.ai.mcp.McpStatus
 import me.rerere.rikkahub.data.ai.mcp.McpTool
 import me.rerere.rikkahub.data.ai.mcp.withBasicSettings
@@ -116,7 +118,8 @@ private enum class McpDetailTab(
     @param:StringRes private val labelRes: Int,
 ) : PagerTab {
     BASIC(HugeIcons.Settings03, R.string.setting_mcp_page_basic_settings),
-    TOOLS(HugeIcons.Tools, R.string.setting_mcp_page_tools);
+    TOOLS(HugeIcons.Tools, R.string.setting_mcp_page_tools),
+    SKILLS(HugeIcons.MagicWand01, R.string.extension_selector_tab_skills);
 
     override val label: String
         @Composable get() = stringResource(labelRes)
@@ -129,7 +132,8 @@ fun SettingMcpDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
     val config = settings.mcpServers.find { it.id == id } ?: return
     val mcpManager = koinInject<McpManager>()
     val status by remember(id) { mcpManager.getStatus(config) }.collectAsStateWithLifecycle(McpStatus.Idle)
-    val pager = rememberPagerState { McpDetailTab.entries.size }
+    val tabs = McpDetailTab.entries.filter { it != McpDetailTab.SKILLS || config.commonOptions.skills.isNotEmpty() }
+    val pager = rememberPagerState { tabs.size }
     val toaster = LocalToaster.current
     val context = LocalContext.current
     // 草稿放在页面这一层，切到工具页再切回来不会丢掉没保存的修改
@@ -182,6 +186,26 @@ fun SettingMcpDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
         }
     }
 
+    val onSkillEnableChange = { skill: McpSkill, enable: Boolean ->
+        vm.updateSettings { latest ->
+            latest.copy(
+                mcpServers = latest.mcpServers.map { server ->
+                    if (server.id == id) {
+                        server.clone(
+                            commonOptions = server.commonOptions.copy(
+                                skills = server.commonOptions.skills.map {
+                                    if (it.uri == skill.uri) it.copy(enable = enable) else it
+                                }
+                            )
+                        )
+                    } else {
+                        server
+                    }
+                }
+            )
+        }
+    }
+
     Scaffold(
         containerColor = CustomColors.topBarColors.containerColor,
         topBar = {
@@ -214,7 +238,7 @@ fun SettingMcpDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
         ) {
             PagerTabs(
                 pagerState = pager,
-                tabs = McpDetailTab.entries,
+                tabs = tabs,
                 modifier = Modifier.padding(vertical = 4.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp),
             )
@@ -225,7 +249,7 @@ fun SettingMcpDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                     .fillMaxWidth()
                     .weight(1f),
             ) { page ->
-                when (McpDetailTab.entries[page]) {
+                when (tabs[page]) {
                     McpDetailTab.BASIC -> {
                         McpBasicSettingsTab(
                             draft = draft,
@@ -241,6 +265,13 @@ fun SettingMcpDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                         McpToolsConfigure(
                             config = config,
                             onToolChange = onToolChange,
+                        )
+                    }
+
+                    McpDetailTab.SKILLS -> {
+                        McpSkillsConfigure(
+                            skills = config.commonOptions.skills,
+                            onEnableChange = onSkillEnableChange,
                         )
                     }
                 }
@@ -902,6 +933,82 @@ private fun McpToolHeadline(tool: McpTool, arrowRotation: Float) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+@Composable
+private fun McpSkillsConfigure(
+    skills: List<McpSkill>,
+    onEnableChange: (McpSkill, Boolean) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        item {
+            Text(
+                text = "技能是服务器写给模型的说明，模型可能照着它运行命令，不信任的可以关掉。",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 14.dp),
+            )
+        }
+        itemsIndexed(skills, key = { _, skill -> skill.uri }) { index, skill ->
+            McpSkillItem(
+                skill = skill,
+                shape = cardGroupItemShape(index, skills.size),
+                onEnableChange = { onEnableChange(skill, it) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun McpSkillItem(
+    skill: McpSkill,
+    shape: Shape,
+    onEnableChange: (Boolean) -> Unit,
+) {
+    var expanded by rememberSaveable(skill.uri) { mutableStateOf(false) }
+    Surface(
+        onClick = { expanded = !expanded },
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = CustomColors.listItemColors.containerColor,
+    ) {
+        Row(
+            modifier = Modifier
+                .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(text = skill.name, style = MaterialTheme.typography.titleMediumEmphasized)
+                Text(
+                    text = skill.description.trim(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (expanded) Int.MAX_VALUE else 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (expanded) {
+                    Text(
+                        text = skill.uri,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Switch(checked = skill.enable, onCheckedChange = onEnableChange)
+        }
     }
 }
 

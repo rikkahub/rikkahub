@@ -26,6 +26,7 @@ import mcp4k.client.Client
 import mcp4k.client.ClientOptions
 import mcp4k.client.VersionNegotiationMode
 import mcp4k.client.VersionNegotiationOptions
+import mcp4k.ext.SkillsClient
 import mcp4k.protocol.RequestOptions
 import mcp4k.transport.SseClientTransport
 import mcp4k.transport.SseOptions
@@ -48,6 +49,11 @@ private const val MAX_RECONNECT_ATTEMPTS = 5
 private const val BASE_RECONNECT_DELAY_MS = 1000L
 private const val MAX_RECONNECT_DELAY_MS = 30000L
 private val PING_TIMEOUT = 10.seconds
+private val SKILL_LIST_TIMEOUT = 15.seconds
+
+// 列表会随设置一起持久化，服务器可以返回任意多个
+private const val MAX_SKILLS_PER_SERVER = 200
+private const val MAX_SKILL_TEXT_BYTES = 256 * 1024
 
 /** 单个 MCP Server 的全部运行时状态。 */
 private class McpSession(initialConfig: McpServerConfig) {
@@ -143,7 +149,34 @@ internal class McpSessionRegistry(
         }
     }
 
-    suspend fun callTool(serverId: Uuid, toolName: String, args: JsonObject): CallToolResult {
+    suspend fun callTool(serverId: Uuid, toolName: String, args: JsonObject): CallToolResult =
+        useClient(serverId) { sdkClient ->
+            Log.i(TAG, "Calling tool $toolName on $serverId")
+            sdkClient.callTool(
+                name = toolName,
+                arguments = args,
+                options = RequestOptions(timeout = 120.seconds),
+            )
+        }
+
+    /** 读取用户启用的技能里的文本文件，[path] 为 null 时读取 SKILL.md 正文。 */
+    suspend fun readSkill(serverId: Uuid, uri: String, path: String?): String = useClient(serverId) { sdkClient ->
+        val enabled = settingsStore.settingsFlow.value.mcpServers
+            .find { it.id == serverId }?.commonOptions?.skills
+            ?.any { it.uri == uri && it.enable } == true
+        if (!enabled) error("Skill $uri is not enabled")
+        val skillsClient = SkillsClient(sdkClient)
+        // 每次取最新条目，服务器更新过技能时校验才对得上
+        val entry = skillsClient.get(uri)
+        val file = skillsClient.read(entry, path ?: "SKILL.md")
+        if (file.bytes.size > MAX_SKILL_TEXT_BYTES) {
+            error("${file.uri} is too large to read (${file.bytes.size} bytes, limit $MAX_SKILL_TEXT_BYTES)")
+        }
+        file.body ?: file.text ?: runCatching { file.bytes.decodeToString(throwOnInvalidSequence = true) }
+            .getOrElse { error("${file.uri} is a binary file and cannot be read as text") }
+    }
+
+    private suspend fun <T> useClient(serverId: Uuid, block: suspend (Client) -> T): T {
         val session = sessions[serverId]
             ?: throw McpClientUnavailableException("No MCP session for server $serverId")
         val freshConfig = oauthCoordinator.ensureFreshToken(session.config)
@@ -155,13 +188,8 @@ internal class McpSessionRegistry(
         val sdkClient = session.client
             ?: throw McpClientUnavailableException("MCP client $serverId is not connected")
         val config = session.connectedConfig ?: session.config
-        Log.i(TAG, "Calling tool $toolName on $serverId (${config.commonOptions.name})")
         return try {
-            sdkClient.callTool(
-                name = toolName,
-                arguments = args,
-                options = RequestOptions(timeout = 120.seconds),
-            )
+            block(sdkClient)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -328,6 +356,7 @@ internal class McpSessionRegistry(
     ): McpServerConfig {
         val serverTools = sdkClient.listTools(cacheMode = CacheMode.Refresh).tools
         Log.i(TAG, "Synced ${serverTools.size} tools from ${connectionConfig.id}")
+        val serverSkills = listSkills(sdkClient, connectionConfig)
         val serverInfo = sdkClient.serverInfo?.toMcpServerInfo()
         var updatedConfig = connectionConfig
         settingsStore.update { old ->
@@ -338,6 +367,8 @@ internal class McpSessionRegistry(
                     storedConfig.clone(
                         commonOptions = storedConfig.commonOptions.copy(
                             tools = tools,
+                            skills = serverSkills?.let { mergeSkills(storedConfig.commonOptions.skills, it) }
+                                ?: storedConfig.commonOptions.skills,
                             serverInfo = serverInfo ?: storedConfig.commonOptions.serverInfo,
                         )
                     ).also { updatedConfig = it }
@@ -346,6 +377,21 @@ internal class McpSessionRegistry(
         }
         session.config = updatedConfig
         return updatedConfig
+    }
+
+    /** 技能是可选能力，列出失败时返回 null，不影响连接和工具。 */
+    private suspend fun listSkills(sdkClient: Client, config: McpServerConfig): List<McpSkill>? = try {
+        val listing = SkillsClient(sdkClient, skipInvalid = true)
+            .list(options = RequestOptions(timeout = SKILL_LIST_TIMEOUT))
+        if (listing.invalid.isNotEmpty()) {
+            Log.w(TAG, "Ignored ${listing.invalid.size} invalid skills from ${config.id}: ${listing.invalid.take(3)}")
+        }
+        listing.skills.take(MAX_SKILLS_PER_SERVER).map { it.toMcpSkill() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Failed to list skills from ${config.id}", e)
+        null
     }
 
     private fun installCallbacks(config: McpServerConfig, sdkClient: Client) {

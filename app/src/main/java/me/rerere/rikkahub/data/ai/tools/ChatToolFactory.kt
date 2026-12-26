@@ -69,14 +69,14 @@ class ChatToolFactory(
                 addAll(createConversationTools(conversationRepository, assistant.id))
             }
             addAll(workspaceTools)
-            if (assistant.enabledSkills.isNotEmpty()) {
-                addAll(
-                    createSkillTools(
-                        enabledSkills = assistant.enabledSkills,
-                        allSkills = skillManager.listSkills(),
-                    )
+            addAll(
+                createSkillTools(
+                    enabledSkills = assistant.enabledSkills,
+                    allSkills = if (assistant.enabledSkills.isEmpty()) emptyList() else skillManager.listSkills(),
+                    mcpSkills = mcpManager.getAvailableSkills(assistant),
+                    readMcpSkill = mcpManager::readSkill,
                 )
-            }
+            )
 
             val mcpTools = mcpManager.getAllAvailableTools(assistant)
             val invalidNames = mcpTools

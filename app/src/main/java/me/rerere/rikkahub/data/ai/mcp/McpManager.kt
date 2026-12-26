@@ -103,6 +103,14 @@ class McpManager(
             }
     }
 
+    fun getAvailableSkills(assistant: Assistant): List<McpSkillRef> =
+        settingsStore.settingsFlow.value.mcpServers
+            .filter { it.commonOptions.enable && it.id in assistant.mcpServers }
+            .flatMap { it.availableSkills() }
+
+    suspend fun readSkill(skill: McpSkillRef, path: String?): String =
+        sessionRegistry.readSkill(skill.serverId, skill.uri, path)
+
     suspend fun callTool(serverId: Uuid, toolName: String, args: JsonObject): List<UIMessagePart> {
         val result = try {
             sessionRegistry.callTool(serverId, toolName, args)

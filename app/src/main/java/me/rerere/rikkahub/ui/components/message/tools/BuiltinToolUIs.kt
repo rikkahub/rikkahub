@@ -70,6 +70,7 @@ import me.rerere.hugeicons.stroke.VolumeHigh
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.data.ai.tools.MemoryToolNames
+import me.rerere.rikkahub.data.ai.tools.SKILL_SERVER_ARGUMENT
 import me.rerere.rikkahub.data.event.AppEvent
 import me.rerere.rikkahub.data.event.AppEventBus
 import me.rerere.rikkahub.data.repository.MemoryRepository
@@ -386,7 +387,12 @@ object UseSkillToolUI : ToolUIRenderer {
     override fun title(context: ToolUIContext): String {
         val skillName = context.arguments.getStringContent("name") ?: ""
         val path = context.arguments.getStringContent("path")
-        return if (path != null) "Skill: $skillName / $path" else "Skill: $skillName"
+        val server = context.arguments.getStringContent(SKILL_SERVER_ARGUMENT)?.takeIf { it.isNotBlank() }
+        return buildString {
+            append("Skill: $skillName")
+            if (path != null) append(" / $path")
+            if (server != null) append(" ($server)")
+        }
     }
 }
 
