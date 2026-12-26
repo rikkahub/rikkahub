@@ -15,13 +15,11 @@ data class McpIcon(
     val theme: String? = null,
 )
 
-/** 选出适合当前主题的图标，没有对应主题的图标时退回通用图标，再退回任意一个。 */
 fun List<McpIcon>.forTheme(darkMode: Boolean): McpIcon? {
     val theme = if (darkMode) THEME_DARK else THEME_LIGHT
     return find { it.theme == theme } ?: find { it.theme == null } ?: firstOrNull()
 }
 
-/** 过滤掉不安全或无法加载的图标，每种主题只保留尺寸最大的一个。 */
 internal fun List<Icon>.toMcpIcons(): List<McpIcon> =
     filter { isSupportedIconSrc(it.src) }
         .groupBy { icon -> icon.theme?.lowercase()?.takeIf { it == THEME_LIGHT || it == THEME_DARK } }

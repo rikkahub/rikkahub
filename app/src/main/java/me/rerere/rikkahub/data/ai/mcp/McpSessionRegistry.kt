@@ -321,7 +321,6 @@ internal class McpSessionRegistry(
         reconnectConfig?.let { addClient(it) }
     }
 
-    /** 把服务器的工具列表和自身信息写回配置，离线时也能显示。 */
     private suspend fun syncMetadata(
         session: McpSession,
         sdkClient: Client,
@@ -339,7 +338,6 @@ internal class McpSessionRegistry(
                     storedConfig.clone(
                         commonOptions = storedConfig.commonOptions.copy(
                             tools = tools,
-                            // 这次没拿到时保留已有信息
                             serverInfo = serverInfo ?: storedConfig.commonOptions.serverInfo,
                         )
                     ).also { updatedConfig = it }

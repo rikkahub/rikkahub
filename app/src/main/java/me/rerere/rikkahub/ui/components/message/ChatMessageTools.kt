@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -33,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,12 +52,17 @@ import me.rerere.ai.ui.UIMessagePart
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.BubbleChatQuestion
 import me.rerere.hugeicons.stroke.Cancel01
+import me.rerere.hugeicons.stroke.McpServer
 import me.rerere.hugeicons.stroke.Notification01
 import me.rerere.hugeicons.stroke.Tick01
 import me.rerere.hugeicons.stroke.Tools
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
+import me.rerere.rikkahub.data.ai.mcp.findByMcpToolName
+import me.rerere.rikkahub.data.ai.mcp.toolDisplayName
 import me.rerere.rikkahub.data.ai.tools.local.ASK_USER_TOOL_NAME
 import me.rerere.rikkahub.data.model.Assistant
+import me.rerere.rikkahub.ui.components.ai.McpServerIcon
 import me.rerere.rikkahub.ui.components.message.tools.DefaultToolPreview
 import me.rerere.rikkahub.ui.components.message.tools.ToolUIContext
 import me.rerere.rikkahub.ui.components.message.tools.ToolUIRegistry
@@ -71,6 +78,7 @@ import me.rerere.rikkahub.ui.components.ui.stepIconTint
 import me.rerere.rikkahub.ui.components.ui.stepLabelColor
 import me.rerere.rikkahub.ui.components.ui.stepLabelMaxLines
 import me.rerere.rikkahub.ui.components.ui.stepLabelTextStyle
+import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.ui.modifier.shimmer
 import me.rerere.rikkahub.utils.JsonInstant
 import me.rerere.ui.components.DotLoading
@@ -180,6 +188,8 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
         )
     }
 
+    val mcpServer = rememberMcpServer(tool.toolName, assistant)
+
     var showResult by remember { mutableStateOf(false) }
     var showDenyDialog by remember { mutableStateOf(false) }
     // 文本样式的步骤内容默认收起
@@ -207,21 +217,35 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
                     size = 10.dp
                 )
             } else {
-                Icon(
-                    imageVector = if (failed && style == ChainOfThoughtStyle.TEXT) {
-                        HugeIcons.AlertCircle
-                    } else {
-                        renderer.icon(context)
-                    },
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = stepIconTint(failed = failed),
-                )
+                val showAlert = failed && style == ChainOfThoughtStyle.TEXT
+                val stepIcon = @Composable {
+                    Icon(
+                        imageVector = when {
+                            showAlert -> HugeIcons.AlertCircle
+                            mcpServer != null -> HugeIcons.McpServer
+                            else -> renderer.icon(context)
+                        },
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = stepIconTint(failed = failed),
+                    )
+                }
+                if (mcpServer != null && !showAlert) {
+                    McpServerIcon(
+                        server = mcpServer,
+                        modifier = Modifier
+                            .size(16.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        fallback = stepIcon,
+                    )
+                } else {
+                    stepIcon()
+                }
             }
         },
         label = {
             Text(
-                text = renderer.title(context),
+                text = mcpServer?.toolDisplayName(tool.toolName) ?: renderer.title(context),
                 style = stepLabelTextStyle,
                 color = stepLabelColor(failed = failed),
                 modifier = Modifier.shimmer(isLoading = loading),
@@ -334,6 +358,13 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
             },
         )
     }
+}
+
+@Composable
+internal fun rememberMcpServer(toolName: String, assistant: Assistant?): McpServerConfig? {
+    val servers = LocalSettings.current.mcpServers
+    val preferredIds = assistant?.mcpServers.orEmpty()
+    return remember(servers, toolName, preferredIds) { servers.findByMcpToolName(toolName, preferredIds) }
 }
 
 /**

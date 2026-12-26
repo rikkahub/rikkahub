@@ -30,7 +30,6 @@ import me.rerere.rikkahub.data.ai.mcp.forTheme
 import me.rerere.rikkahub.ui.theme.LocalDarkMode
 import me.rerere.rikkahub.ui.theme.extendColors
 
-/** MCP Server 头像，右下角圆点用颜色表示连接状态。服务器没有提供图标或加载失败时显示名称首字母。 */
 @Composable
 fun McpServerAvatar(
     server: McpServerConfig,
@@ -38,8 +37,6 @@ fun McpServerAvatar(
     modifier: Modifier = Modifier,
 ) {
     val name = server.commonOptions.name
-    val iconSrc = server.commonOptions.serverInfo?.icons?.forTheme(LocalDarkMode.current)?.src
-    var loaded by remember(iconSrc) { mutableStateOf(false) }
 
     Box(modifier = modifier.size(40.dp)) {
         Surface(
@@ -47,25 +44,13 @@ fun McpServerAvatar(
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.secondaryContainer,
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                if (!loaded) {
-                    if (name.isBlank()) {
-                        Icon(HugeIcons.McpServer, null)
-                    } else {
-                        Text(
-                            text = name.take(1).uppercase(),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
-                }
-                if (iconSrc != null) {
-                    AsyncImage(
-                        model = iconSrc,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Fit,
-                        onSuccess = { loaded = true },
-                        onError = { loaded = false },
+            McpServerIcon(server = server) {
+                if (name.isBlank()) {
+                    Icon(HugeIcons.McpServer, null)
+                } else {
+                    Text(
+                        text = name.take(1).uppercase(),
+                        style = MaterialTheme.typography.titleMedium,
                     )
                 }
             }
@@ -79,7 +64,30 @@ fun McpServerAvatar(
     }
 }
 
-/** 连接状态圆点，外圈描边把它和头像图片隔开。 */
+@Composable
+fun McpServerIcon(
+    server: McpServerConfig,
+    modifier: Modifier = Modifier,
+    fallback: @Composable () -> Unit,
+) {
+    val iconSrc = server.commonOptions.serverInfo?.icons?.forTheme(LocalDarkMode.current)?.src
+    var loaded by remember(iconSrc) { mutableStateOf(false) }
+
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        if (!loaded) fallback()
+        if (iconSrc != null) {
+            AsyncImage(
+                model = iconSrc,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit,
+                onSuccess = { loaded = true },
+                onError = { loaded = false },
+            )
+        }
+    }
+}
+
 @Composable
 private fun McpStatusDot(status: McpStatus, modifier: Modifier = Modifier) {
     val color = when (status) {

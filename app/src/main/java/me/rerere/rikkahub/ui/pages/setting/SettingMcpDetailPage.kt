@@ -669,7 +669,6 @@ private fun McpCommonOptionsConfigure(
     }
 }
 
-/** 服务器自己声明的信息，只读，缺的字段不显示。 */
 @Composable
 private fun McpServerInfoGroup(info: McpServerInfo) {
     if (info.title == null && info.description == null && info.version == null && info.websiteUrl == null) return
@@ -697,7 +696,6 @@ private fun McpServerInfoGroup(info: McpServerInfo) {
     }
 }
 
-/** OAuth 授权、取消授权和登出，用不上时不显示。 */
 @Composable
 private fun McpOAuthGroup(server: McpServerConfig, status: McpStatus) {
     val mcpManager = koinInject<McpManager>()
@@ -798,7 +796,6 @@ private fun McpToolsConfigure(
     }
 }
 
-/** 收起时只显示标题、描述和启用开关，点整行展开完整描述和审批设置。 */
 @Composable
 private fun McpToolItem(
     tool: McpTool,
@@ -831,7 +828,6 @@ private fun McpToolItem(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        // 停用的工具淡化显示，开关保持原样
                         .alpha(if (tool.enable) 1f else 0.5f),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {

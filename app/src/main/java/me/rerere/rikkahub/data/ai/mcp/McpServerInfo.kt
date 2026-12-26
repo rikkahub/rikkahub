@@ -8,7 +8,6 @@ private const val MAX_TEXT_LENGTH = 200
 private const val MAX_DESCRIPTION_LENGTH = 2000
 private const val MAX_URL_LENGTH = 2048
 
-/** MCP Server 在握手时声明的自身信息，只用于展示。 */
 @Serializable
 data class McpServerInfo(
     val title: String? = null,
