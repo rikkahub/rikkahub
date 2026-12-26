@@ -72,6 +72,7 @@ interface SearchService<T : SearchServiceOptions> {
                 is SearchServiceOptions.SerperOptions -> SerperSearchService
                 is SearchServiceOptions.DeepSeekOptions -> DeepSeekSearchService
                 is SearchServiceOptions.KimiOptions -> KimiSearchService
+                is SearchServiceOptions.AnySearchOptions -> AnySearchService
                 is SearchServiceOptions.CustomJsOptions -> CustomJsSearchService
             } as SearchService<T>
         }
@@ -179,6 +180,7 @@ sealed class SearchServiceOptions {
             SerperOptions::class to "Serper",
             DeepSeekOptions::class to "DeepSeek",
             KimiOptions::class to "Kimi",
+            AnySearchOptions::class to "AnySearch",
             CustomJsOptions::class to "Custom JS",
         )
 
@@ -204,6 +206,7 @@ sealed class SearchServiceOptions {
             SerperOptions::class to { SerperOptions() },
             DeepSeekOptions::class to { DeepSeekOptions() },
             KimiOptions::class to { KimiOptions() },
+            AnySearchOptions::class to { AnySearchOptions() },
             CustomJsOptions::class to { CustomJsOptions() },
         )
     }
@@ -363,6 +366,14 @@ sealed class SearchServiceOptions {
         override val id: Uuid = Uuid.random(),
         val apiKey: String = "",
         val baseUrl: String = KimiSearchService.DEFAULT_BASE_URL,
+    ) : SearchServiceOptions()
+
+    @Serializable
+    @SerialName("anysearch")
+    data class AnySearchOptions(
+        override val id: Uuid = Uuid.random(),
+        /** 可留空，留空时使用按 IP 限制的匿名额度 */
+        val apiKey: String = "",
     ) : SearchServiceOptions()
 
     @Serializable

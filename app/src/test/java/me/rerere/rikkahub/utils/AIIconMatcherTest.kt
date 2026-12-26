@@ -55,4 +55,9 @@ class AIIconMatcherTest {
             assertNotEquals(name, "ling.png", computeAIIconByName(name))
         }
     }
+
+    @Test
+    fun `anysearch service matches anysearch icon`() {
+        assertEquals("anysearch-color.svg", computeAIIconByName("AnySearch"))
+    }
 }

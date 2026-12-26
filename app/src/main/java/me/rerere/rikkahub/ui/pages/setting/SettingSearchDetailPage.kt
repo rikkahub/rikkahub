@@ -229,6 +229,9 @@ private fun SearchServiceOptionsEditor(
         is SearchServiceOptions.KimiOptions -> {
             KimiOptions(options) { onUpdateOptions(it) }
         }
+        is SearchServiceOptions.AnySearchOptions -> {
+            AnySearchOptions(options) { onUpdateOptions(it) }
+        }
         is SearchServiceOptions.CustomJsOptions -> {
             CustomJsOptions(options) { onUpdateOptions(it) }
         }
@@ -699,6 +702,29 @@ internal fun KimiOptions(
             },
             supportingText = {
                 Text("${KimiSearchService.DEFAULT_BASE_URL} / ${KimiSearchService.GLOBAL_BASE_URL}")
+            }
+        )
+    }
+}
+
+@Composable
+internal fun AnySearchOptions(
+    options: SearchServiceOptions.AnySearchOptions,
+    onUpdateOptions: (SearchServiceOptions.AnySearchOptions) -> Unit
+) {
+    FormItem(
+        label = {
+            Text(stringResource(R.string.search_detail_api_key))
+        }
+    ) {
+        OutlinedTextField(
+            value = options.apiKey,
+            onValueChange = {
+                onUpdateOptions(options.copy(apiKey = it))
+            },
+            modifier = Modifier.fillMaxWidth(),
+            supportingText = {
+                Text("Optional. Leave empty to use the limited anonymous quota.")
             }
         )
     }
