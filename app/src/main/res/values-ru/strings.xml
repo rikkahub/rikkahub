@@ -122,7 +122,7 @@
   <string name="assistant_page_tab_basic">Основные настройки</string>
   <string name="assistant_page_tab_extensions">Расширения</string>
   <string name="assistant_page_tab_local_tools">Локальные инструменты</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">Коннекторы (MCP)</string>
   <string name="assistant_page_tab_memory">Память</string>
   <string name="assistant_page_tab_prompt">Подсказки</string>
   <string name="assistant_page_tab_request">Пользовательский запрос</string>
@@ -400,7 +400,7 @@
   <string name="language_spanish">🇪🇸 Испанский</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
   <string name="mcp_picker_syncing">Синхронизация MCP-серверов…</string>
-  <string name="mcp_picker_title">Серверы MCP</string>
+  <string name="mcp_picker_title">Коннекторы (MCP)</string>
   <string name="menu">Меню</string>
   <string name="menu_page_afternoon_greeting">Добрый день👋</string>
   <string name="menu_page_evening_greeting">Добрый вечер👋</string>

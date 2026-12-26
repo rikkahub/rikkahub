@@ -1,6 +1,6 @@
 {
   "mcp": {
-    "title": "MCP",
+    "title": "Connectors (MCP)",
     "description": "Select MCP servers available to this assistant",
     "update_failed": "Failed to update MCP settings",
     "unnamed_server": "Unnamed MCP Server",

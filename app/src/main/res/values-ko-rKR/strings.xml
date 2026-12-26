@@ -122,7 +122,7 @@
   <string name="assistant_page_tab_basic">기본 설정</string>
   <string name="assistant_page_tab_extensions">확장 프로그램</string>
   <string name="assistant_page_tab_local_tools">로컬 도구</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">커넥터 (MCP)</string>
   <string name="assistant_page_tab_memory">기억 기능</string>
   <string name="assistant_page_tab_prompt">프롬프트</string>
   <string name="assistant_page_tab_request">사용자 요청</string>
@@ -400,7 +400,7 @@
   <string name="language_spanish">🇪🇸 스페인어</string>
   <string name="language_traditional_chinese">🇨🇳 중국어(번체)</string>
   <string name="mcp_picker_syncing">MCP 서버 동기화 중...</string>
-  <string name="mcp_picker_title">MCP 서버</string>
+  <string name="mcp_picker_title">커넥터 (MCP)</string>
   <string name="menu">메뉴</string>
   <string name="menu_page_afternoon_greeting">좋은 오후입니다\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">좋은 저녁입니다\uD83D\uDC4B</string>

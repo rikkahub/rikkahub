@@ -1,6 +1,6 @@
 {
   "mcp": {
-    "title": "MCP",
+    "title": "连接器 (MCP)",
     "description": "选择当前助手可用的 MCP 服务器",
     "update_failed": "更新 MCP 设置失败",
     "unnamed_server": "未命名 MCP 服务器",

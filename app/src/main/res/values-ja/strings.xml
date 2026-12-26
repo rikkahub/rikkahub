@@ -122,7 +122,7 @@
   <string name="assistant_page_tab_basic">基本設定</string>
   <string name="assistant_page_tab_extensions">拡張機能</string>
   <string name="assistant_page_tab_local_tools">ローカルツール</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">コネクタ (MCP)</string>
   <string name="assistant_page_tab_memory">記憶</string>
   <string name="assistant_page_tab_prompt">プロンプト</string>
   <string name="assistant_page_tab_request">カスタムリクエスト</string>
@@ -400,7 +400,7 @@
   <string name="language_spanish">🇪🇸 スペイン語</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
   <string name="mcp_picker_syncing">MCPサーバーを同期中...</string>
-  <string name="mcp_picker_title">MCPサーバー</string>
+  <string name="mcp_picker_title">コネクタ (MCP)</string>
   <string name="menu">メニュー</string>
   <string name="menu_page_afternoon_greeting">こんにちは\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">こんばんは\uD83D\uDC4B</string>

@@ -136,7 +136,7 @@
   <string name="assistant_page_tab_basic">الإعدادات الأساسية</string>
   <string name="assistant_page_tab_extensions">الإضافات</string>
   <string name="assistant_page_tab_local_tools">الأدوات المحلية</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">الموصلات (MCP)</string>
   <string name="assistant_page_tab_memory">الذاكرة</string>
   <string name="assistant_page_tab_prompt">المطالبات</string>
   <string name="assistant_page_tab_request">طلب مخصص</string>
@@ -499,7 +499,7 @@
   <string name="log_page_record_requests">تسجيل الطلبات</string>
   <string name="log_page_record_requests_desc">التقاط رؤوس الطلبات وأجسامها والبيانات الوصفية للاستجابة</string>
   <string name="mcp_picker_syncing">جارٍ مزامنة خوادم MCP...</string>
-  <string name="mcp_picker_title">خوادم MCP</string>
+  <string name="mcp_picker_title">الموصلات (MCP)</string>
   <string name="menu">القائمة</string>
   <string name="menu_page_afternoon_greeting">مساء الخير\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">مساء الخير👋</string>

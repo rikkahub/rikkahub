@@ -172,7 +172,7 @@
   <string name="backup_page_password">Passwort</string>
   <string name="assistant_page_tab_extensions">Erweiterungen</string>
   <string name="assistant_page_tab_local_tools">Lokale Tools</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">Konnektoren (MCP)</string>
   <string name="assistant_page_tab_memory">Erinnerungen</string>
   <string name="assistant_page_tab_prompt">Prompts</string>
   <string name="assistant_page_tab_request">Benutzerdefinierte Anfrage</string>
@@ -384,7 +384,7 @@
   <string name="language_spanish">🇪🇸 Español</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
   <string name="mcp_picker_syncing">MCP-Server werden synchronisiert...</string>
-  <string name="mcp_picker_title">MCP-Server</string>
+  <string name="mcp_picker_title">Konnektoren (MCP)</string>
   <string name="menu">Menü</string>
   <string name="menu_page_afternoon_greeting">Guten Tag👋</string>
   <string name="menu_page_evening_greeting">Guten Abend👋</string>

@@ -212,7 +212,7 @@
   <string name="backup_page_unknown_error">เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
   <string name="assistant_page_tab_extensions">ส่วนขยาย</string>
   <string name="assistant_page_tab_local_tools">เครื่องมือภายในเครื่อง</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">ตัวเชื่อมต่อ (MCP)</string>
   <string name="assistant_page_tab_memory">ความจำ</string>
   <string name="assistant_page_tab_prompt">พรอมต์</string>
   <string name="assistant_page_tab_request">คำขอกำหนดเอง</string>
@@ -454,7 +454,7 @@
   <string name="language_spanish">🇪🇸 Español</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
   <string name="mcp_picker_syncing">กำลังซิงค์เซิร์ฟเวอร์ MCP...</string>
-  <string name="mcp_picker_title">เซิร์ฟเวอร์ MCP</string>
+  <string name="mcp_picker_title">ตัวเชื่อมต่อ (MCP)</string>
   <string name="menu">เมนู</string>
   <string name="menu_page_afternoon_greeting">สวัสดีตอนบ่าย\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">สวัสดีตอนเย็น\uD83D\uDC4B</string>
