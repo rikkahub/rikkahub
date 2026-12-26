@@ -131,6 +131,10 @@ internal class McpSessionRegistry(
                 return@forEach
             }
 
+            // 地址变了，针对旧地址的授权流程不再有意义
+            if (existing.config.serverUrl != newConfig.serverUrl) {
+                oauthCoordinator.abortAuthorization(newConfig.id)
+            }
             val mustReconnect = !hasSameConnectionParameters(existing.config, newConfig)
             existing.config = newConfig
             if (mustReconnect) {
@@ -164,7 +168,7 @@ internal class McpSessionRegistry(
             when {
                 e.isSessionLost() -> requestReconnect(config.id, sdkClient)
                 oauthCoordinator.needsAuthorization(config, e) ->
-                    statusStore.update(config.id, McpStatus.NeedsAuthorization)
+                    statusStore.update(config.id, McpStatus.NeedsAuthorization())
 
                 config is McpServerConfig.SseTransportServer && e !is McpProtocolException ->
                     reconnectIfUnresponsive(config.id, sdkClient)
@@ -244,7 +248,7 @@ internal class McpSessionRegistry(
 
             try {
                 sdkClient.connect(createTransport(config))
-                val syncedConfig = syncTools(session, sdkClient, config)
+                val syncedConfig = syncMetadata(session, sdkClient, config)
                 if (sessions[config.id] !== session ||
                     !hasSameConnectionParameters(config, syncedConfig)
                 ) {
@@ -266,7 +270,7 @@ internal class McpSessionRegistry(
                 closeClient(sdkClient, config.commonOptions.name)
                 Log.e(TAG, "Failed to connect MCP server ${config.id}", e)
                 if (oauthCoordinator.needsAuthorization(config, e)) {
-                    statusStore.update(config.id, McpStatus.NeedsAuthorization)
+                    statusStore.update(config.id, McpStatus.NeedsAuthorization())
                     ConnectResult.NeedsAuthorization
                 } else {
                     statusStore.update(config.id, McpStatus.Error.from(e))
@@ -290,7 +294,7 @@ internal class McpSessionRegistry(
                 val connectedConfig = session.connectedConfig ?: return@withLock
                 statusStore.update(config.id, McpStatus.Connecting)
                 try {
-                    val syncedConfig = syncTools(session, sdkClient, session.config)
+                    val syncedConfig = syncMetadata(session, sdkClient, session.config)
                     session.config = syncedConfig
                     if (hasSameConnectionParameters(connectedConfig, syncedConfig)) {
                         session.connectedConfig = syncedConfig
@@ -307,7 +311,7 @@ internal class McpSessionRegistry(
                         closeClient(sdkClient, config.commonOptions.name)
                         reconnectConfig = session.config
                     } else if (oauthCoordinator.needsAuthorization(config, e)) {
-                        statusStore.update(config.id, McpStatus.NeedsAuthorization)
+                        statusStore.update(config.id, McpStatus.NeedsAuthorization())
                     } else {
                         statusStore.update(config.id, McpStatus.Error.from(e))
                     }
@@ -317,21 +321,28 @@ internal class McpSessionRegistry(
         reconnectConfig?.let { addClient(it) }
     }
 
-    private suspend fun syncTools(
+    /** 把服务器的工具列表和自身信息写回配置，离线时也能显示。 */
+    private suspend fun syncMetadata(
         session: McpSession,
         sdkClient: Client,
         connectionConfig: McpServerConfig,
     ): McpServerConfig {
         val serverTools = sdkClient.listTools(cacheMode = CacheMode.Refresh).tools
         Log.i(TAG, "Synced ${serverTools.size} tools from ${connectionConfig.id}")
+        val serverInfo = sdkClient.serverInfo?.toMcpServerInfo()
         var updatedConfig = connectionConfig
         settingsStore.update { old ->
             old.copy(
                 mcpServers = old.mcpServers.map { storedConfig ->
                     if (storedConfig.id != connectionConfig.id) return@map storedConfig
                     val tools = mergeTools(storedConfig.commonOptions.tools, serverTools)
-                    storedConfig.clone(commonOptions = storedConfig.commonOptions.copy(tools = tools))
-                        .also { updatedConfig = it }
+                    storedConfig.clone(
+                        commonOptions = storedConfig.commonOptions.copy(
+                            tools = tools,
+                            // 这次没拿到时保留已有信息
+                            serverInfo = serverInfo ?: storedConfig.commonOptions.serverInfo,
+                        )
+                    ).also { updatedConfig = it }
                 }
             )
         }
@@ -481,7 +492,7 @@ internal class McpSessionRegistry(
     }
 }
 
-/** 只包含会影响实际连接的字段；工具开关和 Schema 变化不会触发重连。 */
+/** 只包含会影响实际连接的字段；工具开关、Schema 和服务器信息变化不会触发重连。 */
 internal data class McpConnectionKey(
     val transportType: String,
     val serverUrl: String,
@@ -520,14 +531,17 @@ private fun McpServerConfig.resolvedHeaders(): List<Pair<String, String>> {
     }
 }
 
-private fun mergeTools(storedTools: List<McpTool>, serverTools: List<Tool>): List<McpTool> {
+internal fun mergeTools(storedTools: List<McpTool>, serverTools: List<Tool>): List<McpTool> {
     val toolsByName = storedTools.associateBy { it.name }
     return serverTools.map { serverTool ->
+        val title = serverTool.displayName.takeIf { it.isNotBlank() && it != serverTool.name }
         toolsByName[serverTool.name]?.copy(
+            title = title,
             description = serverTool.description,
             inputSchema = serverTool.inputSchema.toInputSchema(),
         ) ?: McpTool(
             name = serverTool.name,
+            title = title,
             description = serverTool.description,
             enable = true,
             inputSchema = serverTool.inputSchema.toInputSchema(),

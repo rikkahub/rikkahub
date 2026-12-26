@@ -2,7 +2,6 @@ package me.rerere.rikkahub.ui.pages.setting
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -24,7 +22,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -47,7 +44,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -62,17 +58,15 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Add01
-import me.rerere.hugeicons.stroke.AlertCircle
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.FileImport
-import me.rerere.hugeicons.stroke.McpServer
-import me.rerere.hugeicons.stroke.MessageBlocked
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.data.ai.mcp.McpCommonOptions
 import me.rerere.rikkahub.data.ai.mcp.McpManager
 import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
 import me.rerere.rikkahub.data.ai.mcp.McpStatus
+import me.rerere.rikkahub.ui.components.ai.McpServerAvatar
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.ItemAction
 import me.rerere.rikkahub.ui.components.ui.ItemActionMenu
@@ -80,7 +74,6 @@ import me.rerere.rikkahub.ui.components.ui.Tag
 import me.rerere.rikkahub.ui.components.ui.TagType
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.theme.CustomColors
-import me.rerere.rikkahub.ui.theme.extendColors
 import me.rerere.rikkahub.utils.writeClipboardText
 import me.rerere.ui.components.RikkaConfirmDialog
 import org.koin.androidx.compose.koinViewModel
@@ -263,49 +256,16 @@ private fun McpServerItem(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            when (status) {
-                McpStatus.Idle -> Icon(HugeIcons.MessageBlocked, null)
-                McpStatus.Connecting -> CircularProgressIndicator(
-                    modifier = Modifier.size(
-                        24.dp
-                    )
-                )
-
-                McpStatus.Connected -> Icon(HugeIcons.McpServer, null)
-                is McpStatus.Reconnecting -> CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp)
-                )
-                is McpStatus.Error -> Icon(HugeIcons.AlertCircle, null)
-                McpStatus.NeedsAuthorization -> Icon(HugeIcons.AlertCircle, null)
-                McpStatus.Authorizing -> CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+            McpServerAvatar(server = item, status = status)
 
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = item.commonOptions.name.ifBlank { "MCP" },
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    val dotColor =
-                        if (item.commonOptions.enable) MaterialTheme.extendColors.green6 else MaterialTheme.extendColors.red6
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .drawWithContent {
-                                drawCircle(
-                                    color = dotColor
-                                )
-                            }
-                    )
-                }
+                Text(
+                    text = item.commonOptions.name.ifBlank { "MCP" },
+                    style = MaterialTheme.typography.titleLarge,
+                )
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -328,12 +288,16 @@ private fun McpServerItem(
                         modifier = Modifier.clickable { errorDetail = error },
                     )
                 }
-                if (status == McpStatus.NeedsAuthorization) {
+                (status as? McpStatus.NeedsAuthorization)?.let { needsAuthorization ->
+                    val error = needsAuthorization.error
                     val context = LocalContext.current
                     Text(
-                        text = "需要 OAuth 授权",
+                        text = error?.message ?: "需要 OAuth 授权",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = if (error != null) Modifier.clickable { errorDetail = error } else Modifier,
                     )
                     Button(
                         onClick = { mcpManager.startAuthorization(item, context) },

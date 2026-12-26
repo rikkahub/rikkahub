@@ -43,9 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFilter
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Alert01
 import me.rerere.hugeicons.stroke.ArrowLeft01
-import me.rerere.hugeicons.stroke.Icon1stBracket
 import me.rerere.hugeicons.stroke.McpServer
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.ai.mcp.McpManager
@@ -288,20 +286,7 @@ fun McpPicker(
                 shapes = ListItemDefaults.segmentedShapes(index = index, count = enabledServers.size),
                 colors = colors,
                 leadingContent = {
-                    when (status) {
-                        McpStatus.Idle -> Icon(HugeIcons.Icon1stBracket, null)
-                        McpStatus.Connected -> Icon(HugeIcons.McpServer, null)
-                        McpStatus.Connecting,
-                        is McpStatus.Reconnecting,
-                        McpStatus.Authorizing -> CircularProgressIndicator(modifier = Modifier.size(24.dp))
-
-                        is McpStatus.Error,
-                        McpStatus.NeedsAuthorization -> Icon(
-                            imageVector = HugeIcons.Alert01,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-                    }
+                    McpServerAvatar(server = server, status = status)
                 },
                 // ListItem 测量时会读 supporting 的基线判断是否多行，这里放多子节点布局会在测量中提前放置子节点，
                 // 触发 Compose UI 1.12 的 "LayoutNode not found in RectList" 崩溃 (#2179)，所以只放单个 Text

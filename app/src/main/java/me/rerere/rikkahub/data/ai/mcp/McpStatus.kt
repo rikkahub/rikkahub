@@ -23,8 +23,12 @@ sealed class McpStatus {
         }
     }
 
-    /** 服务器返回 401，需要用户完成 OAuth 授权。 */
-    data object NeedsAuthorization : McpStatus()
+    /**
+     * 服务器返回 401，需要用户完成 OAuth 授权。
+     *
+     * @param error 上一次授权失败的原因，还没有尝试过授权时为 null
+     */
+    data class NeedsAuthorization(val error: Error? = null) : McpStatus()
 
     /** 正在进行 OAuth 授权流程（等待浏览器回调 / 交换令牌）。 */
     data object Authorizing : McpStatus()

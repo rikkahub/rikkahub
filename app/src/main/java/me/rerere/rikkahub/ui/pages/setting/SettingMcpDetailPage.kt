@@ -56,6 +56,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -69,8 +70,11 @@ import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Add01
 import me.rerere.hugeicons.stroke.ArrowDown01
 import me.rerere.hugeicons.stroke.ArrowUp01
+import me.rerere.hugeicons.stroke.Cancel01
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.FloppyDisk
+import me.rerere.hugeicons.stroke.Login03
+import me.rerere.hugeicons.stroke.Logout03
 import me.rerere.hugeicons.stroke.Settings03
 import me.rerere.hugeicons.stroke.Tools
 import me.rerere.hugeicons.stroke.View
@@ -78,8 +82,14 @@ import me.rerere.hugeicons.stroke.ViewOff
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.ai.mcp.McpManager
 import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
+import me.rerere.rikkahub.data.ai.mcp.McpServerInfo
+import me.rerere.rikkahub.data.ai.mcp.McpStatus
 import me.rerere.rikkahub.data.ai.mcp.McpTool
+import me.rerere.rikkahub.data.ai.mcp.withBasicSettings
+import me.rerere.rikkahub.ui.components.ai.McpServerAvatar
 import me.rerere.rikkahub.ui.components.nav.BackButton
+import me.rerere.rikkahub.ui.components.ui.CardGroup
+import me.rerere.rikkahub.ui.components.ui.CardGroupIcon
 import me.rerere.rikkahub.ui.components.ui.PagerTab
 import me.rerere.rikkahub.ui.components.ui.PagerTabs
 import me.rerere.rikkahub.ui.components.ui.Tag
@@ -87,6 +97,7 @@ import me.rerere.rikkahub.ui.components.ui.TagType
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.theme.CustomColors
+import me.rerere.rikkahub.utils.openUrl
 import me.rerere.ui.components.FormItem
 import me.rerere.ui.components.RikkaConfirmDialog
 import me.rerere.ui.components.Switch
@@ -112,6 +123,8 @@ fun SettingMcpDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val navController = LocalNavController.current
     val config = settings.mcpServers.find { it.id == id } ?: return
+    val mcpManager = koinInject<McpManager>()
+    val status by remember(id) { mcpManager.getStatus(config) }.collectAsStateWithLifecycle(McpStatus.Idle)
     val pager = rememberPagerState { McpDetailTab.entries.size }
     val toaster = LocalToaster.current
     val context = LocalContext.current
@@ -119,18 +132,11 @@ fun SettingMcpDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
     var draft by remember { mutableStateOf(config) }
 
     val onSave = {
-        // 只合并基础设置里能改的字段，工具列表和 OAuth 状态以后台同步写回的为准
         vm.updateSettings { latest ->
             latest.copy(
                 mcpServers = latest.mcpServers.map { server ->
                     if (server.id == id) {
-                        draft.clone(
-                            commonOptions = server.commonOptions.copy(
-                                enable = draft.commonOptions.enable,
-                                name = draft.commonOptions.name,
-                                headers = draft.commonOptions.headers,
-                            )
-                        )
+                        server.withBasicSettings(draft)
                     } else {
                         server
                     }
@@ -181,11 +187,17 @@ fun SettingMcpDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                 },
                 colors = CustomColors.topBarColors,
                 title = {
-                    Text(
-                        text = config.commonOptions.name.ifBlank { "MCP" },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        McpServerAvatar(server = config, status = status)
+                        Text(
+                            text = config.commonOptions.name.ifBlank { "MCP" },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 },
             )
         },
@@ -213,6 +225,8 @@ fun SettingMcpDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                     McpDetailTab.BASIC -> {
                         McpBasicSettingsTab(
                             draft = draft,
+                            saved = config,
+                            status = status,
                             onEdit = { draft = it },
                             onSave = onSave,
                             onDelete = onDelete,
@@ -234,6 +248,8 @@ fun SettingMcpDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
 @Composable
 private fun McpBasicSettingsTab(
     draft: McpServerConfig,
+    saved: McpServerConfig,
+    status: McpStatus,
     onEdit: (McpServerConfig) -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
@@ -249,6 +265,8 @@ private fun McpBasicSettingsTab(
     ) {
         McpCommonOptionsConfigure(
             config = draft,
+            saved = saved,
+            status = status,
             update = onEdit,
             modifier = Modifier.floatingToolbarVerticalNestedScroll(
                 expanded = expanded,
@@ -321,6 +339,8 @@ private fun McpBasicSettingsTab(
 @Composable
 private fun McpCommonOptionsConfigure(
     config: McpServerConfig,
+    saved: McpServerConfig,
+    status: McpStatus,
     update: (McpServerConfig) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -332,6 +352,10 @@ private fun McpCommonOptionsConfigure(
             .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 128.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        saved.commonOptions.serverInfo?.let { McpServerInfoGroup(it) }
+
+        McpOAuthGroup(server = saved, status = status)
+
         // 启用/禁用开关
         FormItem(
             label = {
@@ -641,6 +665,99 @@ private fun McpCommonOptionsConfigure(
     }
 }
 
+/** 服务器自己声明的信息，只读，缺的字段不显示。 */
+@Composable
+private fun McpServerInfoGroup(info: McpServerInfo) {
+    if (info.title == null && info.description == null && info.version == null && info.websiteUrl == null) return
+    val context = LocalContext.current
+    CardGroup(title = { Text("服务器信息") }) {
+        if (info.title != null || info.description != null) {
+            item(
+                supportingContent = info.description?.takeIf { info.title != null }?.let { { Text(it) } },
+                headlineContent = { Text(info.title ?: info.description.orEmpty()) },
+            )
+        }
+        info.version?.let { version ->
+            item(
+                supportingContent = { Text(version) },
+                headlineContent = { Text(stringResource(R.string.about_page_version)) },
+            )
+        }
+        info.websiteUrl?.let { url ->
+            item(
+                onClick = { context.openUrl(url) },
+                supportingContent = { Text(url, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                headlineContent = { Text(stringResource(R.string.about_page_website)) },
+            )
+        }
+    }
+}
+
+/** OAuth 授权、取消授权和登出，用不上时不显示。 */
+@Composable
+private fun McpOAuthGroup(server: McpServerConfig, status: McpStatus) {
+    val mcpManager = koinInject<McpManager>()
+    val context = LocalContext.current
+    var showLogoutDialog by remember { mutableStateOf(false) }
+    val authorizing = status == McpStatus.Authorizing
+    val needsAuthorization = status as? McpStatus.NeedsAuthorization
+    val canLogout = server.commonOptions.oauth?.isAuthorized == true && !authorizing
+    if (!authorizing && needsAuthorization == null && !canLogout) return
+
+    CardGroup(title = { Text("OAuth") }) {
+        if (authorizing) {
+            item(
+                onClick = { mcpManager.cancelAuthorization(server) },
+                leadingContent = { CardGroupIcon(HugeIcons.Cancel01) },
+                supportingContent = { Text("正在授权，请在浏览器中完成…") },
+                headlineContent = { Text("取消授权") },
+            )
+        }
+        if (needsAuthorization != null) {
+            val error = needsAuthorization.error
+            item(
+                onClick = { mcpManager.startAuthorization(server, context) },
+                leadingContent = { CardGroupIcon(HugeIcons.Login03) },
+                supportingContent = {
+                    Text(
+                        text = error?.message ?: "需要授权才能使用这个服务器",
+                        color = if (error != null) MaterialTheme.colorScheme.error else Color.Unspecified,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                headlineContent = { Text(if (error != null) "重新授权" else "OAuth 授权") },
+            )
+        }
+        if (canLogout) {
+            item(
+                onClick = { showLogoutDialog = true },
+                leadingContent = {
+                    CardGroupIcon(
+                        icon = HugeIcons.Logout03,
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                },
+                headlineContent = { Text(stringResource(R.string.setting_provider_page_sign_out)) },
+            )
+        }
+    }
+    RikkaConfirmDialog(
+        show = showLogoutDialog,
+        title = stringResource(R.string.setting_provider_page_sign_out),
+        confirmText = stringResource(R.string.setting_provider_page_sign_out),
+        dismissText = stringResource(R.string.cancel),
+        onConfirm = {
+            showLogoutDialog = false
+            mcpManager.clearAuthorization(server)
+        },
+        onDismiss = { showLogoutDialog = false },
+    ) {
+        Text("将删除本机保存的授权信息，之后需要重新授权才能使用这个服务器。")
+    }
+}
+
 @Composable
 private fun McpToolsConfigure(
     config: McpServerConfig,
@@ -693,13 +810,23 @@ private fun McpToolCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = tool.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = tool.title ?: tool.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (tool.title != null) {
+                        Text(
+                            text = tool.name,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
                 // 需要审批开关
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
