@@ -745,7 +745,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">URL-Adresse für Streamable-HTTP-Server</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">Konnektoren (MCP)</string>
   <string name="setting_files_page_title">Dateiverwaltung</string>
   <string name="setting_mcp_page_add_header">Header hinzufügen</string>
   <string name="setting_mcp_page_add_one_to_get_started">Füge einen hinzu, um loszulegen</string>
@@ -849,7 +849,7 @@
   <string name="setting_page_extensions_desc">Prompt-Injektionen, Skills und mehr verwalten</string>
   <string name="setting_page_general_settings">Allgemeine Einstellungen</string>
   <string name="setting_page_interaction_notification_settings">Interaktion &amp; Benachrichtigungen</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">Konnektoren (MCP)</string>
   <string name="setting_page_mcp_desc">MCP-Server konfigurieren</string>
   <string name="setting_page_message_display_settings">Nachrichtenanzeige</string>
   <string name="setting_page_model_and_services">Modelle &amp; Dienste</string>

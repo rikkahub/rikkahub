@@ -714,7 +714,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">串流HTTP伺服器的URL地址</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">連接器 (MCP)</string>
   <string name="setting_mcp_page_tools">工具</string>
   <string name="setting_mcp_page_tools_unavailable_message">添加MCP Server時無法查看工具列表，請添加完後再來查看</string>
   <string name="setting_mcp_page_transport_type">傳輸類型</string>
@@ -775,7 +775,7 @@
   <string name="setting_page_extensions_desc">管理提示注入、技能等功能</string>
   <string name="setting_page_general_settings">通用設定</string>
   <string name="setting_page_interaction_notification_settings">互動與通知</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">連接器 (MCP)</string>
   <string name="setting_page_mcp_desc">配置MCP伺服器</string>
   <string name="setting_page_message_display_settings">訊息顯示</string>
   <string name="setting_page_model_and_services">模型與服務</string>

@@ -714,7 +714,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">스트리밍 HTTP 서버의 URL 주소</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">커넥터 (MCP)</string>
   <string name="setting_mcp_page_tools">도구</string>
   <string name="setting_mcp_page_tools_unavailable_message">MCP 서버 추가 시 도구 목록 확인 불가. 추가 후 다시 확인하세요</string>
   <string name="setting_mcp_page_transport_type">전송 유형</string>
@@ -775,7 +775,7 @@
   <string name="setting_page_extensions_desc">프롬프트 인젝션, 스킬 등을 관리합니다</string>
   <string name="setting_page_general_settings">일반 설정</string>
   <string name="setting_page_interaction_notification_settings">상호작용 &amp;amp; 알림</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">커넥터 (MCP)</string>
   <string name="setting_page_mcp_desc">MCP 서버 구성</string>
   <string name="setting_page_message_display_settings">메시지 표시</string>
   <string name="setting_page_model_and_services">모델 및 서비스</string>

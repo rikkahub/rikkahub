@@ -714,7 +714,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">URL-адрес для HTTP-сервера Streamable</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">Коннекторы (MCP)</string>
   <string name="setting_mcp_page_tools">Инструменты</string>
   <string name="setting_mcp_page_tools_unavailable_message">Невозможно просмотреть список инструментов при добавлении MCP-сервера, пожалуйста, проверьте после добавления</string>
   <string name="setting_mcp_page_transport_type">Тип транспорта</string>
@@ -775,7 +775,7 @@
   <string name="setting_page_extensions_desc">Управление внедрением подсказок, навыками и другими возможностями</string>
   <string name="setting_page_general_settings">Общие настройки</string>
   <string name="setting_page_interaction_notification_settings">Взаимодействие и уведомления</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">Коннекторы (MCP)</string>
   <string name="setting_page_mcp_desc">Настроить серверы MCP</string>
   <string name="setting_page_message_display_settings">Отображение сообщений</string>
   <string name="setting_page_model_and_services">Модели и службы</string>

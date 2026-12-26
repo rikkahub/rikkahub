@@ -714,7 +714,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">ストリーミングHTTPサーバーのURLアドレス</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">コネクタ (MCP)</string>
   <string name="setting_mcp_page_tools">ツール</string>
   <string name="setting_mcp_page_tools_unavailable_message">MCPサーバー追加時にはツールリストを表示できません。追加完了後に再度確認してください</string>
   <string name="setting_mcp_page_transport_type">転送タイプ</string>
@@ -775,7 +775,7 @@
   <string name="setting_page_extensions_desc">プロンプトインジェクション、スキルなどを管理</string>
   <string name="setting_page_general_settings">一般設定</string>
   <string name="setting_page_interaction_notification_settings">インタラクションと通知</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">コネクタ (MCP)</string>
   <string name="setting_page_mcp_desc">MCPサーバーを設定</string>
   <string name="setting_page_message_display_settings">メッセージ表示</string>
   <string name="setting_page_model_and_services">モデルとサービス</string>

@@ -867,7 +867,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">عنوان URL لخادم Streamable HTTP</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">الموصلات (MCP)</string>
   <string name="setting_mcp_page_tools">الأدوات</string>
   <string name="setting_mcp_page_tools_unavailable_message">تعذّر عرض قائمة الأدوات عند إضافة خادم MCP، يرجى التحقق مرة أخرى بعد الإضافة</string>
   <string name="setting_mcp_page_transport_type">نوع النقل</string>
@@ -941,7 +941,7 @@
   <string name="setting_page_extensions_desc">إدارة حقن المطالبات والمهارات والمزيد</string>
   <string name="setting_page_general_settings">الإعدادات العامة</string>
   <string name="setting_page_interaction_notification_settings">التفاعل &amp;amp; الإشعارات</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">الموصلات (MCP)</string>
   <string name="setting_page_mcp_desc">تكوين خوادم MCP</string>
   <string name="setting_page_message_display_settings">عرض الرسائل</string>
   <string name="setting_page_model_and_services">النماذج والخدمات</string>
