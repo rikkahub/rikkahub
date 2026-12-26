@@ -1,6 +1,5 @@
 package me.rerere.rikkahub.data.ai.mcp
 
-import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -13,11 +12,9 @@ class McpToolSchemaTest {
     private fun json(text: String): JsonObject = Json.parseToJsonElement(text).jsonObject
 
     private fun convert(properties: String, defs: String? = null): JsonObject {
-        val schema = ToolSchema(
-            properties = json(properties),
-            required = listOf("trigger"),
-            defs = defs?.let(::json),
-        ).toSchema() as InputSchema.Obj
+        val definitions = defs?.let { ""","${'$'}defs":$it""" }.orEmpty()
+        val schema = json("""{"type":"object","properties":$properties,"required":["trigger"]$definitions}""")
+            .toInputSchema() as InputSchema.Obj
         assertEquals(listOf("trigger"), schema.required)
         return schema.properties
     }

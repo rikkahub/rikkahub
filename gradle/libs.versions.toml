@@ -41,7 +41,7 @@ zxing = "3.5.4"
 leakcanary = "2.14"
 workmanager = "2.12.0"
 reorderable = "3.1.0"
-mcp = "0.15.0-rikka.4"
+mcp4k = "0.1.0"
 pebble = "4.1.1"
 browser = "1.10.0"
 haze = "2.2.0"
@@ -51,7 +51,7 @@ baselineprofile = "1.5.0"
 spotless = "8.10.3"
 ktlint = "1.8.0"
 profileinstaller = "1.4.1"
-ktor = "3.6.2"
+ktor = "3.6.3"
 jmdns = "3.6.5"
 slf4j = "2.0.18"
 sqlite-android = "-SNAPSHOT"
@@ -143,7 +143,7 @@ zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" 
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }
-modelcontextprotocol-kotlin-sdk = { module = "com.github.rikkahub.mcp-kotlin-sdk:kotlin-sdk-client", version.ref = "mcp" }
+mcp4k = { module = "com.github.rikkahub.mcp4k:mcp4k", version.ref = "mcp4k" }
 pebble = { module = "io.pebbletemplates:pebble", version.ref = "pebble" }
 diffutils = { module = "io.github.java-diff-utils:java-diff-utils", version.ref = "diffutils" }
 snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
