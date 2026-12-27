@@ -1991,4 +1991,6 @@
   <string name="setting_provider_page_chatgpt_manage_usage">管理用量</string>
   <string name="setting_provider_page_chatgpt_plan_not_granted">已登入，但 RikkaHub 未被允許使用你的 ChatGPT 方案。請重新登入並允許使用方案。</string>
   <string name="setting_provider_page_chatgpt_session_not_revoked">已在此裝置上登出，但無法結束 ChatGPT 工作階段。您可以在 ChatGPT 設定中中斷 RikkaHub 的連線。</string>
+  <string name="assistant_page_memory_export_success">記憶已匯出</string>
+  <string name="assistant_page_memory_import_result">已新增：%1$d，已更新：%2$d，未變更：%3$d，已略過：%4$d</string>
 </resources>

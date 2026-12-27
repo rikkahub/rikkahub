@@ -1995,4 +1995,6 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_provider_page_chatgpt_manage_usage">管理用量</string>
   <string name="setting_provider_page_chatgpt_plan_not_granted">已登录，但 RikkaHub 未获准使用你的 ChatGPT 套餐。请重新登录并允许使用套餐。</string>
   <string name="setting_provider_page_chatgpt_session_not_revoked">已在此设备上退出登录，但无法结束 ChatGPT 会话。你可以在 ChatGPT 设置中断开 RikkaHub。</string>
+  <string name="assistant_page_memory_export_success">记忆已导出</string>
+  <string name="assistant_page_memory_import_result">新增 %1$d，更新 %2$d，未变化 %3$d，跳过 %4$d</string>
 </resources>

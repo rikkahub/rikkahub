@@ -1991,4 +1991,6 @@
   <string name="setting_provider_page_chatgpt_manage_usage">إدارة الاستخدام</string>
   <string name="setting_provider_page_chatgpt_plan_not_granted">تم تسجيل الدخول، ولكن لم يُسمح لـ RikkaHub باستخدام خطة ChatGPT الخاصة بك. سجّل الدخول مرة أخرى واسمح باستخدام الخطة.</string>
   <string name="setting_provider_page_chatgpt_session_not_revoked">تم تسجيل الخروج على هذا الجهاز، لكن تعذّر إنهاء جلسة ChatGPT. يمكنك فصل RikkaHub من إعدادات ChatGPT.</string>
+  <string name="assistant_page_memory_export_success">تم تصدير الذكريات</string>
+  <string name="assistant_page_memory_import_result">تمت الإضافة: %1$d، تم التحديث: %2$d، دون تغيير: %3$d، تم التخطي: %4$d</string>
 </resources>

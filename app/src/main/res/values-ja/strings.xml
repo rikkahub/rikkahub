@@ -1993,4 +1993,6 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="setting_provider_page_chatgpt_manage_usage">使用量を管理</string>
   <string name="setting_provider_page_chatgpt_plan_not_granted">サインインしましたが、RikkaHub はお使いの ChatGPT プランを利用できませんでした。再度サインインして、プランの利用を許可してください。</string>
   <string name="setting_provider_page_chatgpt_session_not_revoked">このデバイスではサインアウトしましたが、ChatGPTのセッションを終了できませんでした。ChatGPTの設定でRikkaHubを切断できます。</string>
+  <string name="assistant_page_memory_export_success">記憶をエクスポートしました</string>
+  <string name="assistant_page_memory_import_result">追加: %1$d、更新: %2$d、変更なし: %3$d、スキップ: %4$d</string>
 </resources>

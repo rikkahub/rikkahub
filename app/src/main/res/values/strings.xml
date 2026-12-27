@@ -1993,4 +1993,6 @@
   <string name="setting_provider_page_chatgpt_manage_usage">Manage usage</string>
   <string name="setting_provider_page_chatgpt_plan_not_granted">Signed in, but RikkaHub was not allowed to use your ChatGPT plan. Sign in again and allow plan usage.</string>
   <string name="setting_provider_page_chatgpt_session_not_revoked">Signed out on this device, but the ChatGPT session could not be ended. You can disconnect RikkaHub in ChatGPT settings.</string>
+  <string name="assistant_page_memory_export_success">Memories exported</string>
+  <string name="assistant_page_memory_import_result">Added: %1$d, updated: %2$d, unchanged: %3$d, skipped: %4$d</string>
 </resources>

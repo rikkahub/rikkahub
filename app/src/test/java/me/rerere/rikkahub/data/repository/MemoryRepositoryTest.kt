@@ -161,6 +161,44 @@ class MemoryRepositoryTest {
     }
 
     @Test
+    fun `import merges files by path and keeps the rest`() = runBlocking {
+        create("/profile.md", "old profile")
+        create("/topics/food.md", "same")
+        create("/topics/books.md", "only local")
+        val unchangedBefore = repository.getFile(assistant, "/topics/food.md")
+
+        val result = repository.importFiles(
+            assistant,
+            listOf(
+                MemoryFile("/profile.md", "new profile", updatedAt = 1000),
+                MemoryFile("/topics/food.md", "same", updatedAt = 1000),
+                MemoryFile("people/mom.md", "added", updatedAt = 0),
+                MemoryFile("/topics/../escape.md", "bad path", updatedAt = 1000),
+                MemoryFile("/topics/huge.md", "a".repeat(MemoryRepository.MAX_IMPORT_BYTES + 1), updatedAt = 1000),
+            ),
+        )
+
+        assertEquals(MemoryImportResult(added = 1, updated = 1, unchanged = 1, skipped = 2), result)
+        val files = repository.getFiles(assistant).associateBy { it.path }
+        assertEquals(setOf("/profile.md", "/topics/food.md", "/topics/books.md", "/people/mom.md"), files.keys)
+        assertEquals(MemoryFile("/profile.md", "new profile", 1000), files["/profile.md"])
+        assertEquals(unchangedBefore, files["/topics/food.md"])
+        assertEquals("only local", files["/topics/books.md"]?.content)
+        // 没有有效时间的按导入时间算
+        assertTrue(files.getValue("/people/mom.md").updatedAt > 1000)
+    }
+
+    @Test
+    fun `import keeps files that exceed the write limit`() = runBlocking {
+        val content = "a".repeat(MemoryFile.MAX_BYTES + 1)
+
+        val result = repository.importFiles(assistant, listOf(MemoryFile("/profile.md", content, updatedAt = 1000)))
+
+        assertEquals(MemoryImportResult(added = 1, updated = 0, unchanged = 0, skipped = 0), result)
+        assertEquals(content, repository.getFile(assistant, "/profile.md")?.content)
+    }
+
+    @Test
     fun `description and aliases come from the frontmatter`() = runBlocking {
         val file = create(
             "/people/mom.md",

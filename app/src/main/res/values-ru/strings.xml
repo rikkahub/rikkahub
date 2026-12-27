@@ -1993,4 +1993,6 @@
   <string name="setting_provider_page_chatgpt_manage_usage">Управление использованием</string>
   <string name="setting_provider_page_chatgpt_plan_not_granted">Вы вошли, но RikkaHub не разрешено использовать ваш тариф ChatGPT. Войдите снова и разрешите использование тарифа.</string>
   <string name="setting_provider_page_chatgpt_session_not_revoked">Выход выполнен на этом устройстве, но завершить сеанс ChatGPT не удалось. Вы можете отключить RikkaHub в настройках ChatGPT.</string>
+  <string name="assistant_page_memory_export_success">Воспоминания экспортированы</string>
+  <string name="assistant_page_memory_import_result">Добавлено: %1$d, обновлено: %2$d, без изменений: %3$d, пропущено: %4$d</string>
 </resources>

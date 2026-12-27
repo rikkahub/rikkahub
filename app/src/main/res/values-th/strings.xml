@@ -1993,4 +1993,6 @@
   <string name="setting_provider_page_chatgpt_manage_usage">จัดการการใช้งาน</string>
   <string name="setting_provider_page_chatgpt_plan_not_granted">ลงชื่อเข้าใช้แล้ว แต่ RikkaHub ไม่ได้รับอนุญาตให้ใช้แพ็กเกจ ChatGPT ของคุณ โปรดลงชื่อเข้าใช้อีกครั้งและอนุญาตให้ใช้แพ็กเกจ</string>
   <string name="setting_provider_page_chatgpt_session_not_revoked">ออกจากระบบบนอุปกรณ์นี้แล้ว แต่ไม่สามารถยุติเซสชัน ChatGPT ได้ คุณสามารถยกเลิกการเชื่อมต่อ RikkaHub ได้ในการตั้งค่าของ ChatGPT</string>
+  <string name="assistant_page_memory_export_success">ส่งออกความจำแล้ว</string>
+  <string name="assistant_page_memory_import_result">เพิ่ม: %1$d, อัปเดต: %2$d, ไม่เปลี่ยนแปลง: %3$d, ข้าม: %4$d</string>
 </resources>

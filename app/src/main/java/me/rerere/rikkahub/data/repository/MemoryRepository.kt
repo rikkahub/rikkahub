@@ -19,6 +19,14 @@ sealed interface MemoryWriteResult {
     data class Rejected(val reason: String) : MemoryWriteResult
 }
 
+/** 导入记忆时各种结果的文件数，[skipped] 是路径不合法或内容过大的 */
+data class MemoryImportResult(
+    val added: Int,
+    val updated: Int,
+    val unchanged: Int,
+    val skipped: Int,
+)
+
 /**
  * 记忆库：每个助手（或全局）一组 Markdown 文件。
  *
@@ -29,6 +37,9 @@ class MemoryRepository(private val memoryDAO: MemoryDAO) {
     companion object {
         const val GLOBAL_MEMORY_ID = "__global__"
         const val NEW_FILE_VERSION = "new"
+
+        // CursorWindow 只有 2MB，单行超过它之后整个记忆库都读不出来
+        internal const val MAX_IMPORT_BYTES = 1024 * 1024
     }
 
     // 读取、校验版本、写入必须一起完成，否则两个写入方会互相覆盖
@@ -107,6 +118,37 @@ class MemoryRepository(private val memoryDAO: MemoryDAO) {
         val files = memoryDAO.getFilesOfAssistant(fromAssistantId)
         if (files.isEmpty()) return
         memoryDAO.upsertFiles(files.map { it.copy(assistantId = toAssistantId) })
+    }
+
+    /**
+     * 把 [files] 合并进记忆库：同一路径的覆盖，其余的保留。
+     *
+     * 不按 [MemoryFile.MAX_BYTES] 拦截：旧版本迁移来的记忆可能本来就超限，换设备时不能把它丢掉。
+     */
+    suspend fun importFiles(assistantId: String, files: List<MemoryFile>): MemoryImportResult = writeLock.withLock {
+        val existing = memoryDAO.getFilesOfAssistant(assistantId).associateBy { it.path }
+        val now = System.currentTimeMillis()
+        val incoming = files.mapNotNull { file ->
+            val path = MemoryFile.normalizePath(file.path) ?: return@mapNotNull null
+            if (file.content.toByteArray().size > MAX_IMPORT_BYTES) return@mapNotNull null
+            MemoryFileEntity(
+                assistantId = assistantId,
+                path = path,
+                content = file.content,
+                updatedAt = file.updatedAt.takeIf { it in 1..now } ?: now,
+            )
+        }
+        val distinct = incoming.associateBy { it.path }.values
+        val changed = distinct.filter { it.content != existing[it.path]?.content }
+        if (changed.isNotEmpty()) memoryDAO.upsertFiles(changed)
+
+        val updated = changed.count { it.path in existing }
+        MemoryImportResult(
+            added = changed.size - updated,
+            updated = updated,
+            unchanged = distinct.size - changed.size,
+            skipped = files.size - incoming.size,
+        )
     }
 
     private sealed interface Edit {
