@@ -1,6 +1,9 @@
 package me.rerere.rikkahub.di
 
 import android.content.Context
+import me.rerere.rikkahub.data.ai.AIRequestInterceptor
+import me.rerere.rikkahub.data.ai.RequestLoggingInterceptor
+import me.rerere.rikkahub.data.db.dao.WorkspaceDAO
 import me.rerere.rikkahub.data.files.ChatDraftStore
 import me.rerere.rikkahub.data.files.FileFolders
 import me.rerere.rikkahub.data.files.FilesManager
@@ -19,7 +22,11 @@ import me.rerere.workspace.ProotShellRunner
 import me.rerere.workspace.RootfsInstaller
 import me.rerere.workspace.WorkspaceBindMount
 import me.rerere.workspace.WorkspaceManager
+import me.rerere.workspace.sandbox.SandboxIdStore
+import me.rerere.workspace.sandbox.SandboxSessions
 import me.rerere.workspace.ssh.SshConnectionPool
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import java.io.File
@@ -96,7 +103,27 @@ val repositoryModule = module {
     } onClose { it?.close() }
 
     single {
-        WorkspaceRepository(get(), get(), get(), get(), get())
+        val dao: WorkspaceDAO = get()
+        // 复用代理等网络设置, 去掉会把 API Key 和访问令牌写进日志的拦截器
+        val http = get<OkHttpClient>().newBuilder().apply {
+            interceptors().removeAll { it is HttpLoggingInterceptor || it is AIRequestInterceptor }
+            networkInterceptors().removeAll { it is RequestLoggingInterceptor }
+        }.build()
+        SandboxSessions(
+            http = http,
+            store = object : SandboxIdStore {
+                override fun load(workspaceId: String): String? = dao.getSandboxId(workspaceId)
+
+                override fun save(workspaceId: String, sandboxId: String?): Boolean =
+                    dao.setSandboxId(workspaceId, sandboxId) > 0
+
+                override fun revision(workspaceId: String): String? = dao.getSandboxConfig(workspaceId)
+            },
+        )
+    }
+
+    single {
+        WorkspaceRepository(get(), get(), get(), get(), get(), get())
     }
 
     single {

@@ -12,6 +12,11 @@ import kotlinx.coroutines.withContext
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.db.dao.WorkspaceDAO
 import me.rerere.rikkahub.data.db.entity.WorkspaceEntity
+import me.rerere.rikkahub.data.model.QWEN_MIN_IDLE_MINUTES
+import me.rerere.rikkahub.data.model.SandboxProvider
+import me.rerere.rikkahub.data.model.SandboxService
+import me.rerere.rikkahub.data.model.SandboxWorkspaceDraft
+import me.rerere.rikkahub.data.model.SandboxWorkspaceSettings
 import me.rerere.rikkahub.data.model.SshJumpHostDraft
 import me.rerere.rikkahub.data.model.SshJumpHostSettings
 import me.rerere.rikkahub.data.model.SshWorkspaceDraft
@@ -32,6 +37,11 @@ import me.rerere.workspace.WorkspaceManager
 import me.rerere.workspace.WorkspaceShellStatus
 import me.rerere.workspace.WorkspaceStorageArea
 import me.rerere.workspace.WorkspaceType
+import me.rerere.workspace.sandbox.SandboxConnectionConfig
+import me.rerere.workspace.sandbox.SandboxDialect
+import me.rerere.workspace.sandbox.SandboxSessions
+import me.rerere.workspace.sandbox.SandboxStatus
+import me.rerere.workspace.sandbox.SandboxWorkspaceBackend
 import me.rerere.workspace.ssh.SshAuthType
 import me.rerere.workspace.ssh.SshConnectionConfig
 import me.rerere.workspace.ssh.SshConnectionPool
@@ -52,6 +62,7 @@ class WorkspaceRepository(
     private val rootfsInstaller: RootfsInstaller,
     private val settingsStore: SettingsStore,
     private val sshPool: SshConnectionPool,
+    private val sandboxSessions: SandboxSessions,
 ) {
     fun listFlow(): Flow<List<WorkspaceEntity>> = dao.listFlow()
 
@@ -86,9 +97,7 @@ class WorkspaceRepository(
         val id = Uuid.random().toString()
         val now = System.currentTimeMillis()
         val finalName = name.trim().ifBlank { "Workspace" }
-        require(!isNameTaken(finalName, excludeId = null)) {
-            "Workspace name already exists: $finalName"
-        }
+        if (isNameTaken(finalName, excludeId = null)) throw WorkspaceNameTakenException(finalName)
         val workspace = WorkspaceEntity(
             id = id,
             name = finalName,
@@ -98,7 +107,7 @@ class WorkspaceRepository(
             lastAccessAt = null,
         )
         manager.ensureWorkspace(workspace.root)
-        dao.upsert(workspace)
+        dao.insert(workspace)
         return workspace
     }
 
@@ -115,16 +124,15 @@ class WorkspaceRepository(
         val existing = id?.let { dao.getById(it) ?: error("Workspace not found: $it") }
         require(existing == null || existing.isSsh()) { "Not an SSH workspace: $id" }
         val finalName = draft.name.trim().ifBlank { "Workspace" }
-        require(!isNameTaken(finalName, excludeId = id)) {
-            "Workspace name already exists: $finalName"
-        }
+        if (isNameTaken(finalName, excludeId = id)) throw WorkspaceNameTakenException(finalName)
         val settings = withContext(Dispatchers.IO) { draft.toSettings(existing?.sshSettings()) }
+        val config = JsonInstant.encodeToString(settings)
         val now = System.currentTimeMillis()
-        val workspace = existing?.copy(
-            name = finalName,
-            sshConfig = JsonInstant.encodeToString(settings),
-            updatedAt = now,
-        ) ?: Uuid.random().toString().let { newId ->
+        val workspace = if (existing != null) {
+            check(dao.updateSsh(existing.id, finalName, config, now) > 0) { "Workspace not found: $id" }
+            existing.copy(name = finalName, sshConfig = config, updatedAt = now)
+        } else {
+            val newId = Uuid.random().toString()
             WorkspaceEntity(
                 id = newId,
                 name = finalName,
@@ -134,27 +142,83 @@ class WorkspaceRepository(
                 createdAt = now,
                 updatedAt = now,
                 type = WorkspaceType.SSH.name,
-                sshConfig = JsonInstant.encodeToString(settings),
-            )
+                sshConfig = config,
+            ).also { dao.insert(it) }
         }
-        dao.upsert(workspace)
         withContext(Dispatchers.IO) { sshPool.close(workspace.id) }
         return workspace
+    }
+
+    /** 检查地址和 API Key, 不会创建 sandbox; [id] 不为空时, 留空的 API Key 沿用已保存的值 */
+    suspend fun probeSandbox(id: String?, draft: SandboxWorkspaceDraft) {
+        val previous = id?.let { dao.getById(it)?.sandboxSettings() }
+        runInterruptible(Dispatchers.IO) {
+            sandboxSessions.verify(draft.toSettings(previous).toConnectionConfig())
+        }
+    }
+
+    /** 新建 ([id] 为 null) 或更新云沙箱工作区 */
+    suspend fun saveSandbox(id: String?, draft: SandboxWorkspaceDraft): WorkspaceEntity {
+        val existing = id?.let { dao.getById(it) ?: error("Workspace not found: $it") }
+        require(existing == null || existing.isSandbox()) { "Not a sandbox workspace: $id" }
+        val finalName = draft.name.trim().ifBlank { "Workspace" }
+        if (isNameTaken(finalName, excludeId = id)) throw WorkspaceNameTakenException(finalName)
+        val now = System.currentTimeMillis()
+        if (existing != null) return updateSandbox(existing, finalName, draft, now)
+
+        val settings = withContext(Dispatchers.IO) { draft.toSettings(previous = null) }
+        val newId = Uuid.random().toString()
+        return WorkspaceEntity(
+            id = newId,
+            name = finalName,
+            root = newId,
+            // 首次使用时才创建 sandbox, 不需要安装, 视为 shell 已就绪
+            shellStatus = WorkspaceShellStatus.READY.name,
+            createdAt = now,
+            updatedAt = now,
+            type = WorkspaceType.SANDBOX.name,
+            sandboxConfig = JsonInstant.encodeToString(settings),
+        ).also { dao.insert(it) }
+    }
+
+    private suspend fun updateSandbox(
+        existing: WorkspaceEntity,
+        name: String,
+        draft: SandboxWorkspaceDraft,
+        now: Long,
+    ): WorkspaceEntity = runInterruptible(Dispatchers.IO) {
+        val previous = existing.sandboxSettings()
+        val settings = draft.toSettings(previous)
+        val config = JsonInstant.encodeToString(settings)
+        // 可能正在创建 sandbox, 等它结束后再判断能不能改
+        sandboxSessions.exclusive(existing.id) {
+            // 这些只在创建时生效, 换了服务商还会找不到原来的 sandbox, 留下没人管的
+            if (dao.getSandboxId(existing.id) != null && previous != null && !settings.sameSandboxAs(previous)) {
+                throw SandboxLockedException()
+            }
+            check(dao.updateSandbox(existing.id, name, config, now) > 0) { "Workspace not found: ${existing.id}" }
+        }
+        existing.copy(name = name, sandboxConfig = config, updatedAt = now)
+    }
+
+    /** 查询 sandbox 状态, 不会唤醒它 */
+    suspend fun sandboxStatus(id: String): SandboxStatus = withSandbox(id) { sandboxSessions.status(id, it) }
+
+    suspend fun pauseSandbox(id: String) = withSandbox(id) { sandboxSessions.pause(id, it) }
+
+    /** 终止 sandbox, 其中的文件全部丢失; 下次使用时新建 */
+    suspend fun resetSandbox(id: String) = withSandbox(id) { sandboxSessions.kill(id, it) }
+
+    private suspend fun <T> withSandbox(id: String, block: (SandboxConnectionConfig) -> T): T {
+        val workspace = dao.getById(id) ?: error("Workspace not found: $id")
+        return runInterruptible(Dispatchers.IO) { block(workspace.sandboxConnection()) }
     }
 
     suspend fun rename(id: String, name: String): Boolean {
         val workspace = dao.getById(id) ?: return false
         val finalName = name.trim().ifBlank { workspace.name }
-        require(!isNameTaken(finalName, excludeId = id)) {
-            "Workspace name already exists: $finalName"
-        }
-        dao.upsert(
-            workspace.copy(
-                name = finalName,
-                updatedAt = System.currentTimeMillis(),
-            )
-        )
-        return true
+        if (isNameTaken(finalName, excludeId = id)) throw WorkspaceNameTakenException(finalName)
+        return dao.updateName(id, finalName, System.currentTimeMillis()) > 0
     }
 
     /** 名字是否已被其他 workspace 占用（trim 后精确匹配，排除 [excludeId] 自身） */
@@ -185,24 +249,13 @@ class WorkspaceRepository(
                 }
             }
         }
-        dao.upsert(
-            workspace.copy(
-                storageMounts = JsonInstant.encodeToString(normalized),
-                updatedAt = System.currentTimeMillis(),
-            )
-        )
+        dao.updateStorageMounts(id, JsonInstant.encodeToString(normalized), System.currentTimeMillis())
     }
 
     suspend fun setToolApproval(id: String, toolName: String, needsApproval: Boolean): Boolean {
         val workspace = dao.getById(id) ?: return false
         val overrides = workspace.toolApprovalOverrides() + (toolName to needsApproval)
-        dao.upsert(
-            workspace.copy(
-                toolApprovals = JsonInstant.encodeToString(overrides),
-                updatedAt = System.currentTimeMillis(),
-            )
-        )
-        return true
+        return dao.updateToolApprovals(id, JsonInstant.encodeToString(overrides), System.currentTimeMillis()) > 0
     }
 
     suspend fun installRootfs(
@@ -240,10 +293,13 @@ class WorkspaceRepository(
     /** 工作区在执行环境内的目录约定, 工作区不存在时返回 null */
     suspend fun layout(id: String): WorkspaceLayout? = dao.getById(id)?.let { workspace ->
         // 只需要目录约定, 不解密凭据也不建立连接
-        if (workspace.isSsh()) {
-            workspace.sshSettings()?.let { SshWorkspaceBackend.layoutOf(it.remoteDir) }
-        } else {
-            manager.layout(workspace.extraBindMounts())
+        when {
+            workspace.isSsh() -> workspace.sshSettings()?.let { SshWorkspaceBackend.layoutOf(it.remoteDir) }
+
+            workspace.isSandbox() ->
+                workspace.sandboxSettings()?.let { SandboxWorkspaceBackend.layoutOf(it.workspaceDir) }
+
+            else -> manager.layout(workspace.extraBindMounts())
         }
     }
 
@@ -393,9 +449,23 @@ class WorkspaceRepository(
         taskId: String,
     ): WorkspaceBackgroundCommand = withBackend(id) { it.startBackgroundCommand(command, cwd, taskId) }
 
-    suspend fun delete(id: String): Boolean {
+    /**
+     * 云沙箱工作区先终止 sandbox 再删除, 失败时抛出异常并保留工作区, 否则 sandbox 会留在用户账号里没人管;
+     * [force] 为 true 时跳过终止。
+     */
+    suspend fun delete(id: String, force: Boolean = false): Boolean {
         val workspace = dao.getById(id) ?: return false
-        dao.deleteById(id)
+        if (workspace.isSandbox()) {
+            runInterruptible(Dispatchers.IO) {
+                sandboxSessions.delete(
+                    workspaceId = id,
+                    config = { if (force) null else workspace.sandboxConnection() },
+                    remove = { dao.deleteByIdBlocking(id) },
+                )
+            }
+        } else {
+            dao.deleteById(id)
+        }
         withContext(Dispatchers.IO) {
             sshPool.close(id)
             manager.deleteWorkspace(workspace.root)
@@ -419,12 +489,60 @@ class WorkspaceRepository(
     }
 
     private fun backendOf(workspace: WorkspaceEntity): WorkspaceBackend =
-        if (workspace.isSsh()) {
-            val settings = workspace.sshSettings() ?: error("SSH workspace config is missing: ${workspace.id}")
-            SshWorkspaceBackend(sshPool, workspace.id, settings.toConnectionConfig())
-        } else {
-            manager.backend(workspace.root, workspace.shellCompatibilityMode, workspace.extraBindMounts())
+        when {
+            workspace.isSsh() -> {
+                val settings = workspace.sshSettings() ?: error("SSH workspace config is missing: ${workspace.id}")
+                SshWorkspaceBackend(sshPool, workspace.id, settings.toConnectionConfig())
+            }
+
+            workspace.isSandbox() ->
+                SandboxWorkspaceBackend(sandboxSessions, workspace.id, workspace.sandboxConnection())
+
+            else -> manager.backend(workspace.root, workspace.shellCompatibilityMode, workspace.extraBindMounts())
         }
+
+    private fun WorkspaceEntity.sandboxConnection(): SandboxConnectionConfig =
+        (sandboxSettings() ?: error("Sandbox workspace config is missing: $id")).toConnectionConfig()
+            .copy(revision = sandboxConfig.orEmpty())
+
+    private fun SandboxWorkspaceSettings.toConnectionConfig(): SandboxConnectionConfig = when (provider) {
+        SandboxProvider.E2B -> SandboxConnectionConfig(
+            apiUrl = apiUrl,
+            domain = domain,
+            apiKey = encryptedApiKey?.let(::decryptSecret) ?: throw SandboxApiKeyMissingException(),
+            template = template,
+            workspaceDir = workspaceDir,
+            idleTimeoutSeconds = idleMinutes * 60,
+            autoPause = autoPause,
+            dialect = if (service == SandboxService.QWEN) SandboxDialect.QWEN else SandboxDialect.E2B,
+        )
+    }
+
+    private fun SandboxWorkspaceSettings.sameSandboxAs(other: SandboxWorkspaceSettings): Boolean =
+        provider == other.provider && apiUrl == other.apiUrl && domain == other.domain &&
+            template == other.template && autoPause == other.autoPause
+
+    private fun SandboxWorkspaceDraft.toSettings(previous: SandboxWorkspaceSettings?): SandboxWorkspaceSettings {
+        val workspaceDir = workspaceDir.trim().trimEnd('/').ifEmpty { "/" }
+        require(workspaceDir.startsWith("/")) { "Working directory must be an absolute path" }
+        val isQwen = service == SandboxService.QWEN
+        require(apiUrl.isNotBlank() && (isQwen || domain.isNotBlank())) { "API URL and domain are required" }
+        require(template.isNotBlank()) { "Template is required" }
+        require(idleMinutes >= if (isQwen) QWEN_MIN_IDLE_MINUTES else 1) { "Invalid idle time: $idleMinutes" }
+        val apiUrl = apiUrl.trim().trimEnd('/')
+        return SandboxWorkspaceSettings(
+            service = service,
+            apiUrl = apiUrl,
+            domain = domain.trim(),
+            template = template.trim(),
+            workspaceDir = workspaceDir,
+            idleMinutes = idleMinutes,
+            autoPause = autoPause,
+            encryptedApiKey = apiKey.trim().takeIf { it.isNotEmpty() }?.let(SecretCipher::encrypt)
+                // 换了地址就不沿用, 避免把原来的 API Key 发给别的服务
+                ?: previous?.takeIf { it.apiUrl == apiUrl }?.encryptedApiKey,
+        )
+    }
 
     private fun SshWorkspaceSettings.toConnectionConfig() = SshConnectionConfig(
         host = host,
@@ -542,11 +660,7 @@ class WorkspaceRepository(
     private fun decryptSecret(value: String): String = try {
         SecretCipher.decrypt(value)
     } catch (e: Exception) {
-        throw IOException(
-            "Saved SSH credentials cannot be decrypted (for example after restoring a backup on another device). " +
-                "Re-enter them in the workspace settings.",
-            e,
-        )
+        throw WorkspaceCredentialsException(e)
     }
 
     /**

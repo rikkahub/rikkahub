@@ -23,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap
  * 让模型了解 workspace 环境与 workspace_* 工具的使用方式; 有多个时先说明怎么选择。
  * 提示中包含实际使用的 shell 与发行版, 避免模型默认按 bash / apt 来写命令。
  * 本地工作区同时读取 ~/.agents、/workspace 和会话当前目录中的 AGENTS.md 作为工作区指令。
- * 远程工作区不读取 AGENTS.md, shell 与发行版读到一次后缓存 (见 [RemoteEnvironmentCache]),
+ * 云沙箱工作区只写静态说明, 构建提示词时不连接, 以免唤醒后开始计费。
+ * SSH 工作区不读取 AGENTS.md, shell 与发行版读到一次后缓存 (见 [RemoteEnvironmentCache]),
  * 连不上时只注入一段说明, 不阻塞对话。
  */
 class WorkspaceReminderTransformer(
@@ -51,6 +52,7 @@ class WorkspaceReminderTransformer(
 
     private suspend fun buildPrompt(workspace: BoundWorkspace, name: String): String {
         val id = workspace.id
+        if (workspace.entity.isSandbox()) return buildSandboxWorkspacePrompt(workspace, name)
         if (!workspace.entity.isSsh()) {
             return buildWorkspacePrompt(
                 workspace = workspace,
@@ -316,6 +318,49 @@ private fun buildSshWorkspacePrompt(
     appendLine("  - `workspace_shell`: run shell commands on the remote machine (defaults to the workspace directory).")
     appendLine(
         "- There are no file write or edit tools in this workspace. Create and modify files with `workspace_shell`, for example a quoted heredoc (`cat > file <<'EOF'`) for new content, or `sed`, `patch` or a short script for targeted edits. Prefer targeted edits over rewriting whole files."
+    )
+    val cwd = workspace.cwd
+    if (!cwd.isNullOrBlank()) {
+        appendLine(
+            "- Current working directory: `$cwd`. Use this as the default context for file operations and shell commands."
+        )
+    }
+    append("</workspace>")
+}
+
+private fun buildSandboxWorkspacePrompt(workspace: BoundWorkspace, name: String): String = buildString {
+    val dir = workspace.layout.workspaceDir
+    val keepsFiles = workspace.entity.sandboxSettings()?.autoPause ?: true
+    appendLine("<workspace>")
+    appendLine(
+        "You have access to a Linux workspace named \"$name\", running in an isolated cloud sandbox. It is separate from the user's phone and computers, so you can install packages and experiment freely."
+    )
+    appendLine("- The workspace directory is `$dir`. Use it as your working directory.")
+    appendLine(
+        "- All paths passed to workspace tools must be absolute paths inside the sandbox (for example `$dir/notes.md`)."
+    )
+    appendLine(
+        "- The sandbox starts when you first use a workspace tool, so do not call tools just to check on it: the user pays for the time it runs."
+    )
+    appendLine(
+        if (keepsFiles) {
+            "- It is paused after a few idle minutes and resumes on the next call with its files and running processes. While it is paused nothing runs, and servers in it are unreachable."
+        } else {
+            "- It is deleted after a few idle minutes together with all its files. Finish and deliver results in the same turn, and do not rely on files from earlier turns."
+        }
+    )
+    appendLine(
+        "- If a tool reports that the previous sandbox no longer exists, its files are lost. Tell the user, and recreate what is needed."
+    )
+    appendShellLine("/bin/bash")
+    appendLine("- Available tools:")
+    appendLine("  - `workspace_read_file`: read file contents.")
+    appendLine(
+        "  - `workspace_write_file` / `workspace_edit_file`: create files, or make precise edits to existing files."
+    )
+    appendLine("  - `workspace_shell`: run shell commands (defaults to the workspace directory).")
+    appendLine(
+        "- To keep a long-running process alive, redirect its output and detach it (`nohup cmd > out.log 2>&1 &`); without the redirection the call waits until it times out."
     )
     val cwd = workspace.cwd
     if (!cwd.isNullOrBlank()) {

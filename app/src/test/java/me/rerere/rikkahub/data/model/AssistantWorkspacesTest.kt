@@ -13,7 +13,8 @@ class AssistantWorkspacesTest {
     private val otherLocal = workspace("other", WorkspaceType.LOCAL)
     private val sshA = workspace("a", WorkspaceType.SSH)
     private val sshB = workspace("b", WorkspaceType.SSH)
-    private val all = listOf(local, otherLocal, sshA, sshB)
+    private val sandbox = workspace("sandbox", WorkspaceType.SANDBOX)
+    private val all = listOf(local, otherLocal, sshA, sshB, sandbox)
 
     private fun workspace(name: String, type: WorkspaceType) = Uuid.random().toString().let { id ->
         WorkspaceEntity(id = id, name = name, root = id, createdAt = 0, updatedAt = 0, type = type.name)
@@ -36,6 +37,13 @@ class AssistantWorkspacesTest {
     fun `at most one local workspace is kept`() {
         val assistant = Assistant().withBoundWorkspaces(listOf(local, sshA, otherLocal))
         assertEquals(listOf(local, sshA), assistant.boundWorkspaces(all))
+    }
+
+    @Test
+    fun `sandboxes coexist with local and ssh workspaces`() {
+        val assistant = Assistant().withBoundWorkspaces(listOf(sandbox, sshA, local))
+        assertEquals(local.uuid(), assistant.workspaceId)
+        assertEquals(setOf(sandbox, sshA, local), assistant.boundWorkspaces(all).toSet())
     }
 
     @Test

@@ -32,6 +32,18 @@ enum class WorkspaceType(val capabilities: WorkspaceCapabilities) {
             backgroundShell = false,
         )
     ),
+
+    /** 云上按需创建、闲置后暂停的 sandbox */
+    SANDBOX(
+        WorkspaceCapabilities(
+            rootfs = false,
+            terminal = false,
+            localFiles = false,
+            fileWriteTools = true,
+            backgroundShell = false,
+            startsOnAccess = true,
+        )
+    ),
 }
 
 /** 一种工作区能用哪些功能; 调用方按能力判断, 不直接比较类型 */
@@ -50,6 +62,8 @@ data class WorkspaceCapabilities(
     val fileWriteTools: Boolean,
     /** shell 命令可以在后台运行, 由 AI 之后读取输出或终止 */
     val backgroundShell: Boolean,
+    /** 访问文件或执行命令会启动按时间计费的环境; 不是用户或 AI 主动发起的操作不要触发 */
+    val startsOnAccess: Boolean = false,
 )
 
 enum class WorkspaceShellStatus {

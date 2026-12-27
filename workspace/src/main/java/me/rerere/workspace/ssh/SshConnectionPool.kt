@@ -1,5 +1,6 @@
 package me.rerere.workspace.ssh
 
+import me.rerere.workspace.awaitInterruptibly
 import java.io.Closeable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors

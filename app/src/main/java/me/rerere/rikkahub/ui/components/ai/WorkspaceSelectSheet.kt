@@ -76,7 +76,7 @@ internal fun WorkspaceSelectSheet(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                val showSections = locals.isNotEmpty() && remotes.isNotEmpty()
+                val showSections = workspaces.distinctBy { it.type }.size > 1
                 if (locals.isNotEmpty()) {
                     val boundLocal = bound.find { !it.isRemote() }
                     val selectLocal = { local: WorkspaceEntity? ->
@@ -104,8 +104,7 @@ internal fun WorkspaceSelectSheet(
                         )
                     }
                 }
-                if (showSections) SectionTitle(stringResource(R.string.workspace_page_type_ssh))
-                remotes.forEach { workspace ->
+                val remoteRow: @Composable (WorkspaceEntity) -> Unit = { workspace ->
                     val selected = bound.any { it.id == workspace.id }
                     WorkspaceSelectRow(
                         title = workspace.name,
@@ -118,6 +117,15 @@ internal fun WorkspaceSelectSheet(
                         },
                     )
                 }
+                val (sandboxes, servers) = remotes.partition { it.isSandbox() }
+                if (showSections && servers.isNotEmpty()) {
+                    SectionTitle(stringResource(R.string.workspace_page_type_ssh))
+                }
+                servers.forEach { remoteRow(it) }
+                if (showSections && sandboxes.isNotEmpty()) {
+                    SectionTitle(stringResource(R.string.workspace_page_type_sandbox))
+                }
+                sandboxes.forEach { remoteRow(it) }
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))

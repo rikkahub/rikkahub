@@ -64,6 +64,8 @@ class WorkspaceCompletionProvider(
     private suspend fun loadWorkspace(id: String): Boolean {
         if (workspaceDir != null) return true
         val workspace = repository.getById(id) ?: return false
+        // 输入 @ 就去列文件会启动沙箱并开始计费
+        if (workspace.capabilities().startsOnAccess) return false
         workspaceDir = repository.layout(id)?.workspaceDir ?: return false
         remote = !workspace.capabilities().localFiles
         relativeCwd = currentCwd.toWorkspaceRelativePath()

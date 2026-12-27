@@ -16,6 +16,7 @@ import com.jcraft.jsch.UserInfo
 import me.rerere.workspace.StreamCollector
 import me.rerere.workspace.StreamWriter
 import me.rerere.workspace.WorkspaceCommandResult
+import me.rerere.workspace.awaitInterruptibly
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
@@ -24,11 +25,7 @@ import java.io.OutputStream
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.util.Base64
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ExecutionException
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
@@ -489,35 +486,6 @@ private class TunnelInputStream(private val readTimeoutMillis: Long) : InputStre
 
 /** 打开 channel 失败, 请求还没有发到服务器, 重连后重试是安全的 */
 internal class SshChannelOpenException(cause: Throwable) : IOException(cause.message, cause)
-
-// JSch 等服务器回应时会吞掉线程中断, 这类步骤放到这里的线程上执行, 见 awaitInterruptibly
-private val blockingSteps: ExecutorService = Executors.newCachedThreadPool { runnable ->
-    Thread(runnable, "ssh-blocking-step").apply { isDaemon = true }
-}
-
-/**
- * 在后台线程执行 [step], 当前线程可中断地等待结果。
- *
- * JSch 建立连接、打开 channel 和等待请求回应时会吞掉线程中断, 直接调用的话, 取消要等到服务器回应或超时,
- * 中断标记也会丢失。等待被中断时立即抛出 [InterruptedException], 之后 [step] 成功得到的结果交给 [onAbandoned] 清理,
- * 失败则调用 [onAbandonedFailure]。
- */
-internal fun <T> awaitInterruptibly(
-    step: () -> T,
-    onAbandoned: (T) -> Unit,
-    onAbandonedFailure: () -> Unit = {},
-): T {
-    if (Thread.interrupted()) throw InterruptedException()
-    val future = CompletableFuture.supplyAsync({ step() }, blockingSteps)
-    try {
-        return future.get()
-    } catch (e: ExecutionException) {
-        throw e.cause ?: e
-    } catch (e: InterruptedException) {
-        future.whenComplete { result, error -> if (error == null) onAbandoned(result) else onAbandonedFailure() }
-        throw e
-    }
-}
 
 /** 是否因线程中断而失败: JSch 会把读管道时的 InterruptedIOException 包进 SftpException 等异常里 */
 internal fun Throwable.isInterruption(): Boolean = generateSequence(this) { it.cause }.any {

@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import me.rerere.rikkahub.data.model.SandboxWorkspaceSettings
 import me.rerere.rikkahub.data.model.SshWorkspaceSettings
 import me.rerere.rikkahub.data.model.WorkspaceStorageMount
 import me.rerere.rikkahub.utils.JsonInstant
@@ -13,6 +14,7 @@ import me.rerere.workspace.WorkspaceCapabilities
 import me.rerere.workspace.WorkspaceManager
 import me.rerere.workspace.WorkspaceShellStatus
 import me.rerere.workspace.WorkspaceType
+import me.rerere.workspace.sandbox.SandboxWorkspaceBackend
 import me.rerere.workspace.ssh.SshWorkspaceBackend
 import java.io.File
 
@@ -51,8 +53,16 @@ data class WorkspaceEntity(
     // 挂载进 Rootfs 的共享存储目录 (WorkspaceStorageMount 列表的 JSON), 只对本地工作区生效
     @ColumnInfo("storage_mounts", defaultValue = "[]")
     val storageMounts: String = "[]",
+    // 云沙箱工作区的配置 (SandboxWorkspaceSettings 的 JSON, API Key 为 Keystore 密文), 其他类型为 null
+    @ColumnInfo("sandbox_config")
+    val sandboxConfig: String? = null,
+    // 当前使用的 sandbox, 首次使用时才创建
+    @ColumnInfo("sandbox_id")
+    val sandboxId: String? = null,
 ) {
     fun isSsh(): Boolean = type == WorkspaceType.SSH.name
+
+    fun isSandbox(): Boolean = type == WorkspaceType.SANDBOX.name
 
     fun isRemote(): Boolean = !capabilities().rootfs
 
@@ -63,13 +73,16 @@ data class WorkspaceEntity(
         runCatching { JsonInstant.decodeFromString<SshWorkspaceSettings>(config) }.getOrNull()
     }
 
+    fun sandboxSettings(): SandboxWorkspaceSettings? = sandboxConfig?.let { config ->
+        runCatching { JsonInstant.decodeFromString<SandboxWorkspaceSettings>(config) }.getOrNull()
+    }
+
     /** 工作区文件目录在执行环境内的绝对路径, 不需要连接即可得到, 供界面展示 */
-    fun workspaceDir(): String =
-        if (isSsh()) {
-            sshSettings()?.let { SshWorkspaceBackend.layoutOf(it.remoteDir).workspaceDir } ?: "/"
-        } else {
-            WorkspaceManager.ROOTFS_WORKSPACE_DIR
-        }
+    fun workspaceDir(): String = when {
+        isSsh() -> sshSettings()?.let { SshWorkspaceBackend.layoutOf(it.remoteDir).workspaceDir } ?: "/"
+        isSandbox() -> sandboxSettings()?.let { SandboxWorkspaceBackend.layoutOf(it.workspaceDir).workspaceDir } ?: "/"
+        else -> WorkspaceManager.ROOTFS_WORKSPACE_DIR
+    }
 
     fun storageMountList(): List<WorkspaceStorageMount> = runCatching {
         JsonInstant.decodeFromString<List<WorkspaceStorageMount>>(storageMounts)

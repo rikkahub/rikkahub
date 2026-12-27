@@ -10,6 +10,10 @@ import me.rerere.workspace.WorkspaceFileEntry
 import me.rerere.workspace.WorkspaceLayout
 import me.rerere.workspace.WorkspacePathExistsException
 import me.rerere.workspace.WorkspaceStorageArea
+import me.rerere.workspace.child
+import me.rerere.workspace.fileName
+import me.rerere.workspace.normalizeAbsolute
+import me.rerere.workspace.parentPath
 import me.rerere.workspace.shellQuote
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -325,25 +329,3 @@ class SshWorkspaceBackend(
         else -> IOException("SFTP error on $displayPath: $message", this)
     }
 }
-
-/** 按字面规范化绝对路径: 去掉 . 和多余的 /, 解析 .., 不跟随软链 */
-internal fun normalizeAbsolute(path: String): String {
-    val normalized = path.replace('\\', '/').trim()
-    require(normalized.startsWith("/")) { "Path must be absolute: $path" }
-    require(!normalized.contains('\u0000')) { "Path contains invalid character" }
-    val segments = ArrayDeque<String>()
-    normalized.split('/').forEach { segment ->
-        when (segment) {
-            "", "." -> Unit
-            ".." -> segments.removeLastOrNull()
-            else -> segments.addLast(segment)
-        }
-    }
-    return "/" + segments.joinToString("/")
-}
-
-private fun String.child(name: String): String = if (this == "/") "/$name" else "$this/$name"
-
-private fun String.parentPath(): String = substringBeforeLast('/').ifEmpty { "/" }
-
-private fun String.fileName(): String = substringAfterLast('/').ifEmpty { "/" }
