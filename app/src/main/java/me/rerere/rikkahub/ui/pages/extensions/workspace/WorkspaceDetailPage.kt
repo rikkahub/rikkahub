@@ -1357,7 +1357,6 @@ private fun rememberDelayedVisibility(loading: Boolean, delayMillis: Long = 300)
     return visible
 }
 
-/** 列表里展示的状态: SSH 工作区显示连接地址, 云沙箱显示服务商, 本地工作区显示 shell 状态 */
 @Composable
 internal fun WorkspaceEntity.statusLabel(): String = when {
     isSsh() -> sshSettings()?.let { "SSH · ${it.username}@${it.host}" } ?: "SSH"

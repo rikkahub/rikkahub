@@ -1996,7 +1996,6 @@
   <string name="assistant_page_memory_export_success">Воспоминания экспортированы</string>
   <string name="assistant_page_memory_import_result">Добавлено: %1$d, обновлено: %2$d, без изменений: %3$d, пропущено: %4$d</string>
   <string name="workspace_sandbox_custom_hint">Любой сервис, совместимый с E2B API</string>
-  <string name="workspace_sandbox_locked">Сбросьте песочницу на странице сведений, чтобы изменить сервис, шаблон или поведение при приостановке</string>
   <string name="workspace_sandbox_api_url">API URL</string>
   <string name="workspace_sandbox_domain">Домен песочницы</string>
   <string name="workspace_sandbox_api_key">API-ключ</string>
@@ -2043,4 +2042,8 @@
   <string name="workspace_sandbox_error_busy">В песочнице всё ещё выполняется операция. Повторите попытку, когда она завершится</string>
   <string name="workspace_sandbox_error_key_missing">API-ключ не сохранён. Введите его на странице редактирования</string>
   <string name="workspace_error_credentials">Сохранённые учётные данные не удаётся прочитать, например после восстановления резервной копии на другом устройстве. Введите их снова на странице редактирования</string>
+  <string name="workspace_sandbox_network">Сеть</string>
+  <string name="workspace_sandbox_public_access">Публичный доступ к портам</string>
+  <string name="workspace_sandbox_public_access_desc">Позволяет ИИ давать вам ссылки на веб-страницы, работающие в песочнице. Любой, у кого есть ссылка, может её открыть. Ссылка перестаёт работать, когда песочница приостановлена</string>
+  <string name="workspace_sandbox_locked">Сбросьте песочницу на странице сведений, чтобы изменить сервис, шаблон, поведение при приостановке или публичный доступ</string>
 </resources>

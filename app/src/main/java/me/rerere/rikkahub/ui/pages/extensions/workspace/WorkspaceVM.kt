@@ -42,7 +42,6 @@ class WorkspaceVM(
         _deleteFailure.value = null
     }
 
-    /** [force] 为 true 时不管云沙箱有没有终止成功都删除 */
     fun delete(workspace: WorkspaceEntity, force: Boolean = false) {
         viewModelScope.launch {
             terminalSessionManager.closeWorkspace(workspace.root)

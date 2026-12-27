@@ -1996,7 +1996,6 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="assistant_page_memory_export_success">기억을 내보냈습니다</string>
   <string name="assistant_page_memory_import_result">추가: %1$d, 업데이트: %2$d, 변경 없음: %3$d, 건너뜀: %4$d</string>
   <string name="workspace_sandbox_custom_hint">E2B API와 호환되는 모든 서비스</string>
-  <string name="workspace_sandbox_locked">서비스, 템플릿 또는 일시 중지 동작을 변경하려면 세부 정보 페이지에서 샌드박스를 초기화하세요</string>
   <string name="workspace_sandbox_api_url">API URL</string>
   <string name="workspace_sandbox_domain">샌드박스 도메인</string>
   <string name="workspace_sandbox_api_key">API 키</string>
@@ -2043,4 +2042,8 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="workspace_sandbox_error_busy">샌드박스에서 아직 작업이 실행 중입니다. 작업이 끝난 후 다시 시도하세요</string>
   <string name="workspace_sandbox_error_key_missing">저장된 API 키가 없습니다. 편집 페이지에서 입력하세요</string>
   <string name="workspace_error_credentials">저장된 인증 정보를 읽을 수 없습니다. 예를 들어 다른 기기에서 백업을 복원한 경우에 발생합니다. 편집 페이지에서 다시 입력하세요</string>
+  <string name="workspace_sandbox_network">네트워크</string>
+  <string name="workspace_sandbox_public_access">공개 포트 액세스</string>
+  <string name="workspace_sandbox_public_access_desc">AI가 샌드박스에서 실행 중인 웹 페이지의 링크를 제공할 수 있게 합니다. 링크를 가진 사람은 누구나 열 수 있습니다. 샌드박스가 일시 중지되면 링크가 작동하지 않습니다</string>
+  <string name="workspace_sandbox_locked">서비스, 템플릿, 일시 중지 동작 또는 공개 액세스를 변경하려면 세부정보 페이지에서 샌드박스를 초기화하세요</string>
 </resources>

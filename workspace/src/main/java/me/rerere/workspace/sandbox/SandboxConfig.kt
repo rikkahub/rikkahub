@@ -4,18 +4,18 @@ import java.io.IOException
 
 /** 连接一个 E2B 协议的 sandbox 服务所需的参数, 凭据为明文 */
 data class SandboxConnectionConfig(
-    /** 控制面地址, 如 https://api.e2b.app */
     val apiUrl: String,
     /** sandbox 所在域名, 如 e2b.app; 服务端返回了域名时以返回的为准, 可以留空 */
     val domain: String,
     val apiKey: String,
     val template: String,
-    /** 工作目录, 绝对路径 */
     val workspaceDir: String,
     /** 最后一次操作之后还要保持运行多久 */
     val idleTimeoutSeconds: Int = DEFAULT_IDLE_TIMEOUT_SECONDS,
     /** 到时间后暂停并保留文件; 为 false 时直接终止, 文件随之丢失 */
     val autoPause: Boolean = true,
+    /** 知道地址的人都能访问 sandbox 里监听的端口, 只在创建时生效 */
+    val publicAccess: Boolean = false,
     val dialect: SandboxDialect = SandboxDialect.E2B,
     /** 配置的版本, 见 [SandboxIdStore.revision] */
     val revision: String = "",
@@ -34,7 +34,6 @@ enum class SandboxDialect {
 }
 
 enum class SandboxStatus {
-    /** 还没有创建, 首次使用时创建 */
     NONE,
     RUNNING,
     PAUSED,
@@ -58,14 +57,16 @@ class SandboxRedirectException(val code: Int, val target: String?) : SandboxExce
         "Redirects are not followed to keep credentials safe. Check the API URL and sandbox domain."
 )
 
-/** API 地址或沙箱域名格式不对 */
 class SandboxAddressException(val address: String) : SandboxException("Invalid sandbox address: $address")
 
-/** 控制面返回 404: sandbox 已被终止或回收 */
 internal class SandboxNotFoundException(sandboxId: String) : SandboxException("Sandbox not found: $sandboxId")
 
 /** 代理连不上 sandbox, 请求没有送达, 唤醒后重试是安全的 */
 internal class SandboxUnavailableException(message: String) : SandboxException(message)
+
+/** 千问AI平台的沙箱暂停后返回 500 而不是 502, 要查询状态才能和其他错误区分 */
+internal fun SandboxException.mayBePaused(): Boolean =
+    this is SandboxUnavailableException || (this is SandboxRequestException && code == 500)
 
 /** 原来的 sandbox 没有了。不自动在新 sandbox 里重跑: 命令可能依赖已经丢失的文件 */
 class SandboxLostException : SandboxException(

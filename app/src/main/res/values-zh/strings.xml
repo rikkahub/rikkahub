@@ -2004,7 +2004,6 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="workspace_sandbox_service">服务商</string>
   <string name="workspace_sandbox_service_custom">自定义</string>
   <string name="workspace_sandbox_custom_hint">兼容 E2B 接口的其他服务</string>
-  <string name="workspace_sandbox_locked">如需更换服务商、模板或暂停方式，请先在详情页重置沙箱</string>
   <string name="workspace_sandbox_api_url">API 地址</string>
   <string name="workspace_sandbox_domain">沙箱域名</string>
   <string name="workspace_sandbox_api_key">API Key</string>
@@ -2045,4 +2044,8 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="workspace_sandbox_error_busy">沙箱里还有操作正在进行，请等它结束后再试</string>
   <string name="workspace_sandbox_error_key_missing">没有保存 API Key，请在编辑页填写</string>
   <string name="workspace_error_credentials">无法读取已保存的凭据，常见于在另一台设备上恢复备份之后。请在编辑页重新填写</string>
+  <string name="workspace_sandbox_network">网络</string>
+  <string name="workspace_sandbox_public_access">允许公网访问端口</string>
+  <string name="workspace_sandbox_public_access_desc">AI 可以给出沙箱内网页的链接。知道链接的人都能打开，沙箱暂停后链接失效</string>
+  <string name="workspace_sandbox_locked">如需更换服务商、模板、暂停方式或公网访问，请先在详情页重置沙箱</string>
 </resources>

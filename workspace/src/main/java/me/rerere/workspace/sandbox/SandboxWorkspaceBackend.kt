@@ -87,9 +87,9 @@ class SandboxWorkspaceBackend(
                 val target = envd.resolveConflict(file)
                 try {
                     envd.upload(target, StreamBody(input))
-                } catch (e: SandboxUnavailableException) {
+                } catch (e: SandboxException) {
                     // 输入流已经读过一部分, 不能重新连接后再传一次
-                    throw SandboxException(e.message.orEmpty(), e)
+                    throw if (e.mayBePaused()) SandboxException(e.message.orEmpty(), e) else e
                 }
                 envd.stat(target).toEntry(relativePath(area, target))
             }
@@ -247,7 +247,6 @@ class SandboxWorkspaceBackend(
         updatedAt = modifiedAt,
     )
 
-    /** 边读边传, 不把整个文件读进内存 */
     private class StreamBody(private val input: InputStream) : RequestBody() {
         override fun contentType() = null
 

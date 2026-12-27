@@ -181,6 +181,18 @@ fun WorkspaceSandboxEditorPage(id: String?) {
             }
 
             item {
+                CardGroup(title = { Text(stringResource(R.string.workspace_sandbox_network)) }) {
+                    switchItem(
+                        checked = state.publicAccess,
+                        onCheckedChange = { checked -> vm.update { it.copy(publicAccess = checked) } },
+                        enabled = creationEditable,
+                        headlineContent = { Text(stringResource(R.string.workspace_sandbox_public_access)) },
+                        supportingContent = { Text(stringResource(R.string.workspace_sandbox_public_access_desc)) },
+                    )
+                }
+            }
+
+            item {
                 FilledTonalButton(
                     onClick = vm::testConnection,
                     enabled = editable,
@@ -253,7 +265,6 @@ private fun ServiceSection(
 ) {
     CardGroup(title = { Text(stringResource(R.string.workspace_sandbox_service)) }) {
         if (state.hasSandbox) {
-            // 不能改的字段直接显示当前值, 说明怎么才能改
             item(
                 headlineContent = { Text(state.service.label()) },
                 supportingContent = { Text(stringResource(R.string.workspace_sandbox_locked)) },

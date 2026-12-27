@@ -1,6 +1,8 @@
 package me.rerere.rikkahub.data.ai.transformers
 
 import kotlinx.coroutines.test.runTest
+import me.rerere.rikkahub.data.model.SandboxService
+import me.rerere.rikkahub.data.model.SandboxWorkspaceSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -8,6 +10,20 @@ import org.junit.Test
 import java.io.IOException
 
 class WorkspaceReminderTransformerTest {
+
+    @Test
+    fun `sandbox links are only offered with public access`() {
+        val settings = SandboxWorkspaceSettings(
+            service = SandboxService.CUSTOM,
+            apiUrl = "https://api.example.com",
+            domain = "example.com",
+            template = "base",
+            workspaceDir = "/home/user",
+        )
+        assertTrue(!sandboxPortsLine(settings).contains("https://"))
+
+        assertTrue(sandboxPortsLine(settings.copy(publicAccess = true)).contains("https://<port>-<sandbox host>"))
+    }
 
     @Test
     fun `os-release should prefer pretty name`() {

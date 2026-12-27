@@ -27,12 +27,10 @@ data class SandboxWorkspaceSettings(
     /** 千问AI平台的为空, 使用服务端返回的 */
     val domain: String,
     val template: String,
-    /** 工作目录, 绝对路径 */
     val workspaceDir: String,
-    /** 闲置多久后暂停 */
     val idleMinutes: Int = DEFAULT_SANDBOX_IDLE_MINUTES,
-    /** 闲置后暂停并保留文件; 为 false 时直接终止 */
     val autoPause: Boolean = true,
+    val publicAccess: Boolean = false,
     val encryptedApiKey: String? = null,
 )
 
@@ -46,6 +44,7 @@ data class SandboxWorkspaceDraft(
     val workspaceDir: String,
     val idleMinutes: Int,
     val autoPause: Boolean,
+    val publicAccess: Boolean,
     val apiKey: String,
 )
 
@@ -58,5 +57,4 @@ const val E2B_DOMAIN = "e2b.app"
 /** 沙箱只在北京地域提供, 域名由创建接口返回 */
 const val QWEN_SANDBOX_API_URL = "https://cn-beijing.maas.qianwenaiapi.com/api/v1/agentstudio/sandbox"
 
-/** 千问AI平台的超时时间不能短于 5 分钟 */
 const val QWEN_MIN_IDLE_MINUTES = 5

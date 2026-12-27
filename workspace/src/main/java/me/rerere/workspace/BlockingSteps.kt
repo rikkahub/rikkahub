@@ -5,7 +5,6 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-// JSch 和 OkHttp 等服务器回应时不响应或会吞掉线程中断, 这类步骤放到这里的线程上执行, 见 awaitInterruptibly
 private val blockingSteps: ExecutorService = Executors.newCachedThreadPool { runnable ->
     Thread(runnable, "workspace-blocking-step").apply { isDaemon = true }
 }

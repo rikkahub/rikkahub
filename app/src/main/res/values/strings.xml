@@ -2002,7 +2002,6 @@
   <string name="workspace_sandbox_service">Service</string>
   <string name="workspace_sandbox_service_custom">Custom</string>
   <string name="workspace_sandbox_custom_hint">Any service compatible with the E2B API</string>
-  <string name="workspace_sandbox_locked">Reset the sandbox on the details page to change the service, template or pause behavior</string>
   <string name="workspace_sandbox_api_url">API URL</string>
   <string name="workspace_sandbox_domain">Sandbox domain</string>
   <string name="workspace_sandbox_api_key">API key</string>
@@ -2043,4 +2042,8 @@
   <string name="workspace_sandbox_error_busy">An operation is still running in the sandbox. Try again when it finishes</string>
   <string name="workspace_sandbox_error_key_missing">No API key is saved. Enter it on the edit page</string>
   <string name="workspace_error_credentials">The saved credentials cannot be read, for example after restoring a backup on another device. Enter them again on the edit page</string>
+  <string name="workspace_sandbox_network">Network</string>
+  <string name="workspace_sandbox_public_access">Public port access</string>
+  <string name="workspace_sandbox_public_access_desc">Lets the AI give you links to web pages running in the sandbox. Anyone with the link can open it. The link stops working when the sandbox is paused</string>
+  <string name="workspace_sandbox_locked">Reset the sandbox on the details page to change the service, template, pause behavior or public access</string>
 </resources>

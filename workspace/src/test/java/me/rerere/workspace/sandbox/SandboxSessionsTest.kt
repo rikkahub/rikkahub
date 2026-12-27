@@ -50,6 +50,12 @@ class SandboxSessionsTest {
     private var redirectTo: String? = null
     private var beforeCreate: () -> Unit = {}
     private var beforeCommand: () -> Unit = {}
+    private var beforeUpload: () -> Unit = {}
+    private var onCommand: (String) -> Unit = {}
+
+    private var pausedCode = 502
+
+    private var commandError: Int? = null
     private lateinit var config: SandboxConnectionConfig
 
     /** 服务端现有的 sandbox, 值为是否在运行 */
@@ -101,6 +107,7 @@ class SandboxSessionsTest {
         assertEquals(1, count("POST /sandboxes/sbx1/connect"))
         val body = SandboxJson.parseToJsonElement(requests.first().second).jsonObject
         assertTrue(body.getValue("secure").jsonPrimitive.boolean)
+        assertTrue(!body.getValue("network").jsonObject.getValue("allowPublicTraffic").jsonPrimitive.boolean)
         assertEquals(setOf("Bearer key" to null), credentials.toSet())
     }
 
@@ -137,6 +144,19 @@ class SandboxSessionsTest {
     }
 
     @Test
+    fun `ports are private unless public access is on`() {
+        fun publicTraffic() = SandboxJson.parseToJsonElement(requests.last { it.first == "POST /v2/sandboxes" }.second)
+            .jsonObject.getValue("network").jsonObject.getValue("allowPublicTraffic").jsonPrimitive.boolean
+        backend().run("a")
+        assertTrue(!publicTraffic())
+
+        store.id = null
+        config = config.copy(publicAccess = true)
+        backend().run("a")
+        assertTrue(publicTraffic())
+    }
+
+    @Test
     fun `renews before the countdown runs out`() {
         val backend = backend()
         backend.run("a")
@@ -157,6 +177,59 @@ class SandboxSessionsTest {
     }
 
     @Test
+    fun `a 500 from a paused sandbox reconnects`() {
+        pausedCode = 500
+        val backend = backend()
+        backend.run("a")
+        sandboxes["sbx1"] = false
+
+        assertEquals("hi", backend.run("b").stdout)
+        assertEquals(1, count("POST /v2/sandboxes/sbx1/connect"))
+    }
+
+    @Test
+    fun `a 500 from a running sandbox is not retried`() {
+        val backend = backend()
+        backend.run("a")
+        var attempts = 0
+        beforeCommand = { attempts++ }
+        commandError = 500
+
+        assertThrows(SandboxRequestException::class.java) { backend.run("b") }
+        assertEquals(1, attempts)
+        assertEquals(0, count("POST /v2/sandboxes/sbx1/connect"))
+    }
+
+    @Test
+    fun `an upload is not repeated after the sandbox was paused`() {
+        val backend = backend()
+        for (code in listOf(500, 502)) {
+            backend.run("a")
+            pausedCode = code
+            var uploads = 0
+            beforeUpload = {
+                uploads++
+                sandboxes["sbx1"] = false
+            }
+            assertThrows(SandboxException::class.java) {
+                backend.importFile(WorkspaceStorageArea.FILES, "", "a.txt", "text".byteInputStream())
+            }
+            assertEquals(1, uploads)
+            beforeUpload = {}
+        }
+    }
+
+    @Test
+    fun `commands can read the public host of the sandbox`() {
+        returnedDomain = config.domain
+        config = config.copy(domain = "")
+        var command = ""
+        onCommand = { command = it }
+        backend().run("a")
+        assertTrue(command, command.contains(""""SANDBOX_HOST":"sbx1.$returnedDomain""""))
+    }
+
+    @Test
     fun `reports a lost sandbox once and then starts a new one`() {
         val backend = backend()
         backend.run("a")
@@ -174,6 +247,14 @@ class SandboxSessionsTest {
 
         waitUntil { count("POST /sandboxes/sbx1/timeout") == 1 }
         assertEquals("""{"timeout":300}""", requests.last { it.first.endsWith("/timeout") }.second)
+    }
+
+    @Test
+    fun `qwen cannot shorten the countdown`() {
+        config = config.copy(dialect = SandboxDialect.QWEN)
+        backend().run("a", timeoutMillis = 600_000)
+        Thread.sleep(200)
+        assertEquals(0, count("POST /sandboxes/sbx1/timeout"))
     }
 
     @Test
@@ -320,7 +401,6 @@ class SandboxSessionsTest {
         fun awaitStarted() = assertTrue(started.await(5, TimeUnit.SECONDS))
     }
 
-    /** 让创建请求停在服务端, 直到 release */
     private fun blockCreation() = BlockedCreation().also { blocked ->
         beforeCreate = {
             blocked.started.countDown()
@@ -364,7 +444,7 @@ class SandboxSessionsTest {
             redirectTo?.let { return MockResponse(code = 307, headers = headersOf("Location", it)) }
             val path = request.url.encodedPath
             val host = request.url.host
-            if (host != "localhost") return envd(host.substringAfter('-').substringBefore('.'), path)
+            if (host != "localhost") return envd(host.substringAfter('-').substringBefore('.'), request)
             requests += "${request.method} $path" to request.body?.utf8().orEmpty()
             credentials += request.headers["Authorization"] to request.headers["X-API-KEY"]
             if (path == "/v2/sandboxes" || path == "/sandboxes") {
@@ -392,10 +472,14 @@ class SandboxSessionsTest {
                     """"domain":${returnedDomain?.let { "\"$it\"" }}}""",
             )
 
-        private fun envd(id: String, path: String): MockResponse {
+        private fun envd(id: String, request: RecordedRequest): MockResponse {
+            val path = request.url.encodedPath
             beforeCommand()
-            if (sandboxes[id] != true) return MockResponse(code = 502, body = """{"message":"not found"}""")
-            if (path.endsWith("/ListDir")) {
+            if (path == "/files") beforeUpload()
+            if (sandboxes[id] != true) return MockResponse(code = pausedCode, body = """{"message":"not found"}""")
+            commandError?.let { return MockResponse(code = it) }
+            if (path.endsWith("/Start")) onCommand(request.body?.utf8().orEmpty())
+            if (path.endsWith("/ListDir") || path.endsWith("/Stat")) {
                 return MockResponse(code = 404, body = """{"code":"not_found","message":"no such dir"}""")
             }
             val stdout = Base64.getEncoder().encodeToString("hi".toByteArray())

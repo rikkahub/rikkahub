@@ -1998,7 +1998,6 @@
   <string name="workspace_sandbox_missing_fields">أدخل مفتاح API والقالب ودليل عمل مطلقًا. تحتاج الخدمة المخصصة أيضًا إلى عنوان URL لـ API والنطاق</string>
   <string name="workspace_sandbox_lost">لم تعد بيئة الاختبار السابقة موجودة وقد فُقدت ملفاتها. تُنشأ بيئة جديدة عند الاستخدام التالي</string>
   <string name="workspace_sandbox_custom_hint">أي خدمة متوافقة مع E2B API</string>
-  <string name="workspace_sandbox_locked">أعد تعيين البيئة المعزولة في صفحة التفاصيل لتغيير الخدمة أو القالب أو سلوك الإيقاف المؤقت</string>
   <string name="workspace_sandbox_api_url">رابط API</string>
   <string name="workspace_sandbox_domain">نطاق البيئة المعزولة</string>
   <string name="workspace_sandbox_api_key">مفتاح API</string>
@@ -2041,4 +2040,8 @@
   <string name="workspace_sandbox_error_busy">لا تزال هناك عملية قيد التشغيل في بيئة العزل. حاول مجددًا بعد انتهائها</string>
   <string name="workspace_sandbox_error_key_missing">لم يتم حفظ مفتاح API. أدخله في صفحة التحرير</string>
   <string name="workspace_error_credentials">لا يمكن قراءة بيانات الاعتماد المحفوظة، مثلًا بعد استعادة نسخة احتياطية على جهاز آخر. أدخلها مرة أخرى في صفحة التحرير</string>
+  <string name="workspace_sandbox_network">الشبكة</string>
+  <string name="workspace_sandbox_public_access">الوصول العام إلى المنفذ</string>
+  <string name="workspace_sandbox_public_access_desc">يتيح للذكاء الاصطناعي أن يمنحك روابط لصفحات ويب تعمل داخل بيئة العزل. يمكن لأي شخص لديه الرابط فتحها. يتوقف الرابط عن العمل عند إيقاف بيئة العزل مؤقتًا</string>
+  <string name="workspace_sandbox_locked">أعد تعيين بيئة العزل في صفحة التفاصيل لتغيير الخدمة أو القالب أو سلوك الإيقاف المؤقت أو الوصول العام</string>
 </resources>

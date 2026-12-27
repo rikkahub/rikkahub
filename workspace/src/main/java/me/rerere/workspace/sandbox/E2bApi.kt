@@ -53,6 +53,8 @@ internal class E2bApi(http: OkHttpClient, private val config: SandboxConnectionC
             put("templateID", config.template)
             put("timeout", timeoutSeconds)
             put("autoPause", config.autoPause)
+            // 不传时由服务商决定, 可能是公开的 (千问AI平台就是)
+            putJsonObject("network") { put("allowPublicTraffic", config.publicAccess) }
             // 旧版接口默认不启用 envd 鉴权, 知道地址就能访问; 新版总是启用
             if (config.dialect == SandboxDialect.QWEN) put("secure", true)
             // 让用户能在服务商控制台里认出来源

@@ -57,12 +57,17 @@ internal class E2bEnvd(http: OkHttpClient, config: SandboxConnectionConfig, priv
     // envd 每隔 KEEPALIVE_SECONDS 发一次心跳, 连续收不到说明连接已经断了
     private val http = http.newBuilder().readTimeout(KEEPALIVE_SECONDS * 2 + 20, TimeUnit.SECONDS).build()
 
-    private val baseUrl: HttpUrl = run {
+    /** 前面加上 "端口-" 就是访问这个端口的地址 */
+    private val sandboxHost: String
+
+    private val baseUrl: HttpUrl
+
+    init {
         val scheme = if (config.apiUrl.trim().startsWith("http://", ignoreCase = true)) "http" else "https"
         val domain = sandbox.domain?.takeIf { it.isNotBlank() } ?: config.domain.trim()
         if (domain.isEmpty()) throw SandboxException("Sandbox service did not return the sandbox domain")
-        "$scheme://$ENVD_PORT-${sandbox.sandboxID}.$domain".toHttpUrlOrNull()
-            ?: throw SandboxAddressException(domain)
+        sandboxHost = "${sandbox.sandboxID}.$domain"
+        baseUrl = "$scheme://$ENVD_PORT-$sandboxHost".toHttpUrlOrNull() ?: throw SandboxAddressException(domain)
     }
 
     // 旧版 envd 没有默认用户, 必须指定
@@ -233,6 +238,8 @@ internal class E2bEnvd(http: OkHttpClient, config: SandboxConnectionConfig, priv
                     put("CI", "true")
                     put("NO_COLOR", "1")
                     put("PAGER", "cat")
+                    // 域名要创建后才知道, 让模型在命令里读取, 用来拼端口的公网地址
+                    put("SANDBOX_HOST", sandboxHost)
                 }
             }
             put("stdin", stdin)

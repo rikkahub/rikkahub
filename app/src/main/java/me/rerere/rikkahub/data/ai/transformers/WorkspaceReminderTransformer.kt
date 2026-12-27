@@ -10,6 +10,7 @@ import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.data.ai.tools.BoundWorkspace
 import me.rerere.rikkahub.data.ai.tools.readyWorkspacesOf
+import me.rerere.rikkahub.data.model.SandboxWorkspaceSettings
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
 import me.rerere.workspace.WorkspaceManager
 import java.io.ByteArrayOutputStream
@@ -362,6 +363,7 @@ private fun buildSandboxWorkspacePrompt(workspace: BoundWorkspace, name: String)
     appendLine(
         "- To keep a long-running process alive, redirect its output and detach it (`nohup cmd > out.log 2>&1 &`); without the redirection the call waits until it times out."
     )
+    workspace.entity.sandboxSettings()?.let { appendLine(sandboxPortsLine(it)) }
     val cwd = workspace.cwd
     if (!cwd.isNullOrBlank()) {
         appendLine(
@@ -369,6 +371,17 @@ private fun buildSandboxWorkspacePrompt(workspace: BoundWorkspace, name: String)
         )
     }
     append("</workspace>")
+}
+
+internal fun sandboxPortsLine(settings: SandboxWorkspaceSettings): String = if (settings.publicAccess) {
+    "- A server listening on a port in the sandbox can be opened at `https://<port>-<sandbox host>`. " +
+        "Get the host with `echo \$SANDBOX_HOST`, make the server listen on 0.0.0.0, and give the user the complete link. " +
+        "Anyone who has the link can open it, so never serve secrets or an unprotected admin interface. " +
+        "The link stops working about ${settings.idleMinutes} minutes after your last tool call, because visits do not keep the sandbox running. Tell the user this."
+} else {
+    "- Servers in the sandbox cannot be reached from outside it, so do not give the user links to them. " +
+        "If the user wants to open one, tell them to turn on public port access in the settings of this workspace. " +
+        "An existing sandbox has to be reset first, which deletes its files."
 }
 
 private fun buildUnreachablePrompt(workspace: BoundWorkspace, name: String, error: Throwable): String =

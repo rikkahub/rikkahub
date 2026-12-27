@@ -50,6 +50,7 @@ class WorkspaceSandboxEditorVM(
                     workspaceDir = settings.workspaceDir,
                     idleMinutes = settings.idleMinutes,
                     autoPause = settings.autoPause,
+                    publicAccess = settings.publicAccess,
                 )
             }
         }
@@ -140,13 +141,14 @@ class WorkspaceSandboxEditorVM(
         workspaceDir = workspaceDir,
         idleMinutes = idleMinutes,
         autoPause = autoPause,
+        publicAccess = publicAccess,
         apiKey = apiKey,
     )
 }
 
 data class WorkspaceSandboxEditorState(
     val loading: Boolean = false,
-    /** 已经创建过 sandbox: 服务商、模板和暂停方式只在创建时生效, 要先重置才能改 */
+    /** 已经创建过 sandbox: 服务商、模板、暂停方式和公网访问只在创建时生效, 要先重置才能改 */
     val hasSandbox: Boolean = false,
     val name: String = "",
     val service: SandboxService = SandboxService.E2B,
@@ -159,18 +161,17 @@ data class WorkspaceSandboxEditorState(
     val workspaceDir: String = DEFAULT_SANDBOX_DIR,
     val idleMinutes: Int = DEFAULT_SANDBOX_IDLE_MINUTES,
     val autoPause: Boolean = true,
+    val publicAccess: Boolean = false,
     val testing: Boolean = false,
     val saving: Boolean = false,
     val verified: Boolean = false,
     val error: WorkspaceError? = null,
-    /** 保存前测试失败的配置, 用户可以选择仍然保存它 */
     val saveAnywayDraft: SandboxWorkspaceDraft? = null,
     val saved: Boolean = false,
 ) {
     val busy: Boolean
         get() = loading || testing || saving
 
-    /** 实际使用的 API 地址, 预设服务商的地址是固定的 */
     val effectiveApiUrl: String
         get() = when (service) {
             SandboxService.E2B -> E2B_API_URL

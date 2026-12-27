@@ -1994,7 +1994,6 @@
   <string name="assistant_page_memory_export_success">Erinnerungen exportiert</string>
   <string name="assistant_page_memory_import_result">Hinzugefügt: %1$d, aktualisiert: %2$d, unverändert: %3$d, übersprungen: %4$d</string>
   <string name="workspace_sandbox_custom_hint">Jeder Dienst, der mit der E2B-API kompatibel ist</string>
-  <string name="workspace_sandbox_locked">Setze die Sandbox auf der Detailseite zurück, um Dienst, Vorlage oder Pause-Verhalten zu ändern</string>
   <string name="workspace_sandbox_api_url">API-URL</string>
   <string name="workspace_sandbox_domain">Sandbox-Domain</string>
   <string name="workspace_sandbox_api_key">API-Schlüssel</string>
@@ -2041,4 +2040,8 @@
   <string name="workspace_sandbox_error_busy">In der Sandbox läuft noch ein Vorgang. Versuche es erneut, wenn er abgeschlossen ist</string>
   <string name="workspace_sandbox_error_key_missing">Es ist kein API-Schlüssel gespeichert. Gib ihn auf der Bearbeitungsseite ein</string>
   <string name="workspace_error_credentials">Die gespeicherten Zugangsdaten können nicht gelesen werden, zum Beispiel nach der Wiederherstellung eines Backups auf einem anderen Gerät. Gib sie auf der Bearbeitungsseite erneut ein</string>
+  <string name="workspace_sandbox_network">Netzwerk</string>
+  <string name="workspace_sandbox_public_access">Öffentlicher Portzugriff</string>
+  <string name="workspace_sandbox_public_access_desc">Ermöglicht der KI, dir Links zu Webseiten zu geben, die in der Sandbox laufen. Jeder mit dem Link kann sie öffnen. Der Link funktioniert nicht mehr, wenn die Sandbox pausiert wird</string>
+  <string name="workspace_sandbox_locked">Setze die Sandbox auf der Detailseite zurück, um Dienst, Vorlage, Pausierverhalten oder öffentlichen Zugriff zu ändern</string>
 </resources>

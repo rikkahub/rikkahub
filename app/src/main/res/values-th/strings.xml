@@ -2002,7 +2002,6 @@
   <string name="workspace_sandbox_service">บริการ</string>
   <string name="workspace_sandbox_service_custom">กำหนดเอง</string>
   <string name="workspace_sandbox_custom_hint">บริการใดก็ได้ที่เข้ากันได้กับ E2B API</string>
-  <string name="workspace_sandbox_locked">รีเซ็ตแซนด์บ็อกซ์ในหน้ารายละเอียดเพื่อเปลี่ยนบริการ เทมเพลต หรือลักษณะการหยุดชั่วคราว</string>
   <string name="workspace_sandbox_api_url">URL API</string>
   <string name="workspace_sandbox_domain">โดเมนแซนด์บ็อกซ์</string>
   <string name="workspace_sandbox_api_key">คีย์ API</string>
@@ -2043,4 +2042,8 @@
   <string name="workspace_sandbox_error_busy">ยังมีการดำเนินการทำงานอยู่ในแซนด์บ็อกซ์ ลองใหม่อีกครั้งเมื่อการดำเนินการเสร็จสิ้น</string>
   <string name="workspace_sandbox_error_key_missing">ยังไม่ได้บันทึกคีย์ API กรอกคีย์ในหน้าแก้ไข</string>
   <string name="workspace_error_credentials">ไม่สามารถอ่านข้อมูลรับรองที่บันทึกไว้ได้ เช่น หลังจากกู้คืนข้อมูลสำรองบนอุปกรณ์อื่น กรอกข้อมูลรับรองอีกครั้งในหน้าแก้ไข</string>
+  <string name="workspace_sandbox_network">เครือข่าย</string>
+  <string name="workspace_sandbox_public_access">การเข้าถึงพอร์ตสาธารณะ</string>
+  <string name="workspace_sandbox_public_access_desc">ช่วยให้ AI ส่งลิงก์ไปยังหน้าเว็บที่ทำงานอยู่ในแซนด์บ็อกซ์ให้คุณได้ ใครก็ตามที่มีลิงก์สามารถเปิดได้ ลิงก์จะใช้งานไม่ได้เมื่อแซนด์บ็อกซ์ถูกหยุดชั่วคราว</string>
+  <string name="workspace_sandbox_locked">รีเซ็ตแซนด์บ็อกซ์ในหน้ารายละเอียดเพื่อเปลี่ยนบริการ เทมเพลต พฤติกรรมการหยุดชั่วคราว หรือการเข้าถึงสาธารณะ</string>
 </resources>

@@ -157,7 +157,6 @@ class WorkspaceRepository(
         }
     }
 
-    /** 新建 ([id] 为 null) 或更新云沙箱工作区 */
     suspend fun saveSandbox(id: String?, draft: SandboxWorkspaceDraft): WorkspaceEntity {
         val existing = id?.let { dao.getById(it) ?: error("Workspace not found: $it") }
         require(existing == null || existing.isSandbox()) { "Not a sandbox workspace: $id" }
@@ -201,12 +200,10 @@ class WorkspaceRepository(
         existing.copy(name = name, sandboxConfig = config, updatedAt = now)
     }
 
-    /** 查询 sandbox 状态, 不会唤醒它 */
     suspend fun sandboxStatus(id: String): SandboxStatus = withSandbox(id) { sandboxSessions.status(id, it) }
 
     suspend fun pauseSandbox(id: String) = withSandbox(id) { sandboxSessions.pause(id, it) }
 
-    /** 终止 sandbox, 其中的文件全部丢失; 下次使用时新建 */
     suspend fun resetSandbox(id: String) = withSandbox(id) { sandboxSessions.kill(id, it) }
 
     private suspend fun <T> withSandbox(id: String, block: (SandboxConnectionConfig) -> T): T {
@@ -514,13 +511,15 @@ class WorkspaceRepository(
             workspaceDir = workspaceDir,
             idleTimeoutSeconds = idleMinutes * 60,
             autoPause = autoPause,
+            publicAccess = publicAccess,
             dialect = if (service == SandboxService.QWEN) SandboxDialect.QWEN else SandboxDialect.E2B,
         )
     }
 
     private fun SandboxWorkspaceSettings.sameSandboxAs(other: SandboxWorkspaceSettings): Boolean =
         provider == other.provider && apiUrl == other.apiUrl && domain == other.domain &&
-            template == other.template && autoPause == other.autoPause
+            template == other.template && autoPause == other.autoPause &&
+            publicAccess == other.publicAccess
 
     private fun SandboxWorkspaceDraft.toSettings(previous: SandboxWorkspaceSettings?): SandboxWorkspaceSettings {
         val workspaceDir = workspaceDir.trim().trimEnd('/').ifEmpty { "/" }
@@ -538,6 +537,7 @@ class WorkspaceRepository(
             workspaceDir = workspaceDir,
             idleMinutes = idleMinutes,
             autoPause = autoPause,
+            publicAccess = publicAccess,
             encryptedApiKey = apiKey.trim().takeIf { it.isNotEmpty() }?.let(SecretCipher::encrypt)
                 // 换了地址就不沿用, 避免把原来的 API Key 发给别的服务
                 ?: previous?.takeIf { it.apiUrl == apiUrl }?.encryptedApiKey,

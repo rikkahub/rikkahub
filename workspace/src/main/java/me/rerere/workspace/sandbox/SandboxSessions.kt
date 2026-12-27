@@ -1,6 +1,7 @@
 package me.rerere.workspace.sandbox
 
 import okhttp3.OkHttpClient
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
@@ -36,7 +37,6 @@ class SandboxSessions(
         val lock = ReentrantLock()
         var session: Session? = null
 
-        /** 正在进行的操作数 */
         var active = 0
 
         /** sandbox 每丢失或终止一次加一。操作开始后变了, 说明它依赖的文件已经没有了 */
@@ -46,7 +46,6 @@ class SandboxSessions(
 
     private val entries = ConcurrentHashMap<String, Entry>()
 
-    /** 检查地址和 API Key, 不会创建 sandbox */
     fun verify(config: SandboxConnectionConfig) = E2bApi(http, config).verify()
 
     fun exists(workspaceId: String): Boolean = store.load(workspaceId) != null
@@ -119,8 +118,10 @@ class SandboxSessions(
         try {
             return try {
                 block(E2bEnvd(http, config, session.sandbox))
-            } catch (_: SandboxUnavailableException) {
+            } catch (e: SandboxException) {
                 // 可能在别处被暂停或提前到期, 请求没有送达, 重新连接后再执行一次
+                if (!e.mayBePaused()) throw e
+                if (e !is SandboxUnavailableException && !isPaused(config, session.sandbox)) throw e
                 val renewed = entry.lock.withLockInterruptibly {
                     if (entry.generation != generation) throw SandboxLostException()
                     if (entry.session === session) entry.session = null
@@ -132,6 +133,12 @@ class SandboxSessions(
             entry.lock.withLock { entry.active-- }
             shortenInBackground(entry)
         }
+    }
+
+    private fun isPaused(config: SandboxConnectionConfig, sandbox: E2bSandbox): Boolean = try {
+        E2bApi(http, config).status(sandbox.sandboxID) == SandboxStatus.PAUSED
+    } catch (_: IOException) {
+        false
     }
 
     /** 必须持有 [Entry.lock] */
@@ -217,7 +224,8 @@ class SandboxSessions(
 
     private fun needsShortening(entry: Entry): Boolean = entry.lock.withLock {
         val session = entry.session ?: return false
-        entry.active == 0 &&
+        // 千问AI平台还不支持修改运行时间
+        session.config.dialect != SandboxDialect.QWEN && entry.active == 0 &&
             session.expiresAt - now() > (session.config.idleTimeoutSeconds + SHORTEN_THRESHOLD_SECONDS) * 1000L
     }
 
