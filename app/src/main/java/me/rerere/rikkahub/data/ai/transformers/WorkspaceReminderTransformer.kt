@@ -2,14 +2,16 @@ package me.rerere.rikkahub.data.ai.transformers
 
 import android.util.Log
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import me.rerere.ai.core.MessageRole
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
-import me.rerere.rikkahub.data.db.entity.WorkspaceEntity
+import me.rerere.rikkahub.data.ai.tools.BoundWorkspace
+import me.rerere.rikkahub.data.ai.tools.readyWorkspacesOf
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
-import me.rerere.workspace.WorkspaceLayout
 import me.rerere.workspace.WorkspaceManager
-import me.rerere.workspace.WorkspaceShellStatus
 import java.io.ByteArrayOutputStream
 import java.nio.file.Paths
 import java.util.concurrent.ConcurrentHashMap
@@ -17,8 +19,8 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Workspace 系统提示注入转换器
  *
- * 当助手绑定了一个 shell 已就绪的 workspace 时, 在系统提示词中追加一段引导,
- * 让模型了解 workspace 环境与 workspace_* 工具的使用方式。
+ * 当助手绑定了 shell 已就绪的 workspace 时, 在系统提示词中为每个 workspace 追加一段引导,
+ * 让模型了解 workspace 环境与 workspace_* 工具的使用方式; 有多个时先说明怎么选择。
  * 提示中包含实际使用的 shell 与发行版, 避免模型默认按 bash / apt 来写命令。
  * 本地工作区同时读取 ~/.agents、/workspace 和会话当前目录中的 AGENTS.md 作为工作区指令。
  * 远程工作区不读取 AGENTS.md, shell 与发行版读到一次后缓存 (见 [RemoteEnvironmentCache]),
@@ -33,30 +35,40 @@ class WorkspaceReminderTransformer(
         ctx: TransformerContext,
         messages: List<UIMessage>,
     ): List<UIMessage> {
-        val workspaceId = ctx.assistant.workspaceId?.toString() ?: return messages
-        val workspace = workspaceRepository.getById(workspaceId) ?: return messages
-        // 与 ChatToolFactory.createWorkspaceToolsIfReady 保持一致: 仅在 shell 就绪时注入
-        if (workspace.shellStatus != WorkspaceShellStatus.READY.name) return messages
-        val layout = workspaceRepository.layout(workspaceId) ?: return messages
-
-        val prompt = if (workspace.isSsh()) {
-            val environment = remoteEnvironments.get(workspaceId, workspace.sshConfig) {
-                // shell 探测需要连接, 失败时不再读发行版, 以免再等一次超时
-                RemoteEnvironment(shell = workspaceRepository.shell(workspaceId), distro = readDistroName(workspaceId))
-            }.getOrElse { e ->
-                Log.w("WorkspaceReminder", "Workspace unreachable: $workspaceId", e)
-                return messages.withPrompt(buildUnreachablePrompt(workspace, layout, e))
-            }
-            buildSshWorkspacePrompt(workspace, layout, environment.shell, environment.distro, ctx.workspaceCwd)
-        } else {
-            buildWorkspacePrompt(
-                workspace = workspace,
-                shell = workspaceRepository.shell(workspaceId),
-                distro = readDistroName(workspaceId),
-                cwd = ctx.workspaceCwd,
-            ) + buildAgentsPrompt(workspaceId, ctx.workspaceCwd)
+        val workspaces = workspaceRepository.readyWorkspacesOf(ctx.assistant, ctx.workspaceCwd)
+        if (workspaces.isEmpty()) return messages
+        // 远程工作区首次探测要等连接, 并行进行
+        val prompts = coroutineScope {
+            workspaces.map { workspace ->
+                // 只有一个工作区时工具没有 workspace 参数, 不需要标识
+                val name = if (workspaces.size > 1) workspace.label else workspace.entity.name
+                async { buildPrompt(workspace, name) }
+            }.awaitAll()
         }
-        return messages.withPrompt(prompt)
+        val overview = if (workspaces.size > 1) listOf(buildOverviewPrompt(workspaces)) else emptyList()
+        return messages.withPrompt((overview + prompts).joinToString("\n\n"))
+    }
+
+    private suspend fun buildPrompt(workspace: BoundWorkspace, name: String): String {
+        val id = workspace.id
+        if (!workspace.entity.isSsh()) {
+            return buildWorkspacePrompt(
+                workspace = workspace,
+                name = name,
+                shell = workspaceRepository.shell(id),
+                distro = readDistroName(id),
+            ) + buildAgentsPrompt(id, workspace.cwd)
+        }
+        return remoteEnvironments.get(id, workspace.entity.sshConfig) {
+            // shell 探测需要连接, 失败时不再读发行版, 以免再等一次超时
+            RemoteEnvironment(shell = workspaceRepository.shell(id), distro = readDistroName(id))
+        }.fold(
+            onSuccess = { buildSshWorkspacePrompt(workspace, name, it.shell, it.distro) },
+            onFailure = { e ->
+                Log.w("WorkspaceReminder", "Workspace unreachable: $id", e)
+                buildUnreachablePrompt(workspace, name, e)
+            },
+        )
     }
 
     // 追加到第一条 system 消息; 若不存在则插入一条
@@ -187,15 +199,33 @@ internal fun parseOsReleaseName(content: String): String? {
     return name.filterNot { it.isISOControl() }.trim().take(MAX_DISTRO_NAME_LENGTH).ifBlank { null }
 }
 
+internal fun buildOverviewPrompt(workspaces: List<BoundWorkspace>): String = buildString {
+    val names = workspaces.joinToString { "\"${it.label}\"" }
+    appendLine("<workspaces>")
+    appendLine(
+        "You have access to ${workspaces.size} workspaces: $names. Each one is described in its own <workspace> section below."
+    )
+    appendLine(
+        "- Set the `workspace` parameter of the workspace tools to the identifier of the workspace to operate in, exactly as written above including the `#` suffix. The part before the suffix is the name the user knows it by. Choose the one that fits the task, and use several in the same task when it helps."
+    )
+    appendLine(
+        "- Workspaces are separate environments: files, paths, installed software and running processes in one do not exist in the others."
+    )
+    appendLine(
+        "- If it is unclear which workspace the user means and the choice matters, ask before changing anything."
+    )
+    append("</workspaces>")
+}
+
 private fun buildWorkspacePrompt(
-    workspace: WorkspaceEntity,
+    workspace: BoundWorkspace,
+    name: String,
     shell: String,
     distro: String?,
-    cwd: String? = null,
 ): String = buildString {
     appendLine("<workspace>")
     appendLine(
-        "You have access to a persistent Linux workspace named \"${workspace.name}\", running in a sandboxed proot rootfs environment."
+        "You have access to a persistent Linux workspace named \"$name\", running in a sandboxed proot rootfs environment."
     )
     appendLine(
         "- The workspace files area is mounted at `/workspace`. Use it as your working directory; files written there persist across turns of this conversation."
@@ -233,7 +263,7 @@ private fun buildWorkspacePrompt(
     appendLine(
         "- Files the user uploaded are mounted at `/upload`. Treat `/upload` as READ-ONLY: read uploaded files from `/upload/<file-name>`, but never modify, overwrite, or delete anything there. If you need to change an uploaded file, copy it into `/workspace` first and edit the copy."
     )
-    val storageMounts = workspace.storageMountList()
+    val storageMounts = workspace.entity.storageMountList()
     if (storageMounts.isNotEmpty()) {
         appendLine(
             "- The user mounted these directories from the phone's shared storage at the same paths, so files there are the user's real files (also visible to other apps). Be careful when modifying or deleting anything there:"
@@ -247,6 +277,7 @@ private fun buildWorkspacePrompt(
             "  These directories are on Android shared storage, which supports neither symbolic nor hard links. `ln` fails there with a permission error. Tools that rely on links (such as package managers that create symlinks) can break there, so run them in `/workspace` and copy the results back."
         )
     }
+    val cwd = workspace.cwd
     if (!cwd.isNullOrBlank()) {
         appendLine(
             "- Current working directory: `$cwd`. Use this as the default context for file operations and shell commands."
@@ -256,16 +287,16 @@ private fun buildWorkspacePrompt(
 }
 
 private fun buildSshWorkspacePrompt(
-    workspace: WorkspaceEntity,
-    layout: WorkspaceLayout,
+    workspace: BoundWorkspace,
+    name: String,
     shell: String,
     distro: String?,
-    cwd: String?,
 ): String = buildString {
-    val address = workspace.sshSettings()?.let { "${it.username}@${it.host}" } ?: "the remote host"
+    val layout = workspace.layout
+    val address = workspace.entity.sshSettings()?.let { "${it.username}@${it.host}" } ?: "the remote host"
     appendLine("<workspace>")
     appendLine(
-        "You have access to a persistent remote workspace named \"${workspace.name}\" on a real machine, reached over SSH as `$address`."
+        "You have access to a persistent remote workspace named \"$name\" on a real machine, reached over SSH as `$address`."
     )
     appendLine(
         "- The workspace directory is `${layout.workspaceDir}`. Use it as your working directory; files written there persist across turns of this conversation."
@@ -286,6 +317,7 @@ private fun buildSshWorkspacePrompt(
     appendLine(
         "- There are no file write or edit tools in this workspace. Create and modify files with `workspace_shell`, for example a quoted heredoc (`cat > file <<'EOF'`) for new content, or `sed`, `patch` or a short script for targeted edits. Prefer targeted edits over rewriting whole files."
     )
+    val cwd = workspace.cwd
     if (!cwd.isNullOrBlank()) {
         appendLine(
             "- Current working directory: `$cwd`. Use this as the default context for file operations and shell commands."
@@ -294,17 +326,17 @@ private fun buildSshWorkspacePrompt(
     append("</workspace>")
 }
 
-private fun buildUnreachablePrompt(workspace: WorkspaceEntity, layout: WorkspaceLayout, error: Throwable): String =
+private fun buildUnreachablePrompt(workspace: BoundWorkspace, name: String, error: Throwable): String =
     buildString {
-        val address = workspace.sshSettings()?.let { "${it.username}@${it.host}" }
+        val address = workspace.entity.sshSettings()?.let { "${it.username}@${it.host}" }
         appendLine("<workspace>")
         appendLine(
-            "You are bound to a workspace named \"${workspace.name}\"" +
+            "You are bound to a workspace named \"$name\"" +
                 (address?.let { " on `$it`" } ?: "") +
-                " with directory `${layout.workspaceDir}`, but it is currently unreachable: ${error.message}"
+                " with directory `${workspace.layout.workspaceDir}`, but it is currently unreachable: ${error.message}"
         )
         appendLine(
-            "- Workspace tools will fail until the connection is restored. If the user asks you to work in the workspace, tell them it is unreachable."
+            "- Workspace tools will fail in it until the connection is restored. If the user asks you to work in this workspace, tell them it is unreachable."
         )
         append("</workspace>")
     }

@@ -202,11 +202,27 @@ class ConversationConfigTest {
         val bound = conversation().bindConfig(settings()).copy(workspaceCwd = "/workspace/project")
         val assistantView = settings().getAssistantOf(bound)
 
-        val sameWorkspace = bound.withAssistantUpdate(assistantView.copy(reasoningLevel = ReasoningLevel.LOW), settings())
+        val sameWorkspace = bound.withAssistantUpdate(
+            assistantView.copy(reasoningLevel = ReasoningLevel.LOW),
+            settings()
+        )
         val otherWorkspace = bound.withAssistantUpdate(assistantView.copy(workspaceId = Uuid.random()), settings())
 
         assertEquals("/workspace/project", sameWorkspace.workspaceCwd)
         assertNull(otherWorkspace.workspaceCwd)
+    }
+
+    @Test
+    fun `extra workspaces stay on the conversation and keep the working directory`() {
+        val bound = conversation().bindConfig(settings()).copy(workspaceCwd = "/workspace/project")
+        val extra = Uuid.random()
+        val updated = settings().getAssistantOf(bound).copy(extraWorkspaceIds = setOf(extra))
+
+        val conversation = bound.withAssistantUpdate(updated, settings())
+
+        assertEquals(setOf(extra), settings().getAssistantOf(conversation).extraWorkspaceIds)
+        assertEquals("/workspace/project", conversation.workspaceCwd)
+        assertEquals(assistant, updated.withoutConversationFields(bound, assistant))
     }
 
     @Test

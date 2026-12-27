@@ -4,9 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -14,7 +15,9 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -22,26 +25,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowRight01
 import me.rerere.hugeicons.stroke.Codesandbox
-import me.rerere.hugeicons.stroke.Tick02
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.db.entity.WorkspaceEntity
 import me.rerere.rikkahub.data.model.Assistant
+import me.rerere.rikkahub.data.model.boundWorkspaces
+import me.rerere.rikkahub.data.model.withBoundWorkspaces
 import me.rerere.rikkahub.ui.pages.extensions.workspace.statusLabel
 
+/** 本地工作区单选, 远程工作区多选 */
 @Composable
 internal fun WorkspaceSelectSheet(
     assistant: Assistant,
     workspaces: List<WorkspaceEntity>,
-    onSelect: (String?) -> Unit,
+    onUpdateAssistant: (Assistant) -> Unit,
     onManage: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val (remotes, locals) = workspaces.partition { it.isRemote() }
+    val bound = assistant.boundWorkspaces(workspaces)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(
@@ -64,22 +72,50 @@ internal fun WorkspaceSelectSheet(
 
             Column(
                 modifier = Modifier
-                    .heightIn(max = 360.dp)
+                    .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                // 不绑定
-                WorkspaceSelectRow(
-                    title = stringResource(R.string.workspace_no_binding),
-                    selected = assistant.workspaceId == null,
-                    onClick = { onSelect(null) },
-                )
-                workspaces.forEach { workspace ->
+                val showSections = locals.isNotEmpty() && remotes.isNotEmpty()
+                if (locals.isNotEmpty()) {
+                    val boundLocal = bound.find { !it.isRemote() }
+                    val selectLocal = { local: WorkspaceEntity? ->
+                        if (local != boundLocal) {
+                            onUpdateAssistant(
+                                assistant.withBoundWorkspaces(listOfNotNull(local) + bound.filter { it.isRemote() })
+                            )
+                        }
+                        if (remotes.isEmpty()) onDismiss()
+                    }
+                    if (showSections) SectionTitle(stringResource(R.string.workspace_page_type_local))
+                    WorkspaceSelectRow(
+                        title = stringResource(R.string.workspace_no_binding),
+                        selected = boundLocal == null,
+                        multiple = false,
+                        onClick = { selectLocal(null) },
+                    )
+                    locals.forEach { workspace ->
+                        WorkspaceSelectRow(
+                            title = workspace.name,
+                            status = workspace.statusLabel(),
+                            selected = workspace.id == boundLocal?.id,
+                            multiple = false,
+                            onClick = { selectLocal(workspace) },
+                        )
+                    }
+                }
+                if (showSections) SectionTitle(stringResource(R.string.workspace_page_type_ssh))
+                remotes.forEach { workspace ->
+                    val selected = bound.any { it.id == workspace.id }
                     WorkspaceSelectRow(
                         title = workspace.name,
                         status = workspace.statusLabel(),
-                        selected = workspace.id == assistant.workspaceId?.toString(),
-                        onClick = { onSelect(workspace.id) },
+                        selected = selected,
+                        multiple = true,
+                        onClick = {
+                            val updated = if (selected) bound.filter { it.id != workspace.id } else bound + workspace
+                            onUpdateAssistant(assistant.withBoundWorkspaces(updated))
+                        },
                     )
                 }
             }
@@ -111,9 +147,20 @@ internal fun WorkspaceSelectSheet(
 }
 
 @Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmallEmphasized,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+}
+
+@Composable
 private fun WorkspaceSelectRow(
     title: String,
     selected: Boolean,
+    multiple: Boolean,
     onClick: () -> Unit,
     status: String? = null,
 ) {
@@ -139,15 +186,14 @@ private fun WorkspaceSelectRow(
                 )
             }
         },
-        trailingContent = if (selected) {
-            {
-                Icon(
-                    imageVector = HugeIcons.Tick02,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
+        trailingContent = {
+            // 点击由整行处理
+            if (multiple) {
+                Switch(checked = selected, onCheckedChange = null)
+            } else {
+                RadioButton(selected = selected, onClick = null)
             }
-        } else null,
+        },
         colors = ListItemDefaults.colors(
             containerColor = if (selected) {
                 MaterialTheme.colorScheme.surfaceContainerHigh
@@ -157,6 +203,12 @@ private fun WorkspaceSelectRow(
         ),
         modifier = Modifier
             .clip(MaterialTheme.shapes.large)
-            .clickable { onClick() },
+            .then(
+                if (multiple) {
+                    Modifier.toggleable(value = selected, role = Role.Switch) { onClick() }
+                } else {
+                    Modifier.selectable(selected = selected, role = Role.RadioButton) { onClick() }
+                }
+            ),
     )
 }

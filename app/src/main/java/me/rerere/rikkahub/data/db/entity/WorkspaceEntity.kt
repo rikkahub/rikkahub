@@ -54,6 +54,8 @@ data class WorkspaceEntity(
 ) {
     fun isSsh(): Boolean = type == WorkspaceType.SSH.name
 
+    fun isRemote(): Boolean = !capabilities().rootfs
+
     fun capabilities(): WorkspaceCapabilities =
         runCatching { WorkspaceType.valueOf(type) }.getOrDefault(WorkspaceType.LOCAL).capabilities
 

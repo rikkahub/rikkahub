@@ -18,6 +18,7 @@ import me.rerere.rikkahub.data.model.SshWorkspaceDraft
 import me.rerere.rikkahub.data.model.SshWorkspaceSettings
 import me.rerere.rikkahub.data.model.WorkspaceStorageMount
 import me.rerere.rikkahub.data.model.normalizeStorageMountPath
+import me.rerere.rikkahub.data.model.withoutWorkspace
 import me.rerere.rikkahub.utils.JsonInstant
 import me.rerere.rikkahub.utils.SecretCipher
 import me.rerere.workspace.RootfsInstallProgress
@@ -404,16 +405,9 @@ class WorkspaceRepository(
     }
 
     private suspend fun cleanupAssistantReferences(workspaceId: String) {
+        val id = Uuid.parse(workspaceId)
         settingsStore.update { settings ->
-            settings.copy(
-                assistants = settings.assistants.map { assistant ->
-                    if (assistant.workspaceId?.toString() == workspaceId) {
-                        assistant.copy(workspaceId = null)
-                    } else {
-                        assistant
-                    }
-                }
-            )
+            settings.copy(assistants = settings.assistants.map { it.withoutWorkspace(id) })
         }
     }
 
