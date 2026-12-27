@@ -53,7 +53,6 @@ import me.rerere.rikkahub.ui.components.ui.UIAvatar
 import me.rerere.rikkahub.ui.components.ui.switchItem
 import me.rerere.rikkahub.ui.hooks.heroAnimation
 import me.rerere.rikkahub.ui.theme.CustomColors
-import me.rerere.rikkahub.utils.toFixed
 import me.rerere.ui.components.Select
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -274,12 +273,12 @@ internal fun AssistantBasicContent(
                     var temperatureInput by remember(assistant.id) {
                         mutableStateOf(assistant.temperature.toString())
                     }
-                    val temperatureValue = temperatureInput.toFloatOrNull()
+                    val temperatureValue = temperatureInput.parseDecimalOrNull()
                     OutlinedTextField(
                         value = temperatureInput,
                         onValueChange = { value ->
                             temperatureInput = value
-                            value.toFloatOrNull()?.takeIf { it in 0f..2f }?.let { temperature ->
+                            value.parseDecimalOrNull()?.takeIf { it in 0f..2f }?.let { temperature ->
                                 onUpdate(
                                     assistant.copy(
                                         temperature = temperature
@@ -317,12 +316,12 @@ internal fun AssistantBasicContent(
                     var topPInput by remember(assistant.id) {
                         mutableStateOf(assistant.topP.toString())
                     }
-                    val topPValue = topPInput.toFloatOrNull()
+                    val topPValue = topPInput.parseDecimalOrNull()
                     OutlinedTextField(
                         value = topPInput,
                         onValueChange = { value ->
                             topPInput = value
-                            value.toFloatOrNull()?.takeIf { it in 0f..1f }?.let { nextTopP ->
+                            value.parseDecimalOrNull()?.takeIf { it in 0f..1f }?.let { nextTopP ->
                                 onUpdate(
                                     assistant.copy(
                                         topP = nextTopP
@@ -498,7 +497,7 @@ internal fun AssistantBasicContent(
                         onValueChange = {
                             onUpdate(
                                 assistant.copy(
-                                    backgroundOpacity = it.toFixed(2).toFloatOrNull()?.coerceIn(0f, 1f) ?: 1.0f
+                                    backgroundOpacity = (it * 100).roundToInt() / 100f
                                 )
                             )
                         },
@@ -511,3 +510,6 @@ internal fun AssistantBasicContent(
         }
     }
 }
+
+// 部分语言的数字键盘用逗号作小数点，toFloatOrNull 只认句点（#2486）
+private fun String.parseDecimalOrNull(): Float? = replace(',', '.').toFloatOrNull()
