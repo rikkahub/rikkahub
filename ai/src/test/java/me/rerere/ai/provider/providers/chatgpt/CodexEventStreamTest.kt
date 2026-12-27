@@ -19,7 +19,7 @@ import org.junit.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** Codex 后端的流式响应不带 Content-Type，回放真实响应验证能正常解析 */
+/** 有的后端的流式响应不带 Content-Type，回放 Codex 后端的真实响应验证能正常解析 */
 class CodexEventStreamTest {
     // 摘自真实的 /backend-api/codex/responses 响应（省略了 response 对象里的 tools）
     private val codexStream = """
@@ -85,7 +85,7 @@ class CodexEventStreamTest {
         }
 
         client.newEventSource(
-            Request.Builder().url("$CODEX_BASE_URL/responses").build(),
+            Request.Builder().url("https://example.com/responses").build(),
             object : EventSourceListener() {
                 override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
                     collect(decoder.accept(SseEvent(id = id, event = type, data = data)).chunks)

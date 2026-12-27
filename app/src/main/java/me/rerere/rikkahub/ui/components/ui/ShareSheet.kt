@@ -99,8 +99,11 @@ fun ProviderSetting.encodeForShare(): String {
 }
 
 // 账号凭据等于账号本身，不随分享带出，导入时也不接受
-private fun ProviderSetting.withoutCredential(): ProviderSetting =
-    if (this is ProviderSetting.Account) withCredential(null) else this
+private fun ProviderSetting.withoutCredential(): ProviderSetting = when (this) {
+    is ProviderSetting.ChatGPT -> copy(credential = null, registration = null)
+    is ProviderSetting.Account -> withCredential(null)
+    else -> this
+}
 
 fun decodeProviderSetting(value: String): ProviderSetting {
     require(value.startsWith("ai-provider:v1:")) { "Invalid provider setting string" }

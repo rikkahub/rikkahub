@@ -1659,7 +1659,7 @@
   <string name="setting_provider_page_sign_out">Abmelden</string>
   <string name="setting_provider_page_waiting_authorization">Warte auf Autorisierung</string>
   <string name="setting_provider_page_waiting_authorization_desc">Schließe die Anmeldung im Browser ab oder tippe zum Abbrechen.</string>
-  <string name="setting_provider_page_chatgpt_disclaimer">Nutzt dein ChatGPT-Abonnement über das Codex-Backend. Experimentell: OpenAI kann dies jederzeit ändern oder einschränken.</string>
+  <string name="setting_provider_page_chatgpt_disclaimer">Berechtigte Anfragen in RikkaHub nutzen dein ChatGPT-Abo. In den ChatGPT-Einstellungen kannst du deine Nutzung einsehen, ein Limit festlegen oder RikkaHub trennen.</string>
   <string name="setting_provider_page_usage">Nutzung</string>
   <string name="setting_provider_page_usage_loading">Nutzung wird geladen</string>
   <string name="setting_provider_page_usage_failed">Nutzung konnte nicht geladen werden</string>
@@ -1986,4 +1986,9 @@
   <string name="workspace_detail_exit_selection">Auswahl beenden</string>
   <string name="workspace_detail_name_exists">Eine Datei oder ein Ordner mit diesem Namen existiert bereits</string>
   <string name="chat_generation_provider_busy">Anbieter ist vorübergehend ausgelastet</string>
+  <string name="setting_provider_page_continue_with_chatgpt">Mit ChatGPT fortfahren</string>
+  <string name="setting_provider_page_chatgpt_other_account">Ein anderes ChatGPT-Konto verwenden</string>
+  <string name="setting_provider_page_chatgpt_manage_usage">Nutzung verwalten</string>
+  <string name="setting_provider_page_chatgpt_plan_not_granted">Angemeldet, aber RikkaHub durfte deinen ChatGPT-Plan nicht verwenden. Melde dich erneut an und erlaube die Nutzung des Plans.</string>
+  <string name="setting_provider_page_chatgpt_session_not_revoked">Auf diesem Gerät abgemeldet, aber die ChatGPT-Sitzung konnte nicht beendet werden. Du kannst RikkaHub in den ChatGPT-Einstellungen trennen.</string>
 </resources>

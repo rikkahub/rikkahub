@@ -244,8 +244,17 @@ class ResponseAPI(
             val systemRole = capabilities.systemMessageRole
             if (systemPrompt != null && systemRole == null) put("instructions", systemPrompt)
 
+            val functionTools = buildFunctionTools(params)
+
             // messages
             putJsonArray("input") {
+                if (functionTools.isNotEmpty() && capabilities.functionToolsInInput) {
+                    add(buildJsonObject {
+                        put("type", "additional_tools")
+                        put("role", "developer")
+                        put("tools", functionTools)
+                    })
+                }
                 if (!systemPrompt.isNullOrEmpty() && systemRole != null) {
                     add(buildJsonObject {
                         put("role", systemRole)
@@ -278,50 +287,45 @@ class ResponseAPI(
             // tools
             // Response API 的 tools 是扁平数组, 函数工具和内置工具可以共存, 必须写在同一个 key 下,
             // 否则后写入的会覆盖前者
-            val useFunctionTools =
-                params.model.abilities.contains(ModelAbility.TOOL) && params.tools.isNotEmpty()
-            if (useFunctionTools || params.model.tools.isNotEmpty()) {
-                putJsonArray("tools") {
-                    if (useFunctionTools) {
-                        params.tools.forEach { tool ->
+            val topLevelTools = buildJsonArray {
+                if (!capabilities.functionToolsInInput) functionTools.forEach { add(it) }
+                // built-in tools
+                params.model.tools.forEach { builtInTool ->
+                    when (builtInTool) {
+                        BuiltInTools.Search -> {
                             add(buildJsonObject {
-                                put("type", "function")
-                                put("name", tool.name)
-                                put("description", tool.description)
-                                put(
-                                    "parameters",
-                                    json.encodeToJsonElement(
-                                        tool.parameters()
-                                    )
-                                )
-                                // Response API 不传 strict 时默认按严格模式处理, 会把 schema 里的可选字段全部变成必填,
-                                // 模型只能给本应省略的字段硬填默认值 (0 / "" / []), 导致工具参数校验失败
-                                put("strict", false)
+                                put("type", "web_search")
                             })
                         }
-                    }
-                    // built-in tools
-                    params.model.tools.forEach { builtInTool ->
-                        when (builtInTool) {
-                            BuiltInTools.Search -> {
-                                add(buildJsonObject {
-                                    put("type", "web_search")
-                                })
-                            }
 
-                            BuiltInTools.UrlContext -> {} // not supported
+                        BuiltInTools.UrlContext -> {} // not supported
 
-                            BuiltInTools.ImageGeneration -> {
-                                add(buildJsonObject {
-                                    put("type", "image_generation")
-                                    put("model", "gpt-image-2.5-sunburst")
-                                })
-                            }
+                        BuiltInTools.ImageGeneration -> if (capabilities.supportsImageGenerationTool) {
+                            add(buildJsonObject {
+                                put("type", "image_generation")
+                                put("model", "gpt-image-2.5-sunburst")
+                            })
                         }
                     }
                 }
             }
+            if (topLevelTools.isNotEmpty()) put("tools", topLevelTools)
         }.mergeCustomBody(params.customBody)
+    }
+
+    private fun buildFunctionTools(params: TextGenerationParams): JsonArray = buildJsonArray {
+        if (ModelAbility.TOOL !in params.model.abilities) return@buildJsonArray
+        params.tools.forEach { tool ->
+            add(buildJsonObject {
+                put("type", "function")
+                put("name", tool.name)
+                put("description", tool.description)
+                put("parameters", json.encodeToJsonElement(tool.parameters()))
+                // Response API 不传 strict 时默认按严格模式处理, 会把 schema 里的可选字段全部变成必填,
+                // 模型只能给本应省略的字段硬填默认值 (0 / "" / []), 导致工具参数校验失败
+                put("strict", false)
+            })
+        }
     }
 
     internal fun buildMessages(messages: List<UIMessage>) = buildJsonArray {
@@ -771,6 +775,10 @@ internal data class ResponseProviderCapabilities(
     val supportsSamplingParams: Boolean = true,
     // 非推理模型也请求加密推理内容：不保存会话时，自带推理的模型要靠它接上多轮推理
     val alwaysIncludeEncryptedContent: Boolean = false,
+    // 函数工具放在 input 开头的 additional_tools 里，不放进顶层 tools
+    val functionToolsInInput: Boolean = false,
+    // 是否支持服务端的 image_generation 工具
+    val supportsImageGenerationTool: Boolean = true,
     // 推理档位对应的 reasoning.effort（参数依次是档位、模型 id），返回 null 时不带
     val reasoningEffort: (
         ReasoningLevel,

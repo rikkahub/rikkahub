@@ -1646,7 +1646,7 @@
   <string name="setting_provider_page_sign_out">登出</string>
   <string name="setting_provider_page_waiting_authorization">正在等待授權</string>
   <string name="setting_provider_page_waiting_authorization_desc">請在瀏覽器中完成登入，或點按取消</string>
-  <string name="setting_provider_page_chatgpt_disclaimer">透過 Codex 後端使用您的 ChatGPT 訂閱。實驗性：OpenAI 可能隨時變更或限制此功能。</string>
+  <string name="setting_provider_page_chatgpt_disclaimer">符合條件的請求在 RikkaHub 中會使用你的 ChatGPT 方案。你可以在 ChatGPT 設定中查看用量、設定限制或中斷 RikkaHub 的連線。</string>
   <string name="setting_provider_page_usage">用量</string>
   <string name="setting_provider_page_usage_loading">正在載入用量</string>
   <string name="setting_provider_page_usage_failed">無法載入用量</string>
@@ -1986,4 +1986,9 @@
   <string name="workspace_detail_exit_selection">退出選取</string>
   <string name="workspace_detail_name_exists">已有相同名稱的檔案或資料夾</string>
   <string name="chat_generation_provider_busy">提供商暫時忙碌</string>
+  <string name="setting_provider_page_continue_with_chatgpt">使用 ChatGPT 繼續</string>
+  <string name="setting_provider_page_chatgpt_other_account">使用其他 ChatGPT 帳號</string>
+  <string name="setting_provider_page_chatgpt_manage_usage">管理用量</string>
+  <string name="setting_provider_page_chatgpt_plan_not_granted">已登入，但 RikkaHub 未被允許使用你的 ChatGPT 方案。請重新登入並允許使用方案。</string>
+  <string name="setting_provider_page_chatgpt_session_not_revoked">已在此裝置上登出，但無法結束 ChatGPT 工作階段。您可以在 ChatGPT 設定中中斷 RikkaHub 的連線。</string>
 </resources>

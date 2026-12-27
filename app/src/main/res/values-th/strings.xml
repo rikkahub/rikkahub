@@ -1620,7 +1620,7 @@
   <string name="setting_provider_page_sign_out">ออกจากระบบ</string>
   <string name="setting_provider_page_waiting_authorization">กำลังรอการอนุญาต</string>
   <string name="setting_provider_page_waiting_authorization_desc">ลงชื่อเข้าใช้ให้เสร็จสิ้นในเบราว์เซอร์ หรือแตะเพื่อยกเลิก</string>
-  <string name="setting_provider_page_chatgpt_disclaimer">ใช้การสมัครสมาชิก ChatGPT ของคุณผ่านแบ็กเอนด์ Codex เป็นฟีเจอร์ทดลอง: OpenAI อาจเปลี่ยนแปลงหรือจำกัดสิ่งนี้ได้ทุกเมื่อ</string>
+  <string name="setting_provider_page_chatgpt_disclaimer">คำขอที่เข้าเงื่อนไขใน RikkaHub จะใช้แพ็กเกจ ChatGPT ของคุณ คุณสามารถตรวจสอบการใช้งาน กำหนดขีดจำกัด หรือยกเลิกการเชื่อมต่อ RikkaHub ได้ในการตั้งค่า ChatGPT</string>
   <string name="setting_provider_page_usage">การใช้งาน</string>
   <string name="setting_provider_page_usage_loading">กำลังโหลดการใช้งาน</string>
   <string name="setting_provider_page_usage_failed">ไม่สามารถโหลดการใช้งานได้</string>
@@ -1988,4 +1988,9 @@
   <string name="workspace_detail_exit_selection">ออกจากการเลือก</string>
   <string name="workspace_detail_name_exists">มีไฟล์หรือโฟลเดอร์ชื่อนี้อยู่แล้ว</string>
   <string name="chat_generation_provider_busy">ผู้ให้บริการไม่ว่างชั่วคราว</string>
+  <string name="setting_provider_page_continue_with_chatgpt">ดำเนินการต่อด้วย ChatGPT</string>
+  <string name="setting_provider_page_chatgpt_other_account">ใช้บัญชี ChatGPT อื่น</string>
+  <string name="setting_provider_page_chatgpt_manage_usage">จัดการการใช้งาน</string>
+  <string name="setting_provider_page_chatgpt_plan_not_granted">ลงชื่อเข้าใช้แล้ว แต่ RikkaHub ไม่ได้รับอนุญาตให้ใช้แพ็กเกจ ChatGPT ของคุณ โปรดลงชื่อเข้าใช้อีกครั้งและอนุญาตให้ใช้แพ็กเกจ</string>
+  <string name="setting_provider_page_chatgpt_session_not_revoked">ออกจากระบบบนอุปกรณ์นี้แล้ว แต่ไม่สามารถยุติเซสชัน ChatGPT ได้ คุณสามารถยกเลิกการเชื่อมต่อ RikkaHub ได้ในการตั้งค่าของ ChatGPT</string>
 </resources>

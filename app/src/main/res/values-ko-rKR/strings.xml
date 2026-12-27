@@ -1648,7 +1648,7 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="setting_provider_page_sign_out">로그아웃</string>
   <string name="setting_provider_page_waiting_authorization">승인 대기 중</string>
   <string name="setting_provider_page_waiting_authorization_desc">브라우저에서 로그인을 완료하거나, 취소하려면 탭하세요.</string>
-  <string name="setting_provider_page_chatgpt_disclaimer">Codex 백엔드를 통해 ChatGPT 구독을 사용합니다. 실험 단계: OpenAI가 언제든지 이를 변경하거나 제한할 수 있습니다.</string>
+  <string name="setting_provider_page_chatgpt_disclaimer">RikkaHub에서 적격한 요청은 사용자의 ChatGPT 플랜을 사용합니다. ChatGPT 설정에서 사용량을 확인하거나, 한도를 설정하거나, RikkaHub 연결을 해제할 수 있습니다.</string>
   <string name="setting_provider_page_usage">사용량</string>
   <string name="setting_provider_page_usage_loading">사용량 불러오는 중</string>
   <string name="setting_provider_page_usage_failed">사용량을 불러오지 못했습니다</string>
@@ -1988,4 +1988,9 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="workspace_detail_exit_selection">선택 종료</string>
   <string name="workspace_detail_name_exists">이 이름의 파일 또는 폴더가 이미 존재합니다</string>
   <string name="chat_generation_provider_busy">제공자가 일시적으로 혼잡합니다</string>
+  <string name="setting_provider_page_continue_with_chatgpt">ChatGPT로 계속하기</string>
+  <string name="setting_provider_page_chatgpt_other_account">다른 ChatGPT 계정 사용</string>
+  <string name="setting_provider_page_chatgpt_manage_usage">사용량 관리</string>
+  <string name="setting_provider_page_chatgpt_plan_not_granted">로그인은 되었지만 RikkaHub에서 ChatGPT 플랜을 사용할 수 없습니다. 다시 로그인하여 플랜 사용을 허용하세요.</string>
+  <string name="setting_provider_page_chatgpt_session_not_revoked">이 기기에서 로그아웃되었지만 ChatGPT 세션을 종료할 수 없습니다. ChatGPT 설정에서 RikkaHub 연결을 해제할 수 있습니다.</string>
 </resources>

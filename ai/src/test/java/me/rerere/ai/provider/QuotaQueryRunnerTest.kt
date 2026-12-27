@@ -119,8 +119,10 @@ class QuotaQueryRunnerTest {
     fun `supportsQuota follows the query switch and the account sign in`() {
         assertFalse(ProviderSetting.OpenAI().supportsQuota)
         assertTrue(ProviderSetting.OpenAI(quotaQuery = QuotaQuery(enabled = true)).supportsQuota)
-        assertFalse(ProviderSetting.ChatGPT().supportsQuota)
-        assertTrue(ProviderSetting.ChatGPT(credential = OAuthCredential(accessToken = "a")).supportsQuota)
+        assertFalse(ProviderSetting.Grok().supportsQuota)
+        assertTrue(ProviderSetting.Grok(credential = OAuthCredential(accessToken = "a")).supportsQuota)
+        // ChatGPT 没有开放用量接口
+        assertFalse(ProviderSetting.ChatGPT(credential = OAuthCredential(accessToken = "a")).supportsQuota)
     }
 
     @Test

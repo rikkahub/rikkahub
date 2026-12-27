@@ -1646,7 +1646,7 @@
   <string name="setting_provider_page_sign_out">تسجيل الخروج</string>
   <string name="setting_provider_page_waiting_authorization">بانتظار التفويض</string>
   <string name="setting_provider_page_waiting_authorization_desc">أكمل تسجيل الدخول في المتصفح، أو اضغط للإلغاء</string>
-  <string name="setting_provider_page_chatgpt_disclaimer">يستخدم اشتراكك في ChatGPT عبر الواجهة الخلفية Codex. تجريبي: قد تغيّر OpenAI هذا أو تقيّده في أي وقت.</string>
+  <string name="setting_provider_page_chatgpt_disclaimer">تستخدم الطلبات المؤهلة في RikkaHub خطة ChatGPT الخاصة بك. يمكنك مراجعة الاستخدام أو تعيين حد أو قطع اتصال RikkaHub في إعدادات ChatGPT.</string>
   <string name="setting_provider_page_usage">الاستخدام</string>
   <string name="setting_provider_page_usage_loading">جارٍ تحميل الاستخدام</string>
   <string name="setting_provider_page_usage_failed">تعذّر تحميل الاستخدام</string>
@@ -1986,4 +1986,9 @@
   <string name="workspace_detail_exit_selection">إنهاء التحديد</string>
   <string name="workspace_detail_name_exists">يوجد ملف أو مجلد بهذا الاسم بالفعل</string>
   <string name="chat_generation_provider_busy">المزوّد مشغول مؤقتًا</string>
+  <string name="setting_provider_page_continue_with_chatgpt">المتابعة مع ChatGPT</string>
+  <string name="setting_provider_page_chatgpt_other_account">استخدام حساب ChatGPT آخر</string>
+  <string name="setting_provider_page_chatgpt_manage_usage">إدارة الاستخدام</string>
+  <string name="setting_provider_page_chatgpt_plan_not_granted">تم تسجيل الدخول، ولكن لم يُسمح لـ RikkaHub باستخدام خطة ChatGPT الخاصة بك. سجّل الدخول مرة أخرى واسمح باستخدام الخطة.</string>
+  <string name="setting_provider_page_chatgpt_session_not_revoked">تم تسجيل الخروج على هذا الجهاز، لكن تعذّر إنهاء جلسة ChatGPT. يمكنك فصل RikkaHub من إعدادات ChatGPT.</string>
 </resources>

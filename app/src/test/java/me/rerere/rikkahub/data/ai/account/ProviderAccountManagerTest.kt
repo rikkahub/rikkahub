@@ -1,6 +1,7 @@
 package me.rerere.rikkahub.data.ai.account
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,17 +14,23 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import me.rerere.ai.provider.ChatGPTRegistration
 import me.rerere.ai.provider.OAuthCredential
 import me.rerere.ai.provider.ProviderSetting
+import me.rerere.oauth.OAuthCallback
 import me.rerere.rikkahub.AppScope
 import me.rerere.rikkahub.data.datastore.SettingsStore
+import me.rerere.rikkahub.data.datastore.withoutChatGPTCredentials
+import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
+import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,6 +38,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.rules.Timeout
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -49,6 +57,7 @@ class ProviderAccountManagerTest {
     private val release = CountDownLatch(1)
     private val client = OkHttpClient.Builder()
         .addInterceptor { chain ->
+            requests += chain.request()
             requestArrived.countDown()
             release.await(10, TimeUnit.SECONDS)
             Response.Builder()
@@ -77,6 +86,7 @@ class ProviderAccountManagerTest {
             expiresAt = 1L, // 早已过期，一取凭据就会刷新
             accountId = "account",
         ),
+        registration = ChatGPTRegistration(clientId = "oaiapp_1", subject = "account"),
     )
 
     private suspend fun createStore(): SettingsStore {
@@ -123,10 +133,172 @@ class ProviderAccountManagerTest {
             runCatching { manager.getCredential(provider, rejectedAccessToken = null) }
         }
         assertTrue(withContext(Dispatchers.IO) { requestArrived.await(10, TimeUnit.SECONDS) })
-        manager.logout(provider.id)
+        val logout = async(Dispatchers.Default) { manager.logout(provider.id) }
+        // 撤销请求还卡着，本地已经退出
+        withTimeout(10_000) { store.settingsFlow.first { store.credential() == null } }
         release.countDown()
 
         assertTrue(caller.await().isFailure)
+        assertTrue(logout.await())
         assertNull(store.credential())
+        // 旧的 refresh token 已经被轮换掉，要撤销的是刷新得到的新 token
+        assertEquals("new-refresh", form("/api/accounts/oauth/revoke")["token"])
+    }
+
+    private val signer = TestJwtSigner()
+    private val requests = CopyOnWriteArrayList<Request>()
+
+    /** 假授权服务器，[revokeCode] 是撤销接口的状态码 */
+    private fun authServer(
+        scope: String = "openid chatgpt.tokens.use.direct",
+        clientId: String = "oaiapp_1",
+        subject: String = "account",
+        revokeCode: Int = 200,
+    ) = OkHttpClient.Builder().addInterceptor { chain ->
+        val request = chain.request().also { requests += it }
+        val idToken = signer.sign(
+            """{"iss":"https://auth.openai.com","aud":"$clientId","nonce":"nonce","sub":"$subject",
+                "email":"user@example.com","exp":${System.currentTimeMillis() / 1000 + 3600}}"""
+        )
+        val (code, body) = when (request.url.encodedPath) {
+            "/.well-known/jwks.json" -> 200 to signer.jwks.toString()
+            "/api/accounts/oauth/revoke" -> revokeCode to ""
+            else -> 200 to """{"access_token":"access","refresh_token":"refresh","expires_in":3600,
+                "id_token":"$idToken","scope":"$scope"}"""
+        }
+        Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("")
+            .body(body.toResponseBody("application/json".toMediaType()))
+            .build()
+    }.build()
+
+    private suspend fun ProviderAccountManager.complete(
+        callbackClientId: String?,
+        registration: ChatGPTRegistration? = null,
+    ) = completeChatGPTLogin(
+        callback = OAuthCallback("code", "state", null, null, callbackClientId),
+        registration = registration,
+        codeVerifier = "verifier",
+        nonce = "nonce",
+        redirectUri = "http://127.0.0.1:1455/auth/callback",
+    )
+
+    private fun form(path: String): Map<String, String> {
+        val body = requests.last { it.url.encodedPath == path }.body as FormBody
+        return (0 until body.size).associate { body.name(it) to body.value(it) }
+    }
+
+    @Test
+    fun `first login exchanges the code with the issued client id`() = runBlocking {
+        val login = ProviderAccountManager(createStore(), appScope, authServer()).complete("oaiapp_1")
+
+        assertEquals("access", login.credential?.accessToken)
+        assertEquals("user@example.com", login.credential?.email)
+        assertEquals(ChatGPTRegistration("oaiapp_1", "account", "user@example.com"), login.registration)
+        assertEquals(
+            mapOf(
+                "grant_type" to "authorization_code",
+                "code" to "code",
+                "redirect_uri" to "http://127.0.0.1:1455/auth/callback",
+                "client_id" to "oaiapp_1",
+                "code_verifier" to "verifier",
+                "resource" to "https://api.openai.com/v1",
+            ),
+            form("/api/accounts/oauth/token"),
+        )
+    }
+
+    @Test
+    fun `login is rejected without an issued client or with a different account`() = runBlocking {
+        val store = createStore()
+        val manager = ProviderAccountManager(store, appScope, authServer())
+        val other = ChatGPTRegistration(clientId = "oaiapp_1", subject = "someone-else")
+
+        assertTrue(runCatching { manager.complete(null) }.isFailure)
+        assertTrue(runCatching { manager.complete("dynamic_agent_client") }.isFailure)
+        assertTrue(runCatching { manager.complete("oaiapp_2", provider.registration) }.isFailure)
+        assertTrue(runCatching { manager.complete(null, other) }.isFailure)
+        // 重新登录时回调可以不带 client_id
+        assertEquals("access", manager.complete(null, provider.registration).credential?.accessToken)
+    }
+
+    @Test
+    fun `login without plan usage keeps only the registration`() = runBlocking {
+        val login = ProviderAccountManager(createStore(), appScope, authServer(scope = "openid email"))
+            .complete("oaiapp_1")
+
+        assertNull(login.credential)
+        assertFalse(login.registration.planUsageGranted)
+        assertEquals("refresh", form("/api/accounts/oauth/revoke")["token"])
+    }
+
+    @Test
+    fun `refresh uses the issued client id`() = runBlocking {
+        val manager = ProviderAccountManager(createStore(), appScope, authServer())
+
+        assertEquals("access", manager.getCredential(provider, rejectedAccessToken = null).accessToken)
+        assertEquals(
+            mapOf(
+                "grant_type" to "refresh_token",
+                "refresh_token" to "old-refresh",
+                "client_id" to "oaiapp_1",
+                "resource" to "https://api.openai.com/v1",
+            ),
+            form("/api/accounts/oauth/token"),
+        )
+    }
+
+    @Test
+    fun `logout reports an unconfirmed revocation but still signs out`() = runBlocking {
+        val store = createStore()
+        val manager = ProviderAccountManager(store, appScope, authServer(revokeCode = 503))
+
+        assertFalse(manager.logout(provider.id))
+        assertNull(store.credential())
+        assertEquals(3, requests.size)
+        // 注册信息留着，下次登录沿用
+        val saved = store.settingsFlow.value.providers.find { it.id == provider.id } as ProviderSetting.ChatGPT
+        assertEquals(provider.registration, saved.registration)
+    }
+
+    @Test
+    fun `codex credentials from older versions are dropped`() = runBlocking {
+        val store = createStore()
+        store.update { settings ->
+            settings.copy(providers = settings.providers.map {
+                if (it.id == provider.id) provider.copy(registration = null) else it
+            })
+        }
+
+        assertNull(store.credential())
+    }
+
+    @Test
+    fun `settings saved by older versions still load`() = runBlocking {
+        // 旧版本落盘的格式：凭据里有已经删掉的 plan，没有 registration
+        val stored = """[{"type":"chatgpt","id":"${provider.id}","enabled":false,"name":"My ChatGPT",
+            "models":[{"modelId":"gpt-5.5","displayName":"GPT-5.5"}],
+            "credential":{"accessToken":"a","refreshToken":"r","expiresAt":1,"accountId":"acc",
+                "email":"user@example.com","plan":"plus"}}]"""
+        val dataStore = PreferenceDataStoreFactory.create(scope = storeScope) {
+            File(temp.root, "old.preferences_pb")
+        }
+        dataStore.edit { it[SettingsStore.PROVIDERS] = stored }
+
+        val loaded = SettingsStore(dataStore, storeScope).awaitLoaded()
+
+        val chatGPT = loaded.providers.find { it.id == provider.id } as ProviderSetting.ChatGPT
+        assertEquals("My ChatGPT", chatGPT.name)
+        assertFalse(chatGPT.enabled)
+        assertEquals(listOf("gpt-5.5"), chatGPT.models.map { it.modelId })
+        assertNull(chatGPT.credential)
+    }
+
+    @Test
+    fun `chatgpt credential does not leave the device`() = runBlocking {
+        val exported = createStore().settingsFlow.value.withoutChatGPTCredentials()
+
+        val saved = exported.providers.find { it.id == provider.id } as ProviderSetting.ChatGPT
+        assertNull(saved.credential)
+        assertEquals(provider.registration, saved.registration)
     }
 }

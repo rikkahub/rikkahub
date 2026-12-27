@@ -29,7 +29,6 @@ class GrokAuthTest {
         assertEquals("grok@example.com", credential.email)
         assertEquals("refresh", credential.refreshToken)
         assertEquals(1_700_000_000_000L, credential.expiresAt)
-        assertNull(credential.plan)
     }
 
     @Test
@@ -55,8 +54,7 @@ class GrokAuthTest {
     }
 
     @Test
-    fun `refresh uses form encoding and device login asks for grok cli scopes`() {
-        assertEquals(OAuthHttpClient.TokenEncoding.FORM, GrokAuth.refreshRequest("r").encoding)
+    fun `device login asks for grok cli scopes`() {
         assertEquals(
             "openid profile email offline_access grok-cli:access api:access",
             GrokAuth.deviceAuthorizationRequest().scope,

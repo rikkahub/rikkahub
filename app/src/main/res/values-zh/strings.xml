@@ -1652,7 +1652,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_provider_page_sign_out">退出登录</string>
   <string name="setting_provider_page_waiting_authorization">等待授权</string>
   <string name="setting_provider_page_waiting_authorization_desc">请在浏览器中完成登录，或点击取消</string>
-  <string name="setting_provider_page_chatgpt_disclaimer">通过 Codex 后端使用你的 ChatGPT 订阅。实验性功能：OpenAI 可能随时更改或限制此功能。</string>
+  <string name="setting_provider_page_chatgpt_disclaimer">在 RikkaHub 中，符合条件的请求将使用你的 ChatGPT 套餐。你可以在 ChatGPT 设置中查看用量、设置限额或断开 RikkaHub 的连接。</string>
   <string name="setting_provider_page_usage">用量</string>
   <string name="setting_provider_page_usage_loading">正在加载用量</string>
   <string name="setting_provider_page_usage_failed">加载用量失败</string>
@@ -1990,4 +1990,9 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="workspace_detail_exit_selection">退出选择</string>
   <string name="workspace_detail_name_exists">已存在同名的文件或文件夹</string>
   <string name="chat_generation_provider_busy">提供商暂时繁忙</string>
+  <string name="setting_provider_page_continue_with_chatgpt">使用 ChatGPT 继续</string>
+  <string name="setting_provider_page_chatgpt_other_account">使用其他 ChatGPT 账号</string>
+  <string name="setting_provider_page_chatgpt_manage_usage">管理用量</string>
+  <string name="setting_provider_page_chatgpt_plan_not_granted">已登录，但 RikkaHub 未获准使用你的 ChatGPT 套餐。请重新登录并允许使用套餐。</string>
+  <string name="setting_provider_page_chatgpt_session_not_revoked">已在此设备上退出登录，但无法结束 ChatGPT 会话。你可以在 ChatGPT 设置中断开 RikkaHub。</string>
 </resources>

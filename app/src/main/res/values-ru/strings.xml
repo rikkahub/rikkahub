@@ -1648,7 +1648,7 @@
   <string name="setting_provider_page_sign_out">Выйти</string>
   <string name="setting_provider_page_waiting_authorization">Ожидание авторизации</string>
   <string name="setting_provider_page_waiting_authorization_desc">Завершите вход в браузере или нажмите, чтобы отменить</string>
-  <string name="setting_provider_page_chatgpt_disclaimer">Использует вашу подписку ChatGPT через бэкенд Codex. Экспериментально: OpenAI может изменить или ограничить это в любое время.</string>
+  <string name="setting_provider_page_chatgpt_disclaimer">Допустимые запросы в RikkaHub используют ваш тарифный план ChatGPT. Вы можете проверить использование, установить лимит или отключить RikkaHub в настройках ChatGPT.</string>
   <string name="setting_provider_page_usage">Использование</string>
   <string name="setting_provider_page_usage_loading">Загрузка использования</string>
   <string name="setting_provider_page_usage_failed">Не удалось загрузить данные об использовании</string>
@@ -1988,4 +1988,9 @@
   <string name="workspace_detail_exit_selection">Выйти из режима выбора</string>
   <string name="workspace_detail_name_exists">Файл или папка с таким именем уже существует</string>
   <string name="chat_generation_provider_busy">Провайдер временно перегружен</string>
+  <string name="setting_provider_page_continue_with_chatgpt">Продолжить с ChatGPT</string>
+  <string name="setting_provider_page_chatgpt_other_account">Использовать другой аккаунт ChatGPT</string>
+  <string name="setting_provider_page_chatgpt_manage_usage">Управление использованием</string>
+  <string name="setting_provider_page_chatgpt_plan_not_granted">Вы вошли, но RikkaHub не разрешено использовать ваш тариф ChatGPT. Войдите снова и разрешите использование тарифа.</string>
+  <string name="setting_provider_page_chatgpt_session_not_revoked">Выход выполнен на этом устройстве, но завершить сеанс ChatGPT не удалось. Вы можете отключить RikkaHub в настройках ChatGPT.</string>
 </resources>

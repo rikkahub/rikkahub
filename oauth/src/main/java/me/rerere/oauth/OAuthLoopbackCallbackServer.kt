@@ -28,6 +28,8 @@ data class OAuthCallback(
     val state: String,
     val error: String?,
     val errorDescription: String?,
+    // 授权时才注册客户端的服务器（ChatGPT）在回调里带上签发的 client_id
+    val clientId: String? = null,
 )
 
 /**
@@ -171,6 +173,7 @@ class OAuthLoopbackCallbackServer(
             state = state,
             error = error,
             errorDescription = call.request.queryParameters["error_description"],
+            clientId = call.request.queryParameters["client_id"],
         )
         val responseHtml = if (error == null) successHtml() else errorHtml()
         if (!registration.claimed.compareAndSet(false, true)) {

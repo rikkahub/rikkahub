@@ -38,7 +38,6 @@ import me.rerere.ai.provider.UsageWindow
 import me.rerere.ai.provider.supportsQuota
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.ai.account.AccountLoginStatus
-import me.rerere.rikkahub.data.ai.account.ChatGPTAuth
 import me.rerere.oauth.CustomTabsOAuthAuthorizationLauncher
 import me.rerere.rikkahub.data.ai.account.ProviderAccountManager
 import me.rerere.rikkahub.data.datastore.DEFAULT_PROVIDERS
@@ -71,6 +70,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
+import me.rerere.rikkahub.utils.openUrl
 import me.rerere.rikkahub.utils.toMessageTimeString
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -118,16 +118,14 @@ fun ProviderConfigure(
             is ProviderSetting.ChatGPT -> ProviderConfigureAccount(
                 provider = provider,
                 onEdit = onEdit,
-                serviceName = "ChatGPT",
-                plan = provider.credential?.plan?.let { "ChatGPT ${ChatGPTAuth.planDisplayName(it)}" },
+                signInLabel = stringResource(R.string.setting_provider_page_continue_with_chatgpt),
                 disclaimer = stringResource(R.string.setting_provider_page_chatgpt_disclaimer),
             )
 
             is ProviderSetting.Grok -> ProviderConfigureAccount(
                 provider = provider,
                 onEdit = onEdit,
-                serviceName = "Grok",
-                plan = null,
+                signInLabel = stringResource(R.string.setting_provider_page_sign_in_with, "Grok"),
                 disclaimer = stringResource(R.string.setting_provider_page_grok_disclaimer),
             )
         }
@@ -359,13 +357,15 @@ private fun ProviderConfigureOpenAI(
     }
 }
 
+// 套餐用量、应用的用量上限和断开连接都在这里管理
+private const val CHATGPT_USAGE_URL = "https://chatgpt.com/settings/usage"
+
 // 账号类提供商：登录状态、用量和说明
 @Composable
 private fun ProviderConfigureAccount(
     provider: ProviderSetting.Account,
     onEdit: (provider: ProviderSetting) -> Unit,
-    serviceName: String,
-    plan: String?,
+    signInLabel: String,
     disclaimer: String,
 ) {
     val context = LocalContext.current
@@ -374,6 +374,10 @@ private fun ProviderConfigureAccount(
     val loginStatus by accountManager.loginStatus.collectAsStateWithLifecycle()
     val status = loginStatus[provider.id]
     val credential = provider.credential
+    // 退出登录后仍记着的 ChatGPT 账号，可以直接登录回去
+    val previousAccount = (provider as? ProviderSetting.ChatGPT)?.registration
+    val toaster = LocalToaster.current
+    val sessionNotRevokedWarning = stringResource(R.string.setting_provider_page_chatgpt_session_not_revoked)
 
     CardGroup {
         nameItem(provider, onEdit)
@@ -383,11 +387,16 @@ private fun ProviderConfigureAccount(
         if (credential != null) {
             item(
                 leadingContent = { CardGroupIcon(HugeIcons.UserCircle) },
-                supportingContent = plan?.let { { Text(it) } },
                 headlineContent = { Text(credential.email ?: stringResource(R.string.setting_provider_page_signed_in)) },
             )
             item(
-                onClick = { scope.launch { accountManager.logout(provider.id) } },
+                onClick = {
+                    scope.launch {
+                        if (!accountManager.logout(provider.id)) {
+                            toaster.show(sessionNotRevokedWarning, type = ToastType.Warning)
+                        }
+                    }
+                },
                 leadingContent = {
                     CardGroupIcon(
                         icon = HugeIcons.Logout03,
@@ -427,17 +436,38 @@ private fun ProviderConfigureAccount(
             item(
                 onClick = { accountManager.startLogin(provider.id, context) },
                 leadingContent = { CardGroupIcon(HugeIcons.Login03) },
-                supportingContent = (status as? AccountLoginStatus.Failed)?.let { failed ->
-                    { Text(failed.message, color = MaterialTheme.colorScheme.error) }
+                supportingContent = when (status) {
+                    is AccountLoginStatus.Failed -> {
+                        { Text(status.message, color = MaterialTheme.colorScheme.error) }
+                    }
+
+                    else -> previousAccount?.email?.let { { Text(it) } }
                 },
                 trailingContent = { Icon(HugeIcons.ArrowRight01, contentDescription = null) },
-                headlineContent = { Text(stringResource(R.string.setting_provider_page_sign_in_with, serviceName)) },
+                headlineContent = { Text(signInLabel) },
             )
+            if (previousAccount != null) {
+                item(
+                    onClick = { accountManager.startLogin(provider.id, context, useNewAccount = true) },
+                    leadingContent = { CardGroupIcon(HugeIcons.UserCircle) },
+                    trailingContent = { Icon(HugeIcons.ArrowRight01, contentDescription = null) },
+                    headlineContent = { Text(stringResource(R.string.setting_provider_page_chatgpt_other_account)) },
+                )
+            }
         }
     }
 
     if (provider.supportsQuota) {
         AccountUsage(provider)
+    } else if (provider is ProviderSetting.ChatGPT && credential != null) {
+        CardGroup(title = { Text(stringResource(R.string.setting_provider_page_usage)) }) {
+            item(
+                onClick = { context.openUrl(CHATGPT_USAGE_URL) },
+                leadingContent = { CardGroupIcon(HugeIcons.DashboardSpeed02) },
+                trailingContent = { Icon(HugeIcons.ArrowRight01, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.setting_provider_page_chatgpt_manage_usage)) },
+            )
+        }
     }
 
     Text(

@@ -34,8 +34,10 @@ ai 模块不接触设置存储，也不发起授权流程。
 | `accessToken`  | 放进 `Authorization: Bearer` 的 token          |
 | `refreshToken` | 用于换新的 access token。按只能用一次处理（ChatGPT 每次刷新都会轮换），刷新响应不带新的就沿用旧的 |
 | `expiresAt`    | access token 的过期时间（毫秒时间戳），`0` 表示未知，未知时不主动刷新   |
-| `accountId`    | 厂商侧的账号或工作区 ID。ChatGPT 的请求要带上它；Grok 是 token 的 `sub`，只用于区分账号 |
-| `email`、`plan` | 只用于界面展示                                    |
+| `accountId`    | 厂商侧的账号 ID，取 token 的 `sub`，只用于区分账号                 |
+| `email`        | 只用于界面展示                                    |
+
+ChatGPT 另外还有一份 `ChatGPTRegistration`：首次登录时签发的 `client_id`、账号的 `sub` 和邮箱。里面没有密钥，退出登录后也保留。
 
 ### API Key 类
 
@@ -70,7 +72,8 @@ ai 模块不接触设置存储，也不发起授权流程。
 
 #### 登录
 
-以 ChatGPT 为例，协议参数与 Codex CLI 一致（`client_id`、回调地址都是 Codex CLI 在 OpenAI 授权服务器上注册的，必须原样使用）：
+ChatGPT 用官方的 [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source)。应用没有预先注册的 `client_id`，
+首次登录时以 RikkaHub 的名义动态注册，每个账号拿到自己的 `client_id`：
 
 ```mermaid
 sequenceDiagram
@@ -83,16 +86,23 @@ sequenceDiagram
 
     UI->>M: startLogin(providerId)
     M->>S: openSession(state)，在 127.0.0.1:1455 监听并启动前台服务保活
-    M->>B: 打开 /oauth/authorize（PKCE、state、scope、originator 等）
+    M->>B: 打开 /api/accounts/authorize（client_id=dynamic_agent_client、agent_name_hint、ext_agent_host_id、PKCE、state、nonce）
     B->>A: 用户登录并授权
-    A-->>B: 重定向到 http://127.0.0.1:1455/auth/callback?code&state
+    A-->>B: 重定向到 http://127.0.0.1:1455/auth/callback?code&state&client_id
     B->>S: 回调
-    S-->>M: 按 state 交回 code（5 分钟超时）
-    M->>A: POST /oauth/token（authorization_code，表单）
-    A-->>M: access_token、refresh_token、id_token
-    M->>M: ChatGPTAuth.toCredential：从 JWT 里取 accountId、email、plan、过期时间
-    M->>DS: 写入该提供商的 credential
+    S-->>M: 按 state 交回 code 和签发的 client_id（5 分钟超时）
+    M->>A: POST /api/accounts/oauth/token（authorization_code，用签发的 client_id）
+    A-->>M: access_token、refresh_token、id_token、scope
+    M->>M: 用 JWKS 校验 id_token，检查 scope 里有 chatgpt.tokens.use.direct
+    M->>DS: 写入该提供商的 credential 和 registration
 ```
+
+- 用户可以只同意登录、不同意使用套餐额度。这时不保存凭据，只保存 `registration`（`planUsageGranted = false`），提示用户重新登录，
+  下次登录带 `prompt=consent` 重新征求同意。
+- 再次登录同一个账号沿用 `registration.clientId`，并核对 `sub` 没变；选择「使用其他 ChatGPT 账号」时重新注册。
+- `ext_agent_host_id` 每台设备不同，保存在 `noBackupFilesDir`，不进设置和备份。
+- 退出登录先清除本地凭据，等正在进行的刷新结束后再撤销服务端的会话（刷新换了新的 refresh token 就撤销新的，最多试 3 次），没能确认撤销时提示用户去 ChatGPT 设置里断开。
+- 旧版本借用 Codex CLI 的 `client_id` 登录，那些凭据没有对应的 `registration`，由 `Settings.normalized()` 清除，用户需要重新登录。
 
 Grok 用设备码登录（RFC 8628），协议参数与 Grok CLI 一致，不需要本地回调：
 
@@ -118,7 +128,7 @@ sequenceDiagram
 
 - 登录状态通过 `ProviderAccountManager.loginStatus` 暴露给界面：进行中是 `Authorizing`，设备码登录等待确认时是
   `DeviceCode(userCode, verificationUrl)`，失败是 `Failed(message)`，成功或取消后移除。
-- JWT 只解码 payload、不校验签名：token 直接来自授权服务器的 HTTPS 响应。
+- Grok 的 JWT 只解码 payload、不校验签名：token 直接来自授权服务器的 HTTPS 响应。
 - 授权和刷新请求走应用的 `OkHttpClient`，会使用设置里的代理。
 
 #### 发请求与刷新
@@ -129,17 +139,17 @@ sequenceDiagram
     participant M as ProviderAccountManager
     participant DS as SettingsStore
     participant A as auth.openai.com
-    participant C as chatgpt.com/backend-api/codex
+    participant C as api.openai.com/v1
 
     P->>M: getCredential(setting, rejectedAccessToken = null)
     M->>M: 获取该提供商的锁，重新读取设置里的最新凭据
     alt 距离过期不到 5 分钟
-        M->>A: POST /oauth/token（refresh_token，JSON）
+        M->>A: POST /api/accounts/oauth/token（refresh_token，用签发的 client_id）
         A-->>M: 新的 access_token（可能附带新的 refresh_token、id_token）
         M->>DS: 写回凭据
     end
     M-->>P: 凭据
-    P->>C: 请求（Authorization、ChatGPT-Account-ID、originator）
+    P->>C: 请求（Authorization）
     opt 返回 401
         P->>M: getCredential(setting, rejectedAccessToken = 刚用的 token)
         Note over M: 设置里存的仍是这个 token 就强制刷新；<br/>已被并发请求刷新过就直接返回新的
@@ -160,26 +170,27 @@ sequenceDiagram
 
 | 场景                    | 处理                                                                                             |
 |-----------------------|------------------------------------------------------------------------------------------------|
-| 登录、刷新、退出登录            | `ProviderAccountManager` 通过 `SettingsStore.update` 只替换该提供商的 `credential`                       |
+| 登录、刷新、退出登录            | `ProviderAccountManager` 通过 `SettingsStore.update` 只替换该提供商的 `credential`（ChatGPT 还有 `registration`） |
 | 设置页保存提供商              | 用 `preserveCredential` 保留设置里的最新凭据。编辑期间后台可能刷新过 token，整份写回会用旧凭据覆盖已轮换的 refresh token            |
 | 分享 / 二维码导入            | 编码和解码时都去掉凭据；账号类提供商不显示分享按钮                                                                    |
 | 模型级提供商覆盖              | 账号类提供商不提供这个选项，否则凭据会被复制成一份不会刷新的副本                                                           |
 | 在设置页切换提供商类型（只用于模型级覆盖） | 从账号类转成 API Key 类时不带凭据，地址取目标类型的默认值                                                            |
-| 备份、WebDAV/S3 同步       | 和 API Key 一样随设置一起保存。恢复到另一台设备后两边共用同一个 refresh token，任何一边刷新都会让另一边失效，需要重新登录                     |
-| Web 端事件流              | 和 API Key 一样包含在推送的完整设置里                                                                        |
+| 备份、WebDAV/S3 同步       | ChatGPT 的凭据不写入备份（OpenAI 要求 token 只保存在用户自己的设备上），恢复后需要重新登录。Grok 的随设置一起保存，恢复到另一台设备后两边共用同一个 refresh token，任何一边刷新都会让另一边失效 |
+| Web 端事件流              | ChatGPT 的凭据不推送；Grok 的和 API Key 一样包含在推送的完整设置里                                                       |
 
 #### ChatGPT 的请求约定
 
-地址固定为 `https://chatgpt.com/backend-api/codex`，协议是 Responses API，但和 `api.openai.com` 有几处不同，详见 `ChatGPTProvider`。
-请求体的差异用 `CODEX_CAPABILITIES`（`ResponseProviderCapabilities`）表达，由 `ResponseAPI` 直接生成：
+地址固定为 `https://api.openai.com/v1`，协议是 Responses API，但用套餐额度调用时有额外的限制，详见 `ChatGPTProvider`。
+请求体的差异用 `CHATGPT_CAPABILITIES`（`ResponseProviderCapabilities`）表达，由 `ResponseAPI` 直接生成：
 
-- 鉴权头：`Authorization: Bearer <accessToken>`、`ChatGPT-Account-ID: <accountId>`、`originator: codex_cli_rs`；
-- `POST /responses` 只支持流式，`store` 必须为 false；system 提示以 `developer` 消息放在 `input` 开头，不使用 `instructions`；
+- 鉴权头只有 `Authorization: Bearer <accessToken>`；
+- `POST /responses` 只支持流式，`store` 必须为 false；system 提示以 `developer` 消息放在 `input` 里，不接受 `system` 消息；
   不接受 `max_output_tokens`、`temperature`、`top_p`；总是请求 `reasoning.encrypted_content`，会话 ID 作为 `prompt_cache_key`；
-- `GET /models?client_version=<版本>` 返回 Codex 可用的模型，结果按客户端版本过滤；
-- 订阅用量走 `GET https://chatgpt.com/backend-api/wham/usage`（不在 `/codex` 下），取 `rate_limit` 的
-  `primary_window`、`secondary_window`（通常是 5 小时和一周），返回 `ProviderQuota.UsageLimits`；
-- 流式响应不带 `Content-Type`，依赖 common 模块里放宽了这项检查的 SSE 实现（`me.rerere.common.http.sse.newEventSource`）。
+- 顶层 `tools` 不接受函数工具，放在 `input` 开头的 `additional_tools` 里；`web_search` 仍在顶层；不支持 `image_generation`；
+- `GET /models` 返回当前账号可用的模型，格式和用 API Key 时不同；
+- 没有用量接口，界面上只提供跳转到 ChatGPT 用量设置的入口。
+
+完整的限制见 [Preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations)。
 
 #### Grok 的请求约定
 
@@ -197,18 +208,18 @@ SuperGrok 订阅，参照 can1357/oh-my-pi 的 xai-oauth，详见 `GrokProvider`
 
 | 模块     | 文件                                                       | 职责                                                                       |
 |--------|----------------------------------------------------------|--------------------------------------------------------------------------|
-| ai     | `provider/ProviderSetting.kt`                            | `OAuthCredential`、`ApiKey`、`Account`、`ChatGPT`、`Grok`、`supportsBuiltInSearch` |
+| ai     | `provider/ProviderSetting.kt`                            | `OAuthCredential`、`ChatGPTRegistration`、`ApiKey`、`Account`、`ChatGPT`、`Grok`、`supportsBuiltInSearch` |
 | ai     | `provider/AccountCredentialProvider.kt`                  | 凭据接口                                                                     |
 | ai     | `provider/ProviderQuota.kt`、`provider/QuotaQueryRunner.kt` | 额度类型、自定义查询的配置和执行                                                       |
 | ai     | `provider/ProviderManager.kt`                            | 注入 `AccountCredentialProvider`，按类型分发 Provider                              |
 | ai     | `provider/providers/AccountAuth.kt`                      | 账号类请求的鉴权头和 401 重试                                                      |
-| ai     | `provider/providers/chatgpt/ChatGPTProvider.kt`          | Codex 后端适配、订阅用量                                                         |
+| ai     | `provider/providers/chatgpt/ChatGPTProvider.kt`          | 用套餐额度调用 Responses API、模型列表                                              |
 | ai     | `provider/providers/grok/GrokProvider.kt`                | xAI Responses 适配、模型目录合并、SuperGrok 额度                                     |
 | ai     | `util/KeyRoulette.kt`                                    | 多 key 轮换                                                                 |
 | ai     | `provider/providers/google/vertex/ServiceAccountTokenProvider.kt` | Vertex 服务账号换 token                                                      |
-| oauth  | `OAuthHttpClient.kt`                                     | PKCE、授权地址、授权码换 token、设备码授权和轮询、刷新（表单或 JSON）。MCP 的 OAuth 也用它            |
+| oauth  | `OAuthHttpClient.kt`                                     | PKCE、授权地址、授权码换 token、设备码授权和轮询、刷新、撤销。MCP 的 OAuth 也用它            |
 | oauth  | `OAuthLoopbackCallbackServer.kt`、`OAuthCallbackForegroundService.kt` | 本地回调服务器，按 state 分发回调；等待回调期间用前台服务保活                                   |
-| app    | `data/ai/account/ChatGPTAuth.kt`、`GrokAuth.kt`、`Jwt.kt` | 各家的授权参数、令牌转凭据，以及共用的 JWT 解析                                          |
+| app    | `data/ai/account/ChatGPTAuth.kt`、`GrokAuth.kt`、`Jwt.kt` | 各家的授权参数、令牌转凭据，以及共用的 JWT 解析和验签                                          |
 | app    | `data/ai/account/ProviderAccountManager.kt`              | 实现 `AccountCredentialProvider`：登录、刷新、写回凭据、`preserveCredential`              |
 | app    | `ui/pages/setting/components/ProviderConfigure.kt`       | 账号登录界面                                                                   |
 

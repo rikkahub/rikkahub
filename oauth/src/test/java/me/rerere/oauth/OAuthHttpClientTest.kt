@@ -63,26 +63,19 @@ class OAuthHttpClientTest {
     }
 
     @Test
-    fun `refresh token can use json encoding`() = runBlocking {
+    fun `revoke token posts the token with its hint`() = runBlocking {
         var request: Request? = null
-        val token = capturingClient { request = it }.refreshToken(
-            OAuthHttpClient.RefreshTokenRequest(
-                tokenEndpoint = "https://auth.example.com/token",
+        capturingClient { request = it }.revokeToken(
+            OAuthHttpClient.RevokeTokenRequest(
+                revocationEndpoint = "https://auth.example.com/revoke",
                 clientId = "client",
-                refreshToken = "refresh",
-                encoding = OAuthHttpClient.TokenEncoding.JSON,
+                token = "refresh",
+                tokenTypeHint = "refresh_token",
             )
         )
 
-        assertEquals("application", request!!.body!!.contentType()!!.type)
-        assertEquals("json", request!!.body!!.contentType()!!.subtype)
-        val body = Json.parseToJsonElement(request!!.bodyString()).jsonObject
-        assertEquals("refresh_token", body["grant_type"]!!.jsonPrimitive.content)
-        assertEquals("refresh", body["refresh_token"]!!.jsonPrimitive.content)
-        assertEquals("client", body["client_id"]!!.jsonPrimitive.content)
-        assertEquals("new-access", token.accessToken)
-        assertEquals("new-refresh", token.refreshToken)
-        assertEquals("id", token.idToken)
+        assertEquals("https://auth.example.com/revoke", request!!.url.toString())
+        assertEquals("token=refresh&client_id=client&token_type_hint=refresh_token", request!!.bodyString())
     }
 
     @Test

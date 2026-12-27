@@ -49,7 +49,6 @@ internal object GrokAuth {
             expiresAt = token.expiresAtMillis(accessClaims, now),
             accountId = accessClaims?.claimString("sub") ?: idClaims?.claimString("sub") ?: previous?.accountId,
             email = idClaims?.claimString("email") ?: accessClaims?.claimString("email") ?: previous?.email,
-            plan = previous?.plan,
         )
     }
 }

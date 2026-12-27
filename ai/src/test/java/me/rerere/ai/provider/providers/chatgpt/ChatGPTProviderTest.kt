@@ -1,40 +1,47 @@
 package me.rerere.ai.provider.providers.chatgpt
 
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import me.rerere.ai.core.InputSchema
+import me.rerere.ai.core.Tool
+import me.rerere.ai.provider.BuiltInTools
 import me.rerere.ai.provider.Modality
 import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ModelAbility
 import me.rerere.ai.provider.OAuthCredential
-import me.rerere.ai.provider.ProviderQuota
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.provider.TextGenerationParams
-import me.rerere.ai.provider.UsageWindow
 import me.rerere.ai.provider.providers.openai.ResponseAPI
 import me.rerere.ai.provider.supportsBuiltInSearch
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.util.json
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.time.Instant
 
 class ChatGPTProviderTest {
     private val api = ResponseAPI(OkHttpClient())
 
-    private fun codexBody(
+    private fun requestBody(
         messages: List<UIMessage>,
         params: TextGenerationParams,
         sessionId: String? = "session-1",
-    ) = api.buildRequestBody(CODEX_CAPABILITIES, messages, params.copy(sessionId = sessionId), stream = true)
+    ) = api.buildRequestBody(CHATGPT_CAPABILITIES, messages, params.copy(sessionId = sessionId), stream = true)
 
     @Test
     fun `system prompt becomes leading developer message instead of instructions`() {
-        val body = codexBody(
+        val body = requestBody(
             messages = listOf(UIMessage.system("Be brief."), UIMessage.user("hello")),
             params = TextGenerationParams(model = Model(modelId = "gpt-5.5")),
         )
@@ -49,7 +56,7 @@ class ChatGPTProviderTest {
 
     @Test
     fun `no developer message without system prompt`() {
-        val body = codexBody(
+        val body = requestBody(
             messages = listOf(UIMessage.user("hello")),
             params = TextGenerationParams(model = Model(modelId = "gpt-5.5")),
         )
@@ -61,7 +68,7 @@ class ChatGPTProviderTest {
 
     @Test
     fun `streams without storage and drops unsupported parameters`() {
-        val body = codexBody(
+        val body = requestBody(
             messages = listOf(UIMessage.user("hello")),
             // 非推理模型名，ResponseAPI 会带上 temperature/top_p
             params = TextGenerationParams(
@@ -83,7 +90,7 @@ class ChatGPTProviderTest {
 
     @Test
     fun `always includes encrypted reasoning and prompt cache key`() {
-        val body = codexBody(
+        val body = requestBody(
             messages = listOf(UIMessage.user("hello")),
             params = TextGenerationParams(model = Model(modelId = "gpt-5.5")),
             sessionId = "conversation-42",
@@ -98,7 +105,7 @@ class ChatGPTProviderTest {
 
     @Test
     fun `keeps include from reasoning models and omits missing cache key`() {
-        val body = codexBody(
+        val body = requestBody(
             messages = listOf(UIMessage.user("hello")),
             params = TextGenerationParams(
                 model = Model(modelId = "gpt-5.5", abilities = listOf(ModelAbility.REASONING)),
@@ -112,8 +119,8 @@ class ChatGPTProviderTest {
     }
 
     @Test
-    fun `parses visible codex models`() {
-        val models = parseCodexModels(
+    fun `parses visible models`() {
+        val models = parseChatGPTModels(
             """
             {
               "models": [
@@ -156,12 +163,12 @@ class ChatGPTProviderTest {
 
     @Test
     fun `falls back to all models when none are listed`() {
-        val models = parseCodexModels(
+        val models = parseChatGPTModels(
             """{"models": [{"slug": "a", "display_name": "A", "visibility": "hide"}]}"""
         )
 
         assertEquals(listOf("a"), models.map { it.modelId })
-        // 没给 input_modalities 时按 Codex 的默认值：文本 + 图片
+        // 没给 input_modalities 时默认文本 + 图片
         assertEquals(listOf(Modality.TEXT, Modality.IMAGE), models.single().inputModalities)
     }
 
@@ -197,50 +204,58 @@ class ChatGPTProviderTest {
     }
 
     @Test
-    fun `usage response maps both rate limit windows`() {
-        val usage = parseCodexUsage(
-            """{"plan_type":"plus","rate_limit":{"allowed":true,"limit_reached":false,
-                "primary_window":{"used_percent":42,"limit_window_seconds":18000,"reset_after_seconds":600,"reset_at":1760000000},
-                "secondary_window":{"used_percent":7,"limit_window_seconds":604800,"reset_after_seconds":9000,"reset_at":1760500000}},
-                "credits":{"has_credits":false,"unlimited":false,"balance":null}}"""
+    fun `function tools go into additional_tools and image generation is dropped`() {
+        val tool = Tool(
+            name = "get_time",
+            description = "Get the time",
+            parameters = { InputSchema.Obj(properties = buildJsonObject {}) },
+            execute = { emptyList() },
         )
-
-        assertEquals(
-            ProviderQuota.UsageLimits(
-                windows = listOf(
-                    UsageWindow(
-                        usedPercent = 42.0,
-                        windowMinutes = 300,
-                        resetsAt = Instant.fromEpochSeconds(1760000000)
-                    ),
-                    UsageWindow(
-                        usedPercent = 7.0,
-                        windowMinutes = 10080,
-                        resetsAt = Instant.fromEpochSeconds(1760500000)
-                    ),
+        val body = requestBody(
+            messages = listOf(UIMessage.system("Be brief."), UIMessage.user("hello")),
+            params = TextGenerationParams(
+                model = Model(
+                    modelId = "gpt-5.5",
+                    abilities = listOf(ModelAbility.TOOL),
+                    tools = setOf(BuiltInTools.Search, BuiltInTools.ImageGeneration),
                 ),
-                limitReached = false,
+                tools = listOf(tool),
             ),
-            usage,
+        )
+
+        val input = body["input"]!!.jsonArray.map { it.jsonObject }
+        assertEquals("additional_tools", input[0]["type"]!!.jsonPrimitive.content)
+        assertEquals("developer", input[0]["role"]!!.jsonPrimitive.content)
+        assertEquals("get_time", input[0]["tools"]!!.jsonArray.single().jsonObject["name"]!!.jsonPrimitive.content)
+        assertEquals("Be brief.", input[1]["content"]!!.jsonPrimitive.content)
+        // 顶层只剩下支持的服务端工具
+        assertEquals(
+            listOf("web_search"),
+            body["tools"]!!.jsonArray.map { it.jsonObject["type"]!!.jsonPrimitive.content },
         )
     }
 
     @Test
-    fun `usage response without rate limit has no windows`() {
-        val usage = parseCodexUsage("""{"plan_type":"free","rate_limit":null}""")
+    fun `requests go to the public api with only the bearer token`() = runBlocking {
+        val requests = mutableListOf<Request>()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            requests += chain.request()
+            Response.Builder()
+                .request(chain.request())
+                .protocol(Protocol.HTTP_1_1)
+                .code(200)
+                .message("")
+                .body("""{"models":[]}""".toResponseBody("application/json".toMediaType()))
+                .build()
+        }.build()
+        val provider = ChatGPTProvider(client) { _, _ -> OAuthCredential(accessToken = "access", accountId = "user-1") }
 
-        assertTrue(usage.windows.isEmpty())
-        assertFalse(usage.limitReached)
-    }
+        provider.listModels(ProviderSetting.ChatGPT())
 
-    @Test
-    fun `usage response reports reached limit and skips unknown window fields`() {
-        val usage = parseCodexUsage(
-            """{"rate_limit":{"allowed":false,"limit_reached":true,
-                "primary_window":{"used_percent":100,"limit_window_seconds":0,"reset_at":0},"secondary_window":null}}"""
-        )
-
-        assertTrue(usage.limitReached)
-        assertEquals(listOf(UsageWindow(usedPercent = 100.0, windowMinutes = null, resetsAt = null)), usage.windows)
+        val request = requests.single()
+        assertEquals("https://api.openai.com/v1/models", request.url.toString())
+        assertEquals("Bearer access", request.header("Authorization"))
+        assertNull(request.header("ChatGPT-Account-ID"))
+        assertNull(request.header("originator"))
     }
 }

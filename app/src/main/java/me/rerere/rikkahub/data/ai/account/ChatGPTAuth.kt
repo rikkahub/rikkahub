@@ -1,96 +1,152 @@
 package me.rerere.rikkahub.data.ai.account
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import me.rerere.ai.provider.ChatGPTRegistration
 import me.rerere.ai.provider.OAuthCredential
 import me.rerere.oauth.OAuthHttpClient
+import java.io.File
+import kotlin.uuid.Uuid
 
 /**
- * ChatGPT 账号登录的协议参数，与 openai/codex（codex-rs/login）保持一致。
+ * Sign in with ChatGPT 的协议参数，参照 https://developers.openai.com/siwc/token-sharing-open-source
  *
- * client_id 和回调地址是 Codex CLI 在 OpenAI 授权服务器上注册的，回调地址必须原样使用。
+ * 首次登录用 [DYNAMIC_CLIENT_ID] 发起，用户同意后由回调带回签发给该账号的 client_id，
+ * 换 token、刷新、撤销和以后重新登录都用签发的这个。
  */
 internal object ChatGPTAuth {
     private const val ISSUER = "https://auth.openai.com"
-    const val CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann"
-    const val TOKEN_ENDPOINT = "$ISSUER/oauth/token"
+    private const val AUTHORIZATION_ENDPOINT = "$ISSUER/api/accounts/authorize"
+    private const val TOKEN_ENDPOINT = "$ISSUER/api/accounts/oauth/token"
+    private const val REVOCATION_ENDPOINT = "$ISSUER/api/accounts/oauth/revoke"
+    const val JWKS_URL = "$ISSUER/.well-known/jwks.json"
+
+    const val DYNAMIC_CLIENT_ID = "dynamic_agent_client"
+    private const val AGENT_NAME = "RikkaHub"
+    private const val RESOURCE = "https://api.openai.com/v1"
+    private const val PLAN_USAGE_SCOPE = "chatgpt.tokens.use.direct"
+    private const val SCOPE = "openid profile email offline_access resource.invoke $PLAN_USAGE_SCOPE"
+
+    // 重新登录时只允许换端口，主机和路径必须和注册时一致，不能改
     const val CALLBACK_PORT = 1455
     const val CALLBACK_PATH = "/auth/callback"
     const val CALLBACK_HOST = "127.0.0.1"
 
+    // 设备时钟可能不准
+    private const val CLOCK_SKEW_SECONDS = 300L
+
+    /** [registration] 为 null 时注册新的客户端，否则重新登录已经注册过的账号 */
     fun authorizationRequest(
+        registration: ChatGPTRegistration?,
+        hostId: String,
         pkce: OAuthHttpClient.Pkce,
         state: String,
+        nonce: String,
         redirectUri: String,
     ) = OAuthHttpClient.AuthorizationRequest(
-        authorizationEndpoint = "$ISSUER/oauth/authorize",
-        clientId = CLIENT_ID,
+        authorizationEndpoint = AUTHORIZATION_ENDPOINT,
+        clientId = registration?.clientId ?: DYNAMIC_CLIENT_ID,
         redirectUri = redirectUri,
         pkce = pkce,
         state = state,
-        scope = "openid profile email offline_access",
-        additionalParameters = mapOf(
-            "id_token_add_organizations" to "true",
-            "codex_cli_simplified_flow" to "true",
-            "originator" to "codex_cli_rs",
-        ),
+        scope = SCOPE,
+        resources = listOf(RESOURCE),
+        additionalParameters = buildMap {
+            put("nonce", nonce)
+            put("ext_agent_host_id", hostId)
+            if (registration == null) {
+                put("agent_name_hint", AGENT_NAME)
+            } else {
+                registration.email?.let { put("login_hint", it) }
+                // 上次没同意使用套餐额度，不要求重新同意的话会直接沿用上次的结果
+                if (!registration.planUsageGranted) put("prompt", "consent")
+            }
+        },
     )
 
-    /** ChatGPT 的刷新接口只接受 JSON 请求体 */
-    fun refreshRequest(refreshToken: String) = OAuthHttpClient.RefreshTokenRequest(
+    fun codeRequest(clientId: String, code: String, codeVerifier: String, redirectUri: String) =
+        OAuthHttpClient.AuthorizationCodeTokenRequest(
+            tokenEndpoint = TOKEN_ENDPOINT,
+            clientId = clientId,
+            code = code,
+            codeVerifier = codeVerifier,
+            redirectUri = redirectUri,
+            resources = listOf(RESOURCE),
+        )
+
+    fun refreshRequest(clientId: String, refreshToken: String) = OAuthHttpClient.RefreshTokenRequest(
         tokenEndpoint = TOKEN_ENDPOINT,
-        clientId = CLIENT_ID,
+        clientId = clientId,
         refreshToken = refreshToken,
-        encoding = OAuthHttpClient.TokenEncoding.JSON,
+        resources = listOf(RESOURCE),
     )
 
-    /**
-     * 把令牌响应转成凭据。刷新响应可能不带 id_token 或 refresh_token，此时沿用 [previous] 里的值。
-     */
+    fun revokeRequest(clientId: String, refreshToken: String) = OAuthHttpClient.RevokeTokenRequest(
+        revocationEndpoint = REVOCATION_ENDPOINT,
+        clientId = clientId,
+        token = refreshToken,
+        tokenTypeHint = "refresh_token",
+    )
+
+    /** 用户可以只同意登录、不同意使用套餐额度，以实际授予的权限为准 */
+    fun isPlanUsageGranted(token: OAuthHttpClient.TokenResponse): Boolean {
+        val scope = token.scope ?: decodeJwtPayload(token.accessToken)?.claimString("scope")
+        return scope.orEmpty().split(' ').contains(PLAN_USAGE_SCOPE)
+    }
+
+    /** 校验 ID token 的签名、签发方、受众、有效期和 [nonce]，返回里面的声明，不通过时抛出异常 */
+    fun verifyIdToken(
+        idToken: String,
+        jwks: JsonObject,
+        clientId: String,
+        nonce: String,
+        now: Long = System.currentTimeMillis(),
+    ): JsonObject {
+        require(verifyJwtSignature(idToken, jwks)) { "Invalid ID token signature" }
+        val claims = requireNotNull(decodeJwtPayload(idToken)) { "Malformed ID token" }
+        val audiences = when (val aud = claims["aud"]) {
+            is JsonArray -> aud.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            is JsonPrimitive -> listOfNotNull(aud.contentOrNull)
+            else -> emptyList()
+        }
+        require(claims.claimString("iss") == ISSUER) { "Unexpected ID token issuer" }
+        require(clientId in audiences) { "Unexpected ID token audience" }
+        require(claims.claimString("nonce") == nonce) { "Unexpected ID token nonce" }
+        val expiresAt = requireNotNull(claims.claimLong("exp")) { "ID token has no expiration" }
+        require(now / 1000 < expiresAt + CLOCK_SKEW_SECONDS) { "ID token has expired, check the device clock" }
+        return claims
+    }
+
+    /** 把令牌响应转成凭据，刷新响应不带新的 refresh_token 时沿用 [previousRefreshToken] */
     fun toCredential(
         token: OAuthHttpClient.TokenResponse,
-        previous: OAuthCredential?,
+        registration: ChatGPTRegistration,
+        previousRefreshToken: String? = null,
         now: Long = System.currentTimeMillis(),
-    ): OAuthCredential {
-        val idClaims = token.idToken?.let(::decodeJwtPayload)
-        val accessClaims = decodeJwtPayload(token.accessToken)
-        val authClaims = (idClaims ?: accessClaims)?.get(AUTH_CLAIM) as? JsonObject
-        return OAuthCredential(
-            accessToken = token.accessToken,
-            refreshToken = token.refreshToken ?: previous?.refreshToken,
-            expiresAt = token.expiresAtMillis(accessClaims, now),
-            accountId = authClaims?.claimString("chatgpt_account_id") ?: previous?.accountId,
-            email = idClaims?.claimString("email")
-                ?: (idClaims?.get(PROFILE_CLAIM) as? JsonObject)?.claimString("email")
-                ?: previous?.email,
-            plan = authClaims?.claimString("chatgpt_plan_type") ?: previous?.plan,
-        )
-    }
-
-    private const val AUTH_CLAIM = "https://api.openai.com/auth"
-    private const val PROFILE_CLAIM = "https://api.openai.com/profile"
+    ) = OAuthCredential(
+        accessToken = token.accessToken,
+        refreshToken = token.refreshToken ?: previousRefreshToken,
+        expiresAt = token.expiresAtMillis(decodeJwtPayload(token.accessToken), now),
+        accountId = registration.subject,
+        email = registration.email,
+    )
 
     /**
-     * `chatgpt_plan_type` 的显示名，照搬 codex-rs/protocol 的 `KnownPlan::display_name`，
-     * 注意 prolite 才是 "Pro"，pro 是 "Pro (More)"。不认识的值按单词首字母大写显示。
+     * 这台设备的 `ext_agent_host_id`，首次使用时生成并保存在 [file]。
+     *
+     * 每台设备必须不同，所以不放进会被备份和同步的设置里。
      */
-    fun planDisplayName(plan: String): String = when (plan.lowercase()) {
-        "free" -> "Free"
-        "go" -> "Go"
-        "plus" -> "Plus"
-        "pro" -> "Pro (More)"
-        "prolite" -> "Pro"
-        "promax" -> "Pro (Max)"
-        "team" -> "Team"
-        "self_serve_business_prolite" -> "Self Serve Business ProLite"
-        "self_serve_business_usage_based" -> "Self Serve Business Usage Based"
-        "business" -> "Business"
-        "ent26", "enterprise", "hc" -> "Enterprise"
-        "enterprise_cbp_automation" -> "Enterprise (Automation)"
-        "enterprise_cbp_usage_based" -> "Enterprise CBP Usage Based"
-        "edu", "education" -> "Edu"
-        "edu_plus" -> "Edu Plus"
-        "edu_pro" -> "Edu Pro"
-        else -> plan.split('_').filter { it.isNotEmpty() }
-            .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
+    @Synchronized
+    fun loadHostId(file: File): String {
+        if (file.exists()) {
+            file.readText().trim().takeIf { it.startsWith(HOST_ID_PREFIX) }?.let { return it }
+        }
+        val hostId = HOST_ID_PREFIX + Uuid.random()
+        file.writeText(hostId)
+        return hostId
     }
+
+    private const val HOST_ID_PREFIX = "urn:uuid:"
 }
