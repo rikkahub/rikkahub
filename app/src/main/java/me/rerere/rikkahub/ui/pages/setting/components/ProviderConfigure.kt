@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import me.rerere.ui.toast.ToastType
 import me.rerere.ai.provider.ClaudePromptCacheTtl
 import me.rerere.ai.provider.ProviderSetting
+import me.rerere.ai.provider.ChatGPTRegistration
 import me.rerere.ai.provider.ProviderQuota
 import me.rerere.ai.provider.UsageWindow
 import me.rerere.ai.provider.supportsQuota
@@ -41,6 +42,7 @@ import me.rerere.rikkahub.data.ai.account.AccountLoginStatus
 import me.rerere.oauth.CustomTabsOAuthAuthorizationLauncher
 import me.rerere.rikkahub.data.ai.account.ProviderAccountManager
 import me.rerere.rikkahub.data.datastore.DEFAULT_PROVIDERS
+import me.rerere.rikkahub.data.datastore.chatGPTAccountsFor
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowRight01
 import me.rerere.hugeicons.stroke.Cancel01
@@ -60,6 +62,7 @@ import me.rerere.rikkahub.ui.components.ui.CardGroupScope
 import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceButtons
 import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceLabel
 import me.rerere.rikkahub.ui.components.ui.switchItem
+import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.theme.JetbrainsMono
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -374,8 +377,9 @@ private fun ProviderConfigureAccount(
     val loginStatus by accountManager.loginStatus.collectAsStateWithLifecycle()
     val status = loginStatus[provider.id]
     val credential = provider.credential
-    // 退出登录后仍记着的 ChatGPT 账号，可以直接登录回去
-    val previousAccount = (provider as? ProviderSetting.ChatGPT)?.registration
+    // 以前登录过的 ChatGPT 账号，可以直接登录回去
+    val settings = LocalSettings.current
+    val savedAccounts = (provider as? ProviderSetting.ChatGPT)?.let { settings.chatGPTAccountsFor(it) }.orEmpty()
     val toaster = LocalToaster.current
     val sessionNotRevokedWarning = stringResource(R.string.setting_provider_page_chatgpt_session_not_revoked)
 
@@ -433,22 +437,32 @@ private fun ProviderConfigureAccount(
                 headlineContent = { Text(stringResource(R.string.setting_provider_page_waiting_authorization)) },
             )
         } else {
+            val lastAccount = savedAccounts.firstOrNull()
             item(
-                onClick = { accountManager.startLogin(provider.id, context) },
+                onClick = { accountManager.startLogin(provider.id, context, lastAccount) },
                 leadingContent = { CardGroupIcon(HugeIcons.Login03) },
                 supportingContent = when (status) {
                     is AccountLoginStatus.Failed -> {
                         { Text(status.message, color = MaterialTheme.colorScheme.error) }
                     }
 
-                    else -> previousAccount?.email?.let { { Text(it) } }
+                    else -> lastAccount?.let { { Text(it.label(savedAccounts)) } }
                 },
                 trailingContent = { Icon(HugeIcons.ArrowRight01, contentDescription = null) },
                 headlineContent = { Text(signInLabel) },
             )
-            if (previousAccount != null) {
+            savedAccounts.drop(1).forEach { account ->
                 item(
-                    onClick = { accountManager.startLogin(provider.id, context, useNewAccount = true) },
+                    onClick = { accountManager.startLogin(provider.id, context, account) },
+                    leadingContent = { CardGroupIcon(HugeIcons.Login03) },
+                    supportingContent = { Text(account.label(savedAccounts)) },
+                    trailingContent = { Icon(HugeIcons.ArrowRight01, contentDescription = null) },
+                    headlineContent = { Text(signInLabel) },
+                )
+            }
+            if (lastAccount != null) {
+                item(
+                    onClick = { accountManager.startLogin(provider.id, context) },
                     leadingContent = { CardGroupIcon(HugeIcons.UserCircle) },
                     trailingContent = { Icon(HugeIcons.ArrowRight01, contentDescription = null) },
                     headlineContent = { Text(stringResource(R.string.setting_provider_page_chatgpt_other_account)) },
@@ -476,6 +490,12 @@ private fun ProviderConfigureAccount(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 4.dp),
     )
+}
+
+// 同一个邮箱在不同工作区下是不同的注册，邮箱重复时带上 client_id 的末尾几位区分
+private fun ChatGPTRegistration.label(accounts: List<ChatGPTRegistration>): String {
+    val email = email ?: return clientId
+    return if (accounts.count { it.email == email } > 1) "$email (${clientId.takeLast(6)})" else email
 }
 
 // 订阅用量：每个窗口一条进度和重置时间

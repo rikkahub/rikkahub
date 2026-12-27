@@ -99,7 +99,10 @@ sequenceDiagram
 
 - 用户可以只同意登录、不同意使用套餐额度。这时不保存凭据，只保存 `registration`（`planUsageGranted = false`），提示用户重新登录，
   下次登录带 `prompt=consent` 重新征求同意。
-- 再次登录同一个账号沿用 `registration.clientId`，并核对 `sub` 没变；选择「使用其他 ChatGPT 账号」时重新注册。
+- 每次用 `dynamic_agent_client` 登录都会在 ChatGPT 里多注册一个 RikkaHub，而且没有接口可以删除，所以签发过的都记在 `Settings.chatGPTRegistrations`：
+  回调一带回 `client_id` 就保存，后面换 token 失败也能沿用；删除提供商不会清掉它，重新添加或添加第二个提供商时可以直接选。
+- 登录界面列出记着的账号，选中后用它的 `client_id` 登录，并核对 `sub` 没变；只有选择「使用其他 ChatGPT 账号」时才重新注册。
+  一个 `client_id` 只能用于注册时的账号和工作区，不能拿来登录别的账号，也不能按邮箱合并。
 - `ext_agent_host_id` 每台设备不同，保存在 `noBackupFilesDir`，不进设置和备份。
 - 退出登录先清除本地凭据，等正在进行的刷新结束后再撤销服务端的会话（刷新换了新的 refresh token 就撤销新的，最多试 3 次），没能确认撤销时提示用户去 ChatGPT 设置里断开。
 - 旧版本借用 Codex CLI 的 `client_id` 登录，那些凭据没有对应的 `registration`，由 `Settings.normalized()` 清除，用户需要重新登录。

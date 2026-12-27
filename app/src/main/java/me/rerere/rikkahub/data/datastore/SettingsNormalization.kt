@@ -1,10 +1,27 @@
 package me.rerere.rikkahub.data.datastore
 
+import me.rerere.ai.provider.ChatGPTRegistration
 import me.rerere.ai.provider.ProviderSetting
 
 /** 读盘后和每次修改后都要过一遍，保证内存里的设置始终是规整的。 */
 internal fun Settings.normalized(): Settings =
     withBuiltInDefaults().withoutInvalidReferences().withValuesInRange().withoutLegacyChatGPTCredentials()
+        .withProviderChatGPTRegistrations()
+
+// 提供商正在用的注册都记一份，提供商删掉以后还能沿用
+private fun Settings.withProviderChatGPTRegistrations(): Settings =
+    providers.filterIsInstance<ProviderSetting.ChatGPT>()
+        .mapNotNull { it.registration }
+        .fold(this) { settings, registration -> settings.withChatGPTRegistration(registration) }
+
+/** 记下 [registration]，已有同一个 `client_id` 的就替换 */
+internal fun Settings.withChatGPTRegistration(registration: ChatGPTRegistration): Settings = copy(
+    chatGPTRegistrations = chatGPTRegistrations.filterNot { it.clientId == registration.clientId } + registration
+)
+
+/** [provider] 可以直接登录回去的 ChatGPT 账号，它上次用的排在最前，其余按最近使用排序 */
+fun Settings.chatGPTAccountsFor(provider: ProviderSetting.ChatGPT): List<ChatGPTRegistration> =
+    (listOfNotNull(provider.registration) + chatGPTRegistrations.asReversed()).distinctBy { it.clientId }
 
 // 旧版本借用 Codex CLI 的 client_id 登录，拿到的凭据在官方接口上不能用，需要重新登录。旧备份里也可能有
 internal fun Settings.withoutLegacyChatGPTCredentials(): Settings =

@@ -20,6 +20,7 @@ import me.rerere.ai.provider.ProviderSetting
 import me.rerere.oauth.OAuthCallback
 import me.rerere.rikkahub.AppScope
 import me.rerere.rikkahub.data.datastore.SettingsStore
+import me.rerere.rikkahub.data.datastore.chatGPTAccountsFor
 import me.rerere.rikkahub.data.datastore.withoutChatGPTCredentials
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
@@ -154,6 +155,7 @@ class ProviderAccountManagerTest {
         clientId: String = "oaiapp_1",
         subject: String = "account",
         revokeCode: Int = 200,
+        tokenCode: Int = 200,
     ) = OkHttpClient.Builder().addInterceptor { chain ->
         val request = chain.request().also { requests += it }
         val idToken = signer.sign(
@@ -163,7 +165,7 @@ class ProviderAccountManagerTest {
         val (code, body) = when (request.url.encodedPath) {
             "/.well-known/jwks.json" -> 200 to signer.jwks.toString()
             "/api/accounts/oauth/revoke" -> revokeCode to ""
-            else -> 200 to """{"access_token":"access","refresh_token":"refresh","expires_in":3600,
+            else -> tokenCode to """{"access_token":"access","refresh_token":"refresh","expires_in":3600,
                 "id_token":"$idToken","scope":"$scope"}"""
         }
         Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("")
@@ -219,6 +221,42 @@ class ProviderAccountManagerTest {
         assertTrue(runCatching { manager.complete(null, other) }.isFailure)
         // 重新登录时回调可以不带 client_id
         assertEquals("access", manager.complete(null, provider.registration).credential?.accessToken)
+    }
+
+    @Test
+    fun `client issued before a failed login is reused on retry`() = runBlocking {
+        val store = createStore()
+
+        val failed = runCatching {
+            ProviderAccountManager(
+                store,
+                appScope,
+                authServer(clientId = "oaiapp_2", tokenCode = 503)
+            ).complete("oaiapp_2")
+        }
+
+        assertTrue(failed.isFailure)
+        val issued = store.settingsFlow.value.chatGPTAccountsFor(ProviderSetting.ChatGPT())
+            .single { it.clientId == "oaiapp_2" }
+        // 重试时用签发过的 client_id，登录成功后补全账号信息
+        val login = ProviderAccountManager(store, appScope, authServer(clientId = "oaiapp_2")).complete(null, issued)
+        assertEquals(ChatGPTRegistration("oaiapp_2", "account", "user@example.com"), login.registration)
+    }
+
+    @Test
+    fun `registrations outlive the provider and are offered to new ones`() = runBlocking {
+        val store = createStore()
+        val other = ChatGPTRegistration(clientId = "oaiapp_2", subject = "other")
+        store.update { it.copy(providers = it.providers + ProviderSetting.ChatGPT(registration = other)) }
+
+        store.update { settings ->
+            settings.copy(providers = settings.providers.filterNot { it is ProviderSetting.ChatGPT })
+        }
+
+        val settings = store.settingsFlow.value
+        assertEquals(listOf(other, provider.registration), settings.chatGPTAccountsFor(ProviderSetting.ChatGPT()))
+        // 提供商自己上次用的账号优先
+        assertEquals(listOf(provider.registration, other), settings.chatGPTAccountsFor(provider))
     }
 
     @Test

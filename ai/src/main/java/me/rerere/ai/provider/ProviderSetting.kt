@@ -26,15 +26,16 @@ data class OAuthCredential(
 }
 
 /**
- * RikkaHub 在某个 ChatGPT 账号下的客户端注册，首次登录时由 OpenAI 签发。
+ * RikkaHub 在某个 ChatGPT 账号的某个工作区下的客户端注册，首次登录时由 OpenAI 签发。
+ * 同一个邮箱可以有多份，用 [clientId] 区分。
  *
  * 里面没有密钥。退出登录后也保留，再次登录同一账号时沿用，用户在 ChatGPT 里设置的用量上限才不会丢。
  */
 @Serializable
 data class ChatGPTRegistration(
     val clientId: String,
-    // ID token 的 sub，重新登录时用来确认还是同一个账号
-    val subject: String,
+    // ID token 的 sub，重新登录时用来确认还是同一个账号。已经签发、但登录没走完时还不知道
+    val subject: String? = null,
     val email: String? = null,
     // 用户是否允许使用套餐额度，没允许时下次登录要重新征求同意
     val planUsageGranted: Boolean = true,

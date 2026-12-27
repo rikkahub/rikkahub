@@ -30,6 +30,7 @@ import me.rerere.oauth.OAuthLoopbackCallbackServer
 import me.rerere.rikkahub.AppScope
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.SettingsStore
+import me.rerere.rikkahub.data.datastore.withChatGPTRegistration
 import me.rerere.rikkahub.utils.JsonInstant
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -82,8 +83,8 @@ class ProviderAccountManager(
     private val _loginStatus = MutableStateFlow<Map<Uuid, AccountLoginStatus>>(emptyMap())
     val loginStatus: StateFlow<Map<Uuid, AccountLoginStatus>> = _loginStatus.asStateFlow()
 
-    /** [useNewAccount] 只对 ChatGPT 有效：不沿用上次登录的账号，重新选择并注册 */
-    fun startLogin(providerId: Uuid, context: Context, useNewAccount: Boolean = false) {
+    /** [registration] 只对 ChatGPT 有效：要登录回去的账号，为 null 时会注册一个新的客户端 */
+    fun startLogin(providerId: Uuid, context: Context, registration: ChatGPTRegistration? = null) {
         val provider = findAccount(providerId) ?: return
         loginJobs.remove(providerId)?.cancel()
         setStatus(providerId, AccountLoginStatus.Authorizing)
@@ -91,10 +92,7 @@ class ProviderAccountManager(
             try {
                 when (provider) {
                     is ProviderSetting.ChatGPT -> {
-                        val login = loginChatGPT(
-                            registration = provider.registration.takeUnless { useNewAccount },
-                            context = context.applicationContext,
-                        )
+                        val login = loginChatGPT(registration, context.applicationContext)
                         updateAccount(providerId) {
                             (it as ProviderSetting.ChatGPT)
                                 .copy(credential = login.credential, registration = login.registration)
@@ -278,7 +276,11 @@ class ProviderAccountManager(
         val code = callback.code ?: error("No authorization code returned")
         val issuedClientId = callback.clientId?.takeIf { it.isNotBlank() }
         val clientId = if (registration == null) {
-            issuedClientId?.takeIf { it != ChatGPTAuth.DYNAMIC_CLIENT_ID } ?: error("No client ID was issued")
+            val newClientId = issuedClientId?.takeIf { it != ChatGPTAuth.DYNAMIC_CLIENT_ID }
+                ?: error("No client ID was issued")
+            // 这时 OpenAI 那边已经注册好了，后面的步骤失败时要能沿用，不然每重试一次就多一个 RikkaHub
+            settingsStore.update { it.withChatGPTRegistration(ChatGPTRegistration(newClientId)) }
+            newClientId
         } else {
             // 重新登录时回调可以不带 client_id，带了就必须是原来的
             check(issuedClientId == null || issuedClientId == registration.clientId) { "Unexpected client ID" }
@@ -295,7 +297,7 @@ class ProviderAccountManager(
             nonce = nonce,
         )
         val subject = claims.claimString("sub") ?: error("ID token has no subject")
-        check(registration == null || registration.subject == subject) {
+        check(registration?.subject == null || registration.subject == subject) {
             "Signed in with a different ChatGPT account"
         }
 
