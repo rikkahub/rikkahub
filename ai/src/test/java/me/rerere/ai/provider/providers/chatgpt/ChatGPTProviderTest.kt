@@ -258,4 +258,15 @@ class ChatGPTProviderTest {
         assertNull(request.header("ChatGPT-Account-ID"))
         assertNull(request.header("originator"))
     }
+
+    @Test
+    fun `session headers used for prompt caching carry the session id`() {
+        fun headers(sessionId: String?) =
+            Request.Builder().url("https://api.openai.com/v1/responses").configureSession(sessionId).build().headers
+
+        listOf("session-id", "thread-id", "x-client-request-id").forEach {
+            assertEquals("conversation-42", headers("conversation-42")[it])
+        }
+        assertEquals(0, headers(null).size)
+    }
 }

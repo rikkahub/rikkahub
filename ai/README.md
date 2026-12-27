@@ -188,7 +188,7 @@ sequenceDiagram
 
 - 鉴权头只有 `Authorization: Bearer <accessToken>`；
 - `POST /responses` 只支持流式，`store` 必须为 false；system 提示以 `developer` 消息放在 `input` 里，不接受 `system` 消息；
-  不接受 `max_output_tokens`、`temperature`、`top_p`；总是请求 `reasoning.encrypted_content`，会话 ID 作为 `prompt_cache_key`；
+  不接受 `max_output_tokens`、`temperature`、`top_p`；总是请求 `reasoning.encrypted_content`，会话 ID 作为 `prompt_cache_key`，并放进 `session-id`、`thread-id`、`x-client-request-id` 请求头（少了这些头几乎命中不了提示缓存）；
 - 顶层 `tools` 不接受函数工具，放在 `input` 开头的 `additional_tools` 里；`web_search` 仍在顶层；不支持 `image_generation`；
 - `GET /models` 返回当前账号可用的模型，格式和用 API Key 时不同；
 - 没有用量接口，界面上只提供跳转到 ChatGPT 用量设置的入口。

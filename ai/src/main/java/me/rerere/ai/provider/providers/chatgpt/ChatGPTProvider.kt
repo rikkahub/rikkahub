@@ -81,7 +81,10 @@ class ChatGPTProvider(
         endpoint = ResponsesEndpoint(
             url = "$OPENAI_BASE_URL/responses",
             capabilities = CHATGPT_CAPABILITIES,
-            configureRequest = { configureAuth(providerSetting, params.customHeaders) },
+            configureRequest = {
+                configureAuth(providerSetting, params.customHeaders)
+                configureSession(params.sessionId)
+            },
         ),
         messages = messages,
         params = params,
@@ -113,6 +116,17 @@ class ChatGPTProvider(
         setting: ProviderSetting.ChatGPT,
         customHeaders: List<CustomHeader> = emptyList(),
     ) = configureAccountAuth(credentials, setting, customHeaders) {}
+}
+
+/**
+ * 和 Codex CLI 一致的会话头。套餐路由靠它们把同一会话送到有缓存的机器，只带 `prompt_cache_key` 几乎命中不了。
+ * 官方文档没有写，参照 https://github.com/anomalyco/opencode/issues/53765
+ */
+internal fun Request.Builder.configureSession(sessionId: String?): Request.Builder = apply {
+    if (sessionId == null) return@apply
+    header("session-id", sessionId)
+    header("thread-id", sessionId)
+    header("x-client-request-id", sessionId)
 }
 
 /** 解析 `GET /models` 的结果，只保留可以在模型选择器里展示的模型 */
