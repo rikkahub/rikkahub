@@ -48,8 +48,8 @@ class MathBlockSelectionTest {
     fun selectAllIncludesFormula() {
         setMarkdown("Before\n\n$$\nE = mc^2\n$$\n\nAfter")
         compose.onNodeWithText("Before").longPress()
-        compose.runOnUiThread { toolbar.selectAll!!() }
-        compose.mainClock.advanceTimeBy(500)
+        compose.runOnIdle { toolbar.selectAll!!() }
+        compose.waitForIdle()
         assertEquals("Before\n$\$E = mc^2$$\nAfter", copy())
     }
 
@@ -77,16 +77,14 @@ class MathBlockSelectionTest {
         }
     }
 
-    // 有选区时选择容器会持续重组，等不到 idle，改为手动推进时钟
     private fun SemanticsNodeInteraction.longPress() {
-        compose.mainClock.autoAdvance = false
         performTouchInput { longClick() }
-        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
     }
 
     private fun copy(): String? {
-        compose.runOnUiThread { toolbar.copy!!() }
-        compose.mainClock.advanceTimeBy(500)
+        compose.runOnIdle { toolbar.copy!!() }
+        compose.waitForIdle()
         return clipboard.entry?.clipData?.getItemAt(0)?.text?.toString()
     }
 
