@@ -5,9 +5,11 @@ import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import me.rerere.ai.agent.AgentHooks
 import me.rerere.ai.agent.AgentRequest
+import me.rerere.ai.agent.RetryAttempt
 import me.rerere.ai.agent.RetryPolicy
 import me.rerere.ai.agent.StepRequest
 import me.rerere.ai.agent.expandNotices
@@ -19,6 +21,8 @@ import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ProviderManager
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.provider.TextGenerationParams
+import me.rerere.ai.ui.StreamChunk
+import me.rerere.ai.ui.StreamChunkHandler
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.ai.ui.limitContext
@@ -180,16 +184,22 @@ class ChatRequestFactory(
      * 请求按正常对话组装（系统提示词、工具定义、参数和 sessionId 都相同），只在末尾追加压缩指令，
      * 前缀与上一轮对话一致，可以命中提示词缓存，模型也能看到工具调用和结果。
      * 工具定义必须保留：它属于请求前缀，去掉或改动 tool_choice 都会让缓存失效。
+     *
+     * [onRetry] 在每次重试等待前调用；[onReceiving] 在收到第一份内容时调用，说明重试已经成功。
      */
     suspend fun generateCompressionSummary(
         turn: ChatTurnContext,
         messages: List<UIMessage>,
         compressPrompt: String,
+        onRetry: (RetryAttempt) -> Unit = {},
+        onReceiving: () -> Unit = {},
     ): String {
         // 组装请求要把全部历史过一遍输入转换器，长对话要算好几秒：不能放在调用方的主线程上，
         // 这段纯计算里也检查不到取消。放进独立的协程，调用方取消时 await 立刻返回、不用等它算完；
         // 没算完的那份同时被取消，在下一个挂起点停下，最迟在发出请求之前
-        val work = CoroutineScope(Dispatchers.IO).async { requestCompressionSummary(turn, messages, compressPrompt) }
+        val work = CoroutineScope(Dispatchers.IO).async {
+            requestCompressionSummary(turn, messages, compressPrompt, onRetry, onReceiving)
+        }
         return try {
             work.await()
         } finally {
@@ -201,24 +211,25 @@ class ChatRequestFactory(
         turn: ChatTurnContext,
         messages: List<UIMessage>,
         compressPrompt: String,
+        onRetry: (RetryAttempt) -> Unit,
+        onReceiving: () -> Unit,
     ): String {
-        val (requestMessages, params) = buildStep(turn, messages)
+        val step = buildStep(turn, messages)
         // 压缩指令不经过输入转换器，模板转换器会把其中的花括号当成模板语法
-        val result = withRetry(
-            policy = turn.settings.retryPolicy(),
-            onRetry = { Log.w(TAG, "Compression request failed, retrying in ${it.delay}", it.cause) },
-        ) {
-            usageRecorder.wrap(
-                providerManager.getProviderByType(turn.providerSetting),
-                UsageTag(UsageSource.COMPRESSION, turn.assistant.id, turn.conversationId),
-            ).generateText(
-                providerSetting = turn.providerSetting,
-                messages = requestMessages + UIMessage.user(compressPrompt),
-                // 助手的输出上限是给聊天回复定的，结构化摘要写不完会被截断；max_tokens 不属于请求前缀，改了不影响缓存
-                params = params.copy(maxTokens = null),
-            )
+        val requestMessages = step.messages + UIMessage.user(compressPrompt)
+        // 助手的输出上限是给聊天回复定的，结构化摘要写不完会被截断；max_tokens 不属于请求前缀，改了不影响缓存
+        val params = step.params.copy(maxTokens = null)
+        val provider = usageRecorder.wrap(
+            providerManager.getProviderByType(turn.providerSetting),
+            UsageTag(UsageSource.COMPRESSION, turn.assistant.id, turn.conversationId),
+        )
+        val reply = withRetry(policy = turn.settings.retryPolicy(), onRetry = { onRetry(it) }) {
+            // 不看助手的流式输出开关，一律用流式：长对话的摘要要写几分钟，非流式期间连接上没有任何数据，
+            // 容易被网关或运营商断开，客户端要等到读超时（10 分钟）才发现
+            provider.streamText(turn.providerSetting, requestMessages, params)
+                .collectCompressionReply(turn.model, onReceiving)
         }
-        val summary = result.message.compressionSummaryOrNull()
+        val summary = reply.compressionSummaryOrNull()
             ?: error(context.getString(R.string.chat_page_compress_tool_call_response))
         return summary.ifBlank { error("Failed to generate compressed summary") }
     }
@@ -305,6 +316,31 @@ internal fun List<UIMessage>.withContinuationHint(): List<UIMessage> {
     return toMutableList().also {
         it[index] = checkpoint.copy(parts = checkpoint.parts + UIMessagePart.Text(CONTINUATION_HINT))
     }
+}
+
+/**
+ * 把压缩请求的响应流合并成一条消息，收到第一份内容时调用 [onReceiving]。
+ *
+ * 连接中途正常关闭时流也会正常结束，只是没有结束原因。半截摘要会让之后的请求丢掉没写到的历史，所以要报错。
+ */
+internal suspend fun Flow<StreamChunk>.collectCompressionReply(
+    model: Model,
+    onReceiving: () -> Unit = {},
+): UIMessage {
+    val handler = StreamChunkHandler(model)
+    var reply = UIMessage(role = MessageRole.ASSISTANT, parts = emptyList(), modelId = model.id)
+    var receiving = false
+    var finishReason: String? = null
+    collect { chunk ->
+        if (!receiving) {
+            receiving = true
+            onReceiving()
+        }
+        if (chunk is StreamChunk.Finish) finishReason = chunk.finishReason
+        reply = handler.handle(listOf(reply), chunk).single()
+    }
+    checkNotNull(finishReason) { "The response ended before the summary was complete" }
+    return reply
 }
 
 /**

@@ -109,6 +109,8 @@ data class ChatError(
     val conversationId: Uuid? = null,
     val timestamp: Long = System.currentTimeMillis(),
     val solution: ChatErrorSolution? = null,
+    /** 几秒后自动消失；要等很久才出结果的操作设为 false，失败时用户多半没盯着屏幕 */
+    val autoDismiss: Boolean = true,
 )
 
 enum class ChatErrorSolution {
@@ -202,10 +204,19 @@ class ChatService(
         conversationId: Uuid? = null,
         title: String? = null,
         solution: ChatErrorSolution? = null,
+        autoDismiss: Boolean = true,
     ) {
         if (error is CancellationException) return
-        _errors.update {
-            it + ChatError(title = title, error = error, conversationId = conversationId, solution = solution)
+        val added = ChatError(
+            title = title,
+            error = error,
+            conversationId = conversationId,
+            solution = solution,
+            autoDismiss = autoDismiss,
+        )
+        _errors.update { errors ->
+            // 不会自动消失的错误每个对话只留最新一条，免得每轮自动压缩都失败时越堆越多
+            errors.filterNot { !autoDismiss && !it.autoDismiss && it.conversationId == conversationId } + added
         }
     }
 
@@ -1023,7 +1034,12 @@ class ChatService(
                 ) { result ->
                     // 停止生成取消的不算失败，addError 会忽略
                     result.onFailure { e ->
-                        addError(e, session.id, title = context.getString(R.string.error_title_compress_conversation))
+                        addError(
+                            error = e,
+                            conversationId = session.id,
+                            title = context.getString(R.string.error_title_compress_conversation),
+                            autoDismiss = false,
+                        )
                     }
                 }
             }
@@ -1057,7 +1073,12 @@ class ChatService(
                 result.onFailure { e ->
                     Log.w(TAG, "Auto compression failed", e)
                     // 这一轮的回复已经完成，压缩失败不暂停队列；取消时 addError 会忽略
-                    addError(e, session.id, title = context.getString(R.string.error_title_auto_compress))
+                    addError(
+                        error = e,
+                        conversationId = session.id,
+                        title = context.getString(R.string.error_title_auto_compress),
+                        autoDismiss = false,
+                    )
                 }
             }
         }
@@ -1129,7 +1150,12 @@ class ChatService(
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             Log.w(TAG, "Mid-turn compression failed", e)
-            addError(e, session.id, title = context.getString(R.string.error_title_auto_compress))
+            addError(
+                error = e,
+                conversationId = session.id,
+                title = context.getString(R.string.error_title_auto_compress),
+                autoDismiss = false,
+            )
             false
         } finally {
             session.processingStatus.value = null
@@ -1182,6 +1208,11 @@ class ChatService(
                 locale = Locale.getDefault().displayName,
                 midTurn = midTurn,
             ),
+            onRetry = { attempt ->
+                logRetry(attempt)
+                session.processingStatus.value = retryStatus(attempt)
+            },
+            onReceiving = { session.processingStatus.value = context.getString(R.string.chat_page_compressing) },
         )
 
         // 原消息原样保留，摘要插在压缩范围的最后一条消息之后。摘要生成期间对话可能已变化，
