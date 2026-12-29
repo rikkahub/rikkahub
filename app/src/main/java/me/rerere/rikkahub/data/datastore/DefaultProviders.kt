@@ -81,6 +81,34 @@ val DEFAULT_PROVIDERS = listOf(
         builtIn = true
     ),
     ProviderSetting.OpenAI(
+        id = Uuid.parse("e7277f61-a8e2-47ae-9591-4cd4872754e4"),
+        name = "新希望",
+        baseUrl = "https://www.xinxiwang.org/v1",
+        apiKey = "",
+        enabled = true,
+        builtIn = true,
+        description = {
+            Text(
+                text = buildAnnotatedString {
+                    append("专注于 AI 角色扮演与沉浸式剧情互动的多模型平台，汇聚 Gemini、Claude、DeepSeek 等热门模型。无论是细腻的情感描写、温馨的日常陪伴，还是跌宕起伏的长篇剧情，都能找到适合自己的模型。")
+                    appendLine()
+                    append("众多模型支持按次计费，价格亲民，费用透明，长聊也能轻松掌控预算。")
+                    appendLine()
+                    append("新用户注册即送免费试吃额度，先体验，再决定！")
+                    appendLine()
+                    withLink(LinkAnnotation.Url("https://www.xinxiwang.org/tenfs")) {
+                        withStyle(SpanStyle(MaterialTheme.colorScheme.primary)) {
+                            append("➡️领取免费试吃")
+                        }
+                    }
+                }
+            )
+        },
+        shortDescription = {
+            Text("强烈推荐 专为沉浸式角色扮演打造，注册免费试吃！")
+        },
+    ),
+    ProviderSetting.OpenAI(
         id = Uuid.parse("2a05506f-3a59-450a-a493-33a82bc85a81"),
         name = "APIMart",
         baseUrl = "https://api.apimart.ai/v1",
