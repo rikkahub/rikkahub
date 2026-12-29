@@ -2046,4 +2046,9 @@
   <string name="workspace_sandbox_public_access">การเข้าถึงพอร์ตสาธารณะ</string>
   <string name="workspace_sandbox_public_access_desc">ช่วยให้ AI ส่งลิงก์ไปยังหน้าเว็บที่ทำงานอยู่ในแซนด์บ็อกซ์ให้คุณได้ ใครก็ตามที่มีลิงก์สามารถเปิดได้ ลิงก์จะใช้งานไม่ได้เมื่อแซนด์บ็อกซ์ถูกหยุดชั่วคราว</string>
   <string name="workspace_sandbox_locked">รีเซ็ตแซนด์บ็อกซ์ในหน้ารายละเอียดเพื่อเปลี่ยนบริการ เทมเพลต พฤติกรรมการหยุดชั่วคราว หรือการเข้าถึงสาธารณะ</string>
+  <string name="setting_provider_page_category_all">ทั้งหมด</string>
+  <string name="setting_provider_page_category_official">อย่างเป็นทางการ</string>
+  <string name="setting_provider_page_category_aggregator">ผู้รวบรวม</string>
+  <string name="setting_provider_page_category_third_party">บุคคลที่สาม</string>
+  <string name="setting_provider_page_category_custom">กำหนดเอง</string>
 </resources>

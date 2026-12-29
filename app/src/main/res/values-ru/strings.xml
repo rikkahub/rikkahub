@@ -2046,4 +2046,9 @@
   <string name="workspace_sandbox_public_access">Публичный доступ к портам</string>
   <string name="workspace_sandbox_public_access_desc">Позволяет ИИ давать вам ссылки на веб-страницы, работающие в песочнице. Любой, у кого есть ссылка, может её открыть. Ссылка перестаёт работать, когда песочница приостановлена</string>
   <string name="workspace_sandbox_locked">Сбросьте песочницу на странице сведений, чтобы изменить сервис, шаблон, поведение при приостановке или публичный доступ</string>
+  <string name="setting_provider_page_category_all">Все</string>
+  <string name="setting_provider_page_category_official">Официальные</string>
+  <string name="setting_provider_page_category_aggregator">Агрегаторы</string>
+  <string name="setting_provider_page_category_third_party">Сторонние</string>
+  <string name="setting_provider_page_category_custom">Пользовательские</string>
 </resources>

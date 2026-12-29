@@ -2048,4 +2048,9 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="workspace_sandbox_public_access">允许公网访问端口</string>
   <string name="workspace_sandbox_public_access_desc">AI 可以给出沙箱内网页的链接。知道链接的人都能打开，沙箱暂停后链接失效</string>
   <string name="workspace_sandbox_locked">如需更换服务商、模板、暂停方式或公网访问，请先在详情页重置沙箱</string>
+  <string name="setting_provider_page_category_all">全部</string>
+  <string name="setting_provider_page_category_official">官方</string>
+  <string name="setting_provider_page_category_aggregator">聚合</string>
+  <string name="setting_provider_page_category_third_party">第三方</string>
+  <string name="setting_provider_page_category_custom">自定义</string>
 </resources>

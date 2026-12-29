@@ -2046,4 +2046,9 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="workspace_sandbox_public_access">パブリックポートへのアクセス</string>
   <string name="workspace_sandbox_public_access_desc">AI がサンドボックス内で実行中の Web ページへのリンクを提示できるようにします。リンクを知っている人は誰でも開けます。サンドボックスが一時停止すると、リンクは機能しなくなります</string>
   <string name="workspace_sandbox_locked">サービス、テンプレート、一時停止の動作、パブリックアクセスを変更するには、詳細ページでサンドボックスをリセットしてください</string>
+  <string name="setting_provider_page_category_all">すべて</string>
+  <string name="setting_provider_page_category_official">公式</string>
+  <string name="setting_provider_page_category_aggregator">アグリゲーター</string>
+  <string name="setting_provider_page_category_third_party">サードパーティ</string>
+  <string name="setting_provider_page_category_custom">カスタム</string>
 </resources>

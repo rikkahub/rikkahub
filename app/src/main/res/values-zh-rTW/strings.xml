@@ -2044,4 +2044,9 @@
   <string name="workspace_sandbox_public_access">公開連接埠存取</string>
   <string name="workspace_sandbox_public_access_desc">讓 AI 可以提供你在沙盒中執行之網頁的連結。任何取得連結的人都能開啟。沙盒暫停時，連結將停止運作</string>
   <string name="workspace_sandbox_locked">在詳細資料頁面重設沙盒，以變更服務、範本、暫停行為或公開存取</string>
+  <string name="setting_provider_page_category_all">全部</string>
+  <string name="setting_provider_page_category_official">官方</string>
+  <string name="setting_provider_page_category_aggregator">聚合</string>
+  <string name="setting_provider_page_category_third_party">第三方</string>
+  <string name="setting_provider_page_category_custom">自訂</string>
 </resources>

@@ -2046,4 +2046,9 @@
   <string name="workspace_sandbox_public_access">Public port access</string>
   <string name="workspace_sandbox_public_access_desc">Lets the AI give you links to web pages running in the sandbox. Anyone with the link can open it. The link stops working when the sandbox is paused</string>
   <string name="workspace_sandbox_locked">Reset the sandbox on the details page to change the service, template, pause behavior or public access</string>
+  <string name="setting_provider_page_category_all">All</string>
+  <string name="setting_provider_page_category_official">Official</string>
+  <string name="setting_provider_page_category_aggregator">Aggregator</string>
+  <string name="setting_provider_page_category_third_party">Third-party</string>
+  <string name="setting_provider_page_category_custom">Custom</string>
 </resources>

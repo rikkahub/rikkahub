@@ -2044,4 +2044,9 @@
   <string name="workspace_sandbox_public_access">الوصول العام إلى المنفذ</string>
   <string name="workspace_sandbox_public_access_desc">يتيح للذكاء الاصطناعي أن يمنحك روابط لصفحات ويب تعمل داخل بيئة العزل. يمكن لأي شخص لديه الرابط فتحها. يتوقف الرابط عن العمل عند إيقاف بيئة العزل مؤقتًا</string>
   <string name="workspace_sandbox_locked">أعد تعيين بيئة العزل في صفحة التفاصيل لتغيير الخدمة أو القالب أو سلوك الإيقاف المؤقت أو الوصول العام</string>
+  <string name="setting_provider_page_category_all">الكل</string>
+  <string name="setting_provider_page_category_official">رسمي</string>
+  <string name="setting_provider_page_category_aggregator">مجمّع</string>
+  <string name="setting_provider_page_category_third_party">طرف ثالث</string>
+  <string name="setting_provider_page_category_custom">مخصص</string>
 </resources>

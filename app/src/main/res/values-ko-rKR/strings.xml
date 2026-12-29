@@ -2046,4 +2046,9 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="workspace_sandbox_public_access">공개 포트 액세스</string>
   <string name="workspace_sandbox_public_access_desc">AI가 샌드박스에서 실행 중인 웹 페이지의 링크를 제공할 수 있게 합니다. 링크를 가진 사람은 누구나 열 수 있습니다. 샌드박스가 일시 중지되면 링크가 작동하지 않습니다</string>
   <string name="workspace_sandbox_locked">서비스, 템플릿, 일시 중지 동작 또는 공개 액세스를 변경하려면 세부정보 페이지에서 샌드박스를 초기화하세요</string>
+  <string name="setting_provider_page_category_all">전체</string>
+  <string name="setting_provider_page_category_official">공식</string>
+  <string name="setting_provider_page_category_aggregator">애그리게이터</string>
+  <string name="setting_provider_page_category_third_party">타사</string>
+  <string name="setting_provider_page_category_custom">사용자 지정</string>
 </resources>

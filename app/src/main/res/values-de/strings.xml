@@ -2044,4 +2044,9 @@
   <string name="workspace_sandbox_public_access">Öffentlicher Portzugriff</string>
   <string name="workspace_sandbox_public_access_desc">Ermöglicht der KI, dir Links zu Webseiten zu geben, die in der Sandbox laufen. Jeder mit dem Link kann sie öffnen. Der Link funktioniert nicht mehr, wenn die Sandbox pausiert wird</string>
   <string name="workspace_sandbox_locked">Setze die Sandbox auf der Detailseite zurück, um Dienst, Vorlage, Pausierverhalten oder öffentlichen Zugriff zu ändern</string>
+  <string name="setting_provider_page_category_all">Alle</string>
+  <string name="setting_provider_page_category_official">Offiziell</string>
+  <string name="setting_provider_page_category_aggregator">Aggregator</string>
+  <string name="setting_provider_page_category_third_party">Drittanbieter</string>
+  <string name="setting_provider_page_category_custom">Benutzerdefiniert</string>
 </resources>
