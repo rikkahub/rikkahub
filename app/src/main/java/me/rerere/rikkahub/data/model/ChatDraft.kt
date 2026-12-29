@@ -6,6 +6,7 @@ import kotlin.uuid.Uuid
 
 /**
  * 聊天输入框的草稿，按会话保存在本地，切换会话或进程被杀后恢复（#2393）。
+ * [quote] 是要引用回复的文字，发送时才拼进正文。
  * 编辑已发送的消息时 [editingMessageId] 不为空，[editingParts] 是被编辑消息的原内容。
  */
 @Serializable
@@ -15,8 +16,9 @@ data class ChatDraft(
     val editingMessageId: Uuid? = null,
     val editingParts: List<UIMessagePart>? = null,
     val editingReasoning: String? = null,
+    val quote: String? = null,
 ) {
-    fun isEmpty(): Boolean = text.isBlank() && parts.isEmpty() && editingMessageId == null
+    fun isEmpty(): Boolean = text.isBlank() && parts.isEmpty() && editingMessageId == null && quote == null
 
     /** 草稿里新加的本地附件；编辑中原消息带的附件归会话所有，不算在内 */
     fun ownedFileUrls(): Set<String> = parts.localFileUrls() - editingParts.orEmpty().localFileUrls()
@@ -24,6 +26,6 @@ data class ChatDraft(
     /** 被编辑的消息已经不在了：保留输入的文字和新加的附件，退出编辑 */
     fun withoutEditing(): ChatDraft {
         val original = editingParts.orEmpty()
-        return ChatDraft(text = text, parts = parts.filter { it !in original })
+        return ChatDraft(text = text, parts = parts.filter { it !in original }, quote = quote)
     }
 }

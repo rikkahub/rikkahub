@@ -501,6 +501,10 @@ private fun ChatPageContent(
                         forkAt(it.id, false)
                     }
                 },
+                onQuote = {
+                    inputState.quoteText(it)
+                    inputState.focusRequester.requestFocus()
+                },
                 onDelete = {
                     if (loadingJob != null) {
                         vm.showDeleteBlockedWhileGeneratingError()

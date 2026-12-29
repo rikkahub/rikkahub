@@ -2064,4 +2064,7 @@
   <string name="chat_page_fork_from_checkpoint_desc">Only include the latest summary and the messages after it</string>
   <string name="chat_page_fork_full">Full conversation</string>
   <string name="chat_page_fork_full_desc">Include messages from before the compression; they are not sent to the model</string>
+  <string name="chat_message_quote">Quote</string>
+  <string name="chat_input_remove_quote">Remove quote</string>
+  <string name="chat_message_quote_paragraph">Quote paragraph</string>
 </resources>

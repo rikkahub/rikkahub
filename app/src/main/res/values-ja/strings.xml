@@ -2064,4 +2064,7 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="chat_page_fork_from_checkpoint_desc">最新の要約とそれ以降のメッセージのみを含めます</string>
   <string name="chat_page_fork_full">会話全体</string>
   <string name="chat_page_fork_full_desc">圧縮前のメッセージも含めます（モデルには送信されません）</string>
+  <string name="chat_message_quote">引用</string>
+  <string name="chat_input_remove_quote">引用を削除</string>
+  <string name="chat_message_quote_paragraph">段落を引用</string>
 </resources>

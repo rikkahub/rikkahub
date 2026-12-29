@@ -2064,4 +2064,7 @@
   <string name="chat_page_fork_from_checkpoint_desc">Включить только последнюю сводку и сообщения после неё</string>
   <string name="chat_page_fork_full">Полная беседа</string>
   <string name="chat_page_fork_full_desc">Включить сообщения до сжатия; они не отправляются модели</string>
+  <string name="chat_message_quote">Цитировать</string>
+  <string name="chat_input_remove_quote">Убрать цитату</string>
+  <string name="chat_message_quote_paragraph">Цитировать абзац</string>
 </resources>

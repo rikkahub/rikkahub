@@ -2062,4 +2062,7 @@
   <string name="chat_page_fork_from_checkpoint_desc">تضمين أحدث ملخص والرسائل التي تليه فقط</string>
   <string name="chat_page_fork_full">المحادثة الكاملة</string>
   <string name="chat_page_fork_full_desc">تضمين الرسائل التي سبقت الضغط؛ لا تُرسل إلى النموذج</string>
+  <string name="chat_message_quote">اقتباس</string>
+  <string name="chat_input_remove_quote">إزالة الاقتباس</string>
+  <string name="chat_message_quote_paragraph">اقتباس فقرة</string>
 </resources>

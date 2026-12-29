@@ -2062,4 +2062,7 @@
   <string name="chat_page_fork_from_checkpoint_desc">Nur die letzte Zusammenfassung und die darauffolgenden Nachrichten einbeziehen</string>
   <string name="chat_page_fork_full">Gesamte Unterhaltung</string>
   <string name="chat_page_fork_full_desc">Nachrichten von vor der Komprimierung einschließen; sie werden nicht an das Modell gesendet</string>
+  <string name="chat_message_quote">Zitieren</string>
+  <string name="chat_input_remove_quote">Zitat entfernen</string>
+  <string name="chat_message_quote_paragraph">Absatz zitieren</string>
 </resources>

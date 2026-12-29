@@ -2066,4 +2066,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="chat_page_fork_from_checkpoint_desc">只带最近一次压缩的摘要和之后的消息</string>
   <string name="chat_page_fork_full">完整对话</string>
   <string name="chat_page_fork_full_desc">包括压缩之前的消息，它们不会发送给模型</string>
+  <string name="chat_message_quote">引用</string>
+  <string name="chat_input_remove_quote">移除引用</string>
+  <string name="chat_message_quote_paragraph">引用整段</string>
 </resources>
