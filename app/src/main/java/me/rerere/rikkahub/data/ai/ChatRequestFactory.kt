@@ -29,6 +29,8 @@ import me.rerere.ai.ui.limitContext
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.ai.prompts.buildMemoryPrompt
 import me.rerere.rikkahub.data.ai.tools.ChatToolFactory
+import me.rerere.rikkahub.data.ai.tools.READ_DOCUMENT_TOOL
+import me.rerere.rikkahub.data.ai.tools.attachedDocuments
 import me.rerere.rikkahub.data.ai.transformers.Base64ImageToLocalFileTransformer
 import me.rerere.rikkahub.data.ai.transformers.DocumentAsPromptTransformer
 import me.rerere.rikkahub.data.ai.transformers.InputMessageTransformer
@@ -47,6 +49,7 @@ import me.rerere.rikkahub.data.ai.transformers.transforms
 import me.rerere.rikkahub.data.ai.transformers.visualTransforms
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.findProvider
+import me.rerere.rikkahub.data.files.DocumentReader
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.data.model.MemoryFile
@@ -88,12 +91,13 @@ class ChatRequestFactory(
     private val memoryRepository: MemoryRepository,
     templateTransformer: TemplateTransformer,
     workspaceRepository: WorkspaceRepository,
+    documentReader: DocumentReader,
 ) {
     private val inputTransformers: List<InputMessageTransformer> = listOf(
         TimeReminderTransformer,
         PromptInjectionTransformer,
         PlaceholderTransformer,
-        DocumentAsPromptTransformer,
+        DocumentAsPromptTransformer(documentReader),
         OcrTransformer,
         templateTransformer,
         WorkspaceReminderTransformer(workspaceRepository),
@@ -105,8 +109,17 @@ class ChatRequestFactory(
         RegexOutputTransformer,
     )
 
-    /** 解析本轮的助手、模型、记忆和工具；MCP 服务名不合法时抛出 InvalidMcpServerNamesException */
-    suspend fun createContext(settings: Settings, conversation: Conversation): ChatTurnContext {
+    /**
+     * 解析本轮的助手、模型、记忆和工具；MCP 服务名不合法时抛出 InvalidMcpServerNamesException。
+     *
+     * [history] 是本轮能看到的消息，还没按检查点裁剪，读取附件的工具只能访问其中的附件：
+     * 重新生成较早的回复时不能读到之后才上传的文件，已经压缩掉的仍然可以读。
+     */
+    suspend fun createContext(
+        settings: Settings,
+        conversation: Conversation,
+        history: List<UIMessage>,
+    ): ChatTurnContext {
         // 模型、思考级别、搜索、工具等以会话上固定的配置为准
         val assistant = settings.getAssistantOf(conversation)
         val model = settings.getChatModelOf(conversation)
@@ -127,6 +140,7 @@ class ChatRequestFactory(
                 model = model,
                 conversationId = conversation.id,
                 workspaceCwd = conversation.workspaceCwd,
+                documents = history.attachedDocuments(),
             ),
         )
     }
@@ -277,6 +291,7 @@ class ChatRequestFactory(
             settings = turn.settings,
             processingStatus = processingStatus,
             workspaceCwd = turn.workspaceCwd,
+            canReadDocuments = turn.tools.any { it.name == READ_DOCUMENT_TOOL },
         ).expandNotices()
         val params = TextGenerationParams(
             model = turn.model,

@@ -14,6 +14,8 @@ class TransformerContext(
     val settings: Settings,
     val processingStatus: MutableStateFlow<String?> = MutableStateFlow(null),
     val workspaceCwd: String? = null,
+    /** 这次请求带了读取附件的工具，长附件可以只附开头一段 */
+    val canReadDocuments: Boolean = false,
 )
 
 interface MessageTransformer {
@@ -66,6 +68,7 @@ suspend fun List<UIMessage>.transforms(
     settings: Settings,
     processingStatus: MutableStateFlow<String?> = MutableStateFlow(null),
     workspaceCwd: String? = null,
+    canReadDocuments: Boolean = false,
 ): List<UIMessage> {
     val ctx = TransformerContext(
         context = context,
@@ -74,6 +77,7 @@ suspend fun List<UIMessage>.transforms(
         settings = settings,
         processingStatus = processingStatus,
         workspaceCwd = workspaceCwd,
+        canReadDocuments = canReadDocuments,
     )
     return transformers.fold(this) { acc, transformer ->
         transformer.transform(ctx, acc)

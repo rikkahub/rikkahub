@@ -120,6 +120,12 @@ data class DiffMetadata(
     val diff: String? = null,
 ) : PartMetadata
 
+/** read_document 输出部件的元数据，入参里只有文件 ID，用来在 UI 上显示文件名，不会发送给 API */
+@Serializable
+data class DocumentMetadata(
+    val documentName: String? = null,
+) : PartMetadata
+
 /**
  * 将 metadata 解析为类型化的 [PartMetadata], 解析失败或 metadata 为 null 时返回 null
  *

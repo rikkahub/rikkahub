@@ -6,9 +6,6 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.net.toFile
 import androidx.core.net.toUri
-import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -23,6 +20,9 @@ import me.rerere.rikkahub.data.repository.FilesRepository
 import me.rerere.rikkahub.utils.exportImage
 import me.rerere.rikkahub.utils.exportImageFile
 import me.rerere.rikkahub.utils.getActivity
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -30,6 +30,7 @@ class FilesManager(
     private val context: Context,
     private val repository: FilesRepository,
     private val appScope: AppScope,
+    private val documentReader: DocumentReader,
 ) {
     companion object {
         private const val TAG = "FilesManager"
@@ -189,7 +190,8 @@ class FilesManager(
                                 val urls = createChatFilesByByteArrays(listOf(byteArray))
                                 Log.i(
                                     TAG,
-                                    "convertBase64ImagePartToLocalFile: convert base64 img to ${urls.joinToString(", ")}"
+                                    "convertBase64ImagePartToLocalFile: convert base64 img to " +
+                                        urls.joinToString(", ")
                                 )
                                 part.copy(
                                     url = urls.first().toString(),
@@ -207,13 +209,14 @@ class FilesManager(
 
     fun deleteChatFiles(uris: List<Uri>) {
         val relativePaths = mutableSetOf<String>()
-        uris.filter { it.toString().startsWith("file:") }.forEach { uri ->
-            val file = uri.toFile()
+        val files = uris.filter { it.toString().startsWith("file:") }.map { it.toFile() }
+        files.forEach { file ->
             getRelativePathInFilesDir(file)?.let { relativePaths.add(it) }
             if (file.exists()) {
                 file.delete()
             }
         }
+        documentReader.forget(files)
         if (relativePaths.isNotEmpty()) {
             appScope.launch(Dispatchers.IO) {
                 relativePaths.forEach { path ->
@@ -340,7 +343,7 @@ class FilesManager(
         var inserted = 0
         val diskRelativePaths = HashSet<String>()
         diskFiles.forEach { file ->
-            val relativePath = "${folder}/${file.name}"
+            val relativePath = "$folder/${file.name}"
             diskRelativePaths.add(relativePath)
             val existing = repository.getByPath(relativePath)
             if (existing == null) {
@@ -376,7 +379,9 @@ class FilesManager(
     suspend fun delete(id: Long, deleteFromDisk: Boolean = true): Boolean = withContext(Dispatchers.IO) {
         val entity = repository.getById(id) ?: return@withContext false
         if (deleteFromDisk) {
-            runCatching { getFile(entity).delete() }
+            val file = getFile(entity)
+            runCatching { file.delete() }
+            documentReader.forget(listOf(file))
         }
         repository.deleteById(id) > 0
     }
@@ -394,6 +399,7 @@ class FilesManager(
                 allDeletedFromDisk = false
             }
         }
+        documentReader.forget(entries.orEmpty().toList())
 
         if (allDeletedFromDisk) {
             repository.deleteByFolder(folder)
@@ -413,22 +419,22 @@ class FilesManager(
         cutoffMillis: Long,
     ): Boolean = withContext(Dispatchers.IO) {
         var allDeleted = true
-        repository.listByFolder(folder).first()
-            .filter { it.createdAt < cutoffMillis }
-            .forEach { entity ->
-                val file = getFile(entity)
-                val deletedFromDisk = !file.exists() || runCatching {
-                    file.deleteRecursively()
-                }.getOrDefault(false)
+        val expired = repository.listByFolder(folder).first().filter { it.createdAt < cutoffMillis }
+        expired.forEach { entity ->
+            val file = getFile(entity)
+            val deletedFromDisk = !file.exists() || runCatching {
+                file.deleteRecursively()
+            }.getOrDefault(false)
 
-                if (deletedFromDisk) {
-                    if (repository.deleteById(entity.id) == 0) {
-                        allDeleted = false
-                    }
-                } else {
+            if (deletedFromDisk) {
+                if (repository.deleteById(entity.id) == 0) {
                     allDeleted = false
                 }
+            } else {
+                allDeleted = false
             }
+        }
+        documentReader.forget(expired.map { getFile(it) })
         allDeleted
     }
 

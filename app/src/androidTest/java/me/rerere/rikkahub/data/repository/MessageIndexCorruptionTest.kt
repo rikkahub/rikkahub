@@ -10,6 +10,7 @@ import me.rerere.rikkahub.AppScope
 import me.rerere.rikkahub.data.db.AppDatabase
 import me.rerere.rikkahub.data.db.AppDatabaseFactory
 import me.rerere.rikkahub.data.db.fts.MessageFtsManager
+import me.rerere.rikkahub.data.files.DocumentReader
 import me.rerere.rikkahub.data.files.FilesManager
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.data.model.MessageNode
@@ -43,7 +44,12 @@ class MessageIndexCorruptionTest {
             messageNodeDAO = database.messageNodeDao(),
             favoriteDAO = database.favoriteDao(),
             database = database,
-            filesManager = FilesManager(context, FilesRepository(database.managedFileDao()), AppScope()),
+            filesManager = FilesManager(
+                context,
+                FilesRepository(database.managedFileDao()),
+                AppScope(),
+                DocumentReader(context.cacheDir),
+            ),
             messageFtsManager = MessageFtsManager(database),
             appScope = AppScope(),
         )
