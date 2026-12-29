@@ -11,7 +11,14 @@ A skill is a directory with a `SKILL.md` file (YAML frontmatter + Markdown instr
 
 ## Where skills live
 
-- User skills: `/skills/<name>/` in the workspace. This directory is writable; create and edit files there directly with `workspace_write_file` / `workspace_edit_file`.
+The app's skill directories are mounted only in the local workspace on the user's phone: the one whose `<workspace>` description says the skills directory is mounted at `/skills`. Remote workspaces (SSH machines and cloud sandboxes) do not have them. A `/skills` directory there is unrelated to the app, and a skill written to it never shows up in the app.
+
+- If you have several workspaces, do all skill file operations in the local one.
+- If you have no local workspace, do not write the skill to a remote one. Follow "Without a local workspace" below.
+
+In the local workspace:
+
+- User skills: `/skills/<name>/`. This directory is writable; create and edit files there directly with `workspace_write_file` / `workspace_edit_file`.
 - Built-in skills: `/builtin_skills/<name>/`, read-only. To customize one, copy it to `/skills/<same-name>/` and edit the copy; a user skill overrides a built-in skill with the same name.
 - A new skill shows up in the app's skill list automatically, but is disabled by default. Always tell the user to enable it for their assistant (Skills tab of the extensions panel in the chat input, or the assistant's extension settings).
 
@@ -61,11 +68,11 @@ Use this layout:
 
 - **References**: link each one from `SKILL.md` with a relative Markdown link, e.g. `[API reference](references/api.md)`. The `use_skill` tool only loads files whose paths appear in such links. Say when each file should be read. Keep references one level deep, and do not chain references to other references.
 - **Scripts**: use them for deterministic or repetitive work where writing code each time would be wasteful or error-prone.
-  - Scripts only run when the assistant has a workspace.
+  - Scripts can only be run from `/skills` in the local workspace. They are not available on remote workspaces.
   - In `SKILL.md`, refer to scripts by absolute path (e.g. `/skills/my-skill/scripts/convert.py`) so they work from any working directory, and document their arguments and output.
   - Start each script with a shebang and run `chmod +x` on it.
   - The workspace rootfs is chosen by the user, so do not assume any interpreter or package is installed. Check with `command -v python3` (or similar), and declare requirements in `compatibility`.
-- **Assets**: `use_skill` can only read text files. Binary files can only be used from the workspace.
+- **Assets**: `use_skill` can only read text files. Binary files can only be used from the local workspace.
 
 Do not add README, CHANGELOG or other files that do not help the model do the task.
 
@@ -77,9 +84,9 @@ Do not add README, CHANGELOG or other files that do not help the model do the ta
 - Give output templates when the result must follow a fixed structure.
 - For a multi-step process, use a numbered checklist the model can follow.
 
-## Without a workspace
+## Without a local workspace
 
-If workspace tools are unavailable, you cannot write files. Instead, output the complete `SKILL.md` in a single code block, and tell the user to add it manually from the Agent Skills page (tap **+**, choose **Add manually**, and paste the content). A skill with multiple files can be packed as a `.zip` and added with **Import from file**.
+If you have no workspace tools, or only remote workspaces, you cannot write to the app's skill directory. Instead, output the complete `SKILL.md` in a single code block, and tell the user to add it manually from the Agent Skills page (tap **+**, choose **Add manually**, and paste the content). A skill with multiple files can be packed as a `.zip` and added with **Import from file**. If the user wants you to create the files directly, tell them to select a local workspace for this conversation; it can be used together with SSH workspaces.
 
 ## Validation checklist
 
