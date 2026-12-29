@@ -11,6 +11,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import me.rerere.ai.core.InputSchema
 import me.rerere.ai.core.Tool
 import me.rerere.ai.provider.BuiltInTools
 import me.rerere.ai.provider.Model
@@ -72,6 +73,31 @@ class GoogleToolCombinationTest {
 
         assertFalse(builtInOnly.containsKey("toolConfig"))
         assertFalse(functionOnly.containsKey("toolConfig"))
+    }
+
+    @Test
+    fun `function declarations drop schema keywords google does not support`() {
+        val tool = testTool().copy(parameters = {
+            InputSchema.Obj(properties = buildJsonObject {
+                put("url", buildJsonObject {
+                    put("type", "string")
+                    put("deprecated", true)
+                })
+            })
+        })
+        val body = invokeBuildRequestBody(
+            messages = listOf(UIMessage.user("call a tool")),
+            params = TextGenerationParams(model = toolModel(), tools = listOf(tool)),
+        )
+
+        val parameters = body["tools"]!!.jsonArray.single()
+            .jsonObject["functionDeclarations"]!!.jsonArray.single()
+            .jsonObject["parameters"]!!.jsonObject
+        assertEquals("object", parameters["type"]!!.jsonPrimitive.content)
+        assertEquals(
+            buildJsonObject { put("type", "string") },
+            parameters["properties"]!!.jsonObject["url"],
+        )
     }
 
     @Test
