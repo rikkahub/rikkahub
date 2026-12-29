@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
@@ -188,9 +189,11 @@ fun ChatMessage(
                 )
             }
         }
+        val workspaceId = assistant?.workspaceId?.toString()
         CompositionLocalProvider(
             LocalTextStyle provides textStyle,
-            LocalWorkspaceId provides assistant?.workspaceId?.toString(),
+            LocalWorkspaceId provides workspaceId,
+            LocalUriHandler provides rememberWorkspaceUriHandler(workspaceId),
         ) {
             val partsBlock = @Composable {
                 MessagePartsBlock(

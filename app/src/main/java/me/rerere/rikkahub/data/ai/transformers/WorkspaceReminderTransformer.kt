@@ -44,20 +44,23 @@ class WorkspaceReminderTransformer(
             workspaces.map { workspace ->
                 // 只有一个工作区时工具没有 workspace 参数, 不需要标识
                 val name = if (workspaces.size > 1) workspace.label else workspace.entity.name
-                async { buildPrompt(workspace, name) }
+                // 界面只在主工作区里找链接指向的文件
+                val primary = workspace.id == ctx.assistant.workspaceId?.toString()
+                async { buildPrompt(workspace, name, primary) }
             }.awaitAll()
         }
         val overview = if (workspaces.size > 1) listOf(buildOverviewPrompt(workspaces)) else emptyList()
         return messages.withPrompt((overview + prompts).joinToString("\n\n"))
     }
 
-    private suspend fun buildPrompt(workspace: BoundWorkspace, name: String): String {
+    private suspend fun buildPrompt(workspace: BoundWorkspace, name: String, primary: Boolean): String {
         val id = workspace.id
-        if (workspace.entity.isSandbox()) return buildSandboxWorkspacePrompt(workspace, name)
+        if (workspace.entity.isSandbox()) return buildSandboxWorkspacePrompt(workspace, name, primary)
         if (!workspace.entity.isSsh()) {
             return buildWorkspacePrompt(
                 workspace = workspace,
                 name = name,
+                primary = primary,
                 shell = workspaceRepository.shell(id),
                 distro = readDistroName(id),
             ) + buildAgentsPrompt(id, workspace.cwd)
@@ -66,7 +69,7 @@ class WorkspaceReminderTransformer(
             // shell 探测需要连接, 失败时不再读发行版, 以免再等一次超时
             RemoteEnvironment(shell = workspaceRepository.shell(id), distro = readDistroName(id))
         }.fold(
-            onSuccess = { buildSshWorkspacePrompt(workspace, name, it.shell, it.distro) },
+            onSuccess = { buildSshWorkspacePrompt(workspace, name, primary, it.shell, it.distro) },
             onFailure = { e ->
                 Log.w("WorkspaceReminder", "Workspace unreachable: $id", e)
                 buildUnreachablePrompt(workspace, name, e)
@@ -223,6 +226,7 @@ internal fun buildOverviewPrompt(workspaces: List<BoundWorkspace>): String = bui
 private fun buildWorkspacePrompt(
     workspace: BoundWorkspace,
     name: String,
+    primary: Boolean,
     shell: String,
     distro: String?,
 ): String = buildString {
@@ -257,6 +261,7 @@ private fun buildWorkspacePrompt(
     appendLine(
         "- Prefer `workspace_shell` for tasks that standard Unix tools handle well, and prefer `workspace_edit_file` for targeted edits over rewriting whole files."
     )
+    appendLine(fileLinksLine("/workspace", canOpen = primary, showsImages = true))
     appendLine(
         "- The skills directory is mounted at `/skills`. Each skill is a subdirectory `/skills/<skill-name>/` containing a `SKILL.md` (with `name` and `description` frontmatter) plus any supporting files. Read a skill's `SKILL.md` before using it, and follow its instructions."
     )
@@ -292,6 +297,7 @@ private fun buildWorkspacePrompt(
 private fun buildSshWorkspacePrompt(
     workspace: BoundWorkspace,
     name: String,
+    primary: Boolean,
     shell: String,
     distro: String?,
 ): String = buildString {
@@ -320,6 +326,7 @@ private fun buildSshWorkspacePrompt(
     appendLine(
         "- There are no file write or edit tools in this workspace. Create and modify files with `workspace_shell`, for example a quoted heredoc (`cat > file <<'EOF'`) for new content, or `sed`, `patch` or a short script for targeted edits. Prefer targeted edits over rewriting whole files."
     )
+    appendLine(fileLinksLine(layout.workspaceDir, canOpen = primary, showsImages = false))
     val cwd = workspace.cwd
     if (!cwd.isNullOrBlank()) {
         appendLine(
@@ -329,7 +336,7 @@ private fun buildSshWorkspacePrompt(
     append("</workspace>")
 }
 
-private fun buildSandboxWorkspacePrompt(workspace: BoundWorkspace, name: String): String = buildString {
+private fun buildSandboxWorkspacePrompt(workspace: BoundWorkspace, name: String, primary: Boolean): String = buildString {
     val dir = workspace.layout.workspaceDir
     val keepsFiles = workspace.entity.sandboxSettings()?.autoPause ?: true
     appendLine("<workspace>")
@@ -363,6 +370,7 @@ private fun buildSandboxWorkspacePrompt(workspace: BoundWorkspace, name: String)
     appendLine(
         "- To keep a long-running process alive, redirect its output and detach it (`nohup cmd > out.log 2>&1 &`); without the redirection the call waits until it times out."
     )
+    appendLine(fileLinksLine(dir, canOpen = primary, showsImages = false))
     workspace.entity.sandboxSettings()?.let { appendLine(sandboxPortsLine(it)) }
     val cwd = workspace.cwd
     if (!cwd.isNullOrBlank()) {
@@ -371,6 +379,26 @@ private fun buildSandboxWorkspacePrompt(workspace: BoundWorkspace, name: String)
         )
     }
     append("</workspace>")
+}
+
+/**
+ * 告诉模型怎么在回复里引用工作区文件，要和界面实际支持的写法一致。
+ *
+ * @param canOpen 界面能否打开这个工作区里的文件，目前只有主工作区可以
+ * @param showsImages 图片从宿主机文件加载，远程工作区没有本地文件，只能给链接
+ */
+internal fun fileLinksLine(dir: String, canOpen: Boolean, showsImages: Boolean): String {
+    if (!canOpen) {
+        return "- The user cannot open links to files in this workspace, so do not write any. Mention the file path as plain text instead."
+    }
+    val images = if (showsImages) {
+        "Show images inline with `![description]($dir/chart.png)`."
+    } else {
+        "Images in this workspace cannot be shown inline, so link to them as well."
+    }
+    return "- To hand a file to the user, link to it in your reply with its absolute path, for example `[report.html]($dir/report.html)`. " +
+        "The user can tap the link to open the file. " +
+        "Put paths that contain spaces in angle brackets: `[my report](<$dir/my report.html>)`. $images"
 }
 
 internal fun sandboxPortsLine(settings: SandboxWorkspaceSettings): String = if (settings.publicAccess) {

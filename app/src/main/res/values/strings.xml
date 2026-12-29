@@ -2067,4 +2067,7 @@
   <string name="chat_message_quote">Quote</string>
   <string name="chat_input_remove_quote">Remove quote</string>
   <string name="chat_message_quote_paragraph">Quote paragraph</string>
+  <string name="chat_message_link_opening">Opening file…</string>
+  <string name="chat_message_link_open_failed">Couldn’t open link: %1$s</string>
+  <string name="chat_message_link_no_workspace">This conversation has no workspace, so the file cannot be opened</string>
 </resources>

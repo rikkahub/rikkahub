@@ -26,6 +26,19 @@ class WorkspaceReminderTransformerTest {
     }
 
     @Test
+    fun `file links are only offered where the app can open them`() {
+        val local = fileLinksLine("/workspace", canOpen = true, showsImages = true)
+        assertTrue(local.contains("](/workspace/report.html)"))
+        assertTrue(local.contains("![description](/workspace/chart.png)"))
+
+        val remote = fileLinksLine("/home/user", canOpen = true, showsImages = false)
+        assertTrue(remote.contains("](/home/user/report.html)"))
+        assertTrue(!remote.contains("!["))
+
+        assertTrue(!fileLinksLine("/home/user", canOpen = false, showsImages = false).contains("]("))
+    }
+
+    @Test
     fun `os-release should prefer pretty name`() {
         val content = """
             NAME="Alpine Linux"

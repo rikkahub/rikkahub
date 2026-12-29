@@ -2069,4 +2069,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="chat_message_quote">引用</string>
   <string name="chat_input_remove_quote">移除引用</string>
   <string name="chat_message_quote_paragraph">引用整段</string>
+  <string name="chat_message_link_opening">正在打开文件…</string>
+  <string name="chat_message_link_open_failed">无法打开链接：%1$s</string>
+  <string name="chat_message_link_no_workspace">当前会话没有绑定工作区，无法打开该文件</string>
 </resources>
