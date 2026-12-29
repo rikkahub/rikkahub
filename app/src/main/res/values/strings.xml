@@ -2017,7 +2017,7 @@
   <string name="workspace_sandbox_auto_pause_on_desc">Files are kept and the sandbox resumes on next use. Some providers charge for storage while paused</string>
   <string name="workspace_sandbox_auto_pause_off_desc">The sandbox is deleted when idle, together with all its files</string>
   <string name="workspace_sandbox_status">Status</string>
-  <string name="workspace_sandbox_status_none">Not created yet. It is created when the AI first uses it</string>
+  <string name="workspace_sandbox_status_none">Not created yet. It is created on first use</string>
   <string name="workspace_sandbox_status_running">Running, being billed</string>
   <string name="workspace_sandbox_status_paused">Paused. It resumes on next use</string>
   <string name="workspace_sandbox_status_lost">No longer exists. A new one is created on next use</string>

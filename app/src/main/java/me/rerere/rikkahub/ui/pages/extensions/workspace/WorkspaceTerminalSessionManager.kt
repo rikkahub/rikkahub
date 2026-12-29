@@ -216,10 +216,10 @@ class WorkspaceTerminalSessionManager internal constructor(
     }
 
     private fun terminalTransport(workspace: WorkspaceEntity): TerminalTransport =
-        if (workspace.isSsh()) {
-            val settings = workspace.sshSettings() ?: error("SSH workspace config is missing: ${workspace.id}")
-            SshTerminalTransport(address = "${settings.username}@${settings.host}:${settings.port}") { columns, rows ->
-                workspaceRepository.openSshShell(workspace, columns, rows)
+        if (workspace.isRemote()) {
+            val address = workspace.sshSettings()?.let { "${it.username}@${it.host}:${it.port}" } ?: "cloud sandbox"
+            RemoteTerminalTransport(address) { columns, rows ->
+                workspaceRepository.openRemoteShell(workspace, columns, rows)
             }
         } else {
             workspaceManager.terminalLaunch(

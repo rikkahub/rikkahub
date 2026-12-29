@@ -3,6 +3,7 @@ package me.rerere.workspace.sandbox
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -35,7 +36,13 @@ class SandboxSessions(
 
     private class Entry {
         val lock = ReentrantLock()
+
+        /** 只在持有 [lock] 时修改 */
+        @Volatile
         var session: Session? = null
+
+        /** 正在为终端续期 */
+        val renewing = AtomicBoolean(false)
 
         var active = 0
 
@@ -101,11 +108,15 @@ class SandboxSessions(
     fun <T> exclusive(workspaceId: String, block: () -> T): T =
         entryOf(workspaceId).lock.withLockInterruptibly { block() }
 
-    /** 在 sandbox 里执行 [block], [operationMillis] 为它最长需要的时间 */
+    /**
+     * 在 sandbox 里执行 [block], [operationMillis] 为它最长需要的时间。
+     * 指定了 [sandboxId] 时只在这个 sandbox 里执行, 它已经被终止就抛出 [SandboxLostException], 不会创建新的。
+     */
     internal fun <T> use(
         workspaceId: String,
         config: SandboxConnectionConfig,
         operationMillis: Long,
+        sandboxId: String? = null,
         block: (E2bEnvd) -> T,
     ): T {
         val entry = entryOf(workspaceId)
@@ -113,6 +124,7 @@ class SandboxSessions(
         val generation = entry.generation
         val session = entry.lock.withLockInterruptibly {
             if (entry.generation != generation) throw SandboxLostException()
+            if (sandboxId != null && store.load(workspaceId) != sandboxId) throw SandboxLostException()
             acquire(workspaceId, entry, config, operationSeconds).also { entry.active++ }
         }
         try {
@@ -133,6 +145,38 @@ class SandboxSessions(
             entry.lock.withLock { entry.active-- }
             shortenInBackground(entry)
         }
+    }
+
+    /**
+     * 终端有输入或输出时调用, 剩余时间不多时在后台续期, 让 sandbox 在终端闲置后才暂停。
+     * 只续期正在运行的 [sandboxId], 不会唤醒被用户暂停的。
+     */
+    internal fun keepAlive(workspaceId: String, sandboxId: String) {
+        val entry = entryOf(workspaceId)
+        if (!entry.needsRenewal(sandboxId) || !entry.renewing.compareAndSet(false, true)) return
+        Thread({
+            try {
+                val renewed = entry.lock.withLock {
+                    val session = entry.session
+                    if (session == null || !entry.needsRenewal(sandboxId)) return@withLock true
+                    val timeout = session.config.idleTimeoutSeconds
+                    val startedAt = now()
+                    runCatching { E2bApi(http, session.config).connect(sandboxId, timeout) }
+                        .onSuccess { entry.session = Session(session.config, it, startedAt + timeout * 1000L) }
+                        .isSuccess
+                }
+                // 持续有输出时会不停调用, 失败后隔一会再试
+                if (!renewed) Thread.sleep(RENEW_RETRY_MS)
+            } finally {
+                entry.renewing.set(false)
+            }
+        }, "sandbox-keep-alive").apply { isDaemon = true }.start()
+    }
+
+    /** 余量和 [acquire] 一致 */
+    private fun Entry.needsRenewal(sandboxId: String): Boolean {
+        val session = session?.takeIf { it.sandbox.sandboxID == sandboxId } ?: return false
+        return session.expiresAt - now() < session.config.idleTimeoutSeconds / 2 * 1000L
     }
 
     private fun isPaused(config: SandboxConnectionConfig, sandbox: E2bSandbox): Boolean = try {
@@ -243,5 +287,6 @@ class SandboxSessions(
 
     private companion object {
         const val SHORTEN_THRESHOLD_SECONDS = 60
+        const val RENEW_RETRY_MS = 5_000L
     }
 }

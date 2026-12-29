@@ -2019,7 +2019,7 @@
   <string name="workspace_sandbox_auto_pause_on_desc">يتم الاحتفاظ بالملفات وتستأنف البيئة المعزولة عند الاستخدام التالي. يفرض بعض المزوّدين رسومًا على التخزين أثناء الإيقاف المؤقت</string>
   <string name="workspace_sandbox_auto_pause_off_desc">يتم حذف البيئة المعزولة عند الخمول، مع جميع ملفاتها</string>
   <string name="workspace_sandbox_status">الحالة</string>
-  <string name="workspace_sandbox_status_none">لم يتم إنشاؤها بعد. يتم إنشاؤها عندما يستخدمها الذكاء الاصطناعي لأول مرة</string>
+  <string name="workspace_sandbox_status_none">لم يتم إنشاؤها بعد. يتم إنشاؤها عند استخدامها لأول مرة</string>
   <string name="workspace_sandbox_status_running">قيد التشغيل، يتم احتساب الرسوم</string>
   <string name="workspace_sandbox_status_paused">متوقفة مؤقتًا. تُستأنف عند الاستخدام التالي</string>
   <string name="workspace_sandbox_status_lost">لم تعد موجودة. تُنشأ بيئة جديدة عند الاستخدام التالي</string>

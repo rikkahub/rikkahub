@@ -2013,7 +2013,7 @@
   <string name="workspace_sandbox_auto_pause_on_desc">檔案會保留，沙盒將於下次使用時恢復。部分供應商會在暫停期間收取儲存費用</string>
   <string name="workspace_sandbox_auto_pause_off_desc">閒置時沙盒會連同所有檔案一併刪除</string>
   <string name="workspace_sandbox_status">狀態</string>
-  <string name="workspace_sandbox_status_none">尚未建立。AI 首次使用時才會建立</string>
+  <string name="workspace_sandbox_status_none">尚未建立。首次使用時才會建立</string>
   <string name="workspace_sandbox_status_running">執行中，計費中</string>
   <string name="workspace_sandbox_status_paused">已暫停。下次使用時會自動恢復</string>
   <string name="workspace_sandbox_status_lost">已不存在。下次使用時會建立新的沙盒</string>

@@ -1,7 +1,7 @@
 package me.rerere.rikkahub.ui.pages.extensions.workspace
 
 import com.termux.terminal.TerminalTransport
-import me.rerere.workspace.ssh.SshShell
+import me.rerere.workspace.RemoteShell
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -9,21 +9,21 @@ import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
 /**
- * 把远程 [SshShell] 接到终端会话上。
+ * 把 [RemoteShell] 接到终端会话上。
  *
  * 调整尺寸和关闭都要走网络, 而终端在主线程调用它们, 所以统一交给一个后台线程按顺序执行。
  */
-internal class SshTerminalTransport(
+internal class RemoteTerminalTransport(
     /** 连接目标, 如 user@host:22, 连接期间显示在终端里 */
     private val address: String,
-    private val openShell: (columns: Int, rows: Int) -> SshShell,
+    private val openShell: (columns: Int, rows: Int) -> RemoteShell,
 ) : TerminalTransport {
     private val control = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "ssh-terminal-control").apply { isDaemon = true }
+        Thread(runnable, "remote-terminal-control").apply { isDaemon = true }
     }
 
     @Volatile
-    private var shell: SshShell? = null
+    private var shell: RemoteShell? = null
 
     @Volatile
     private var killed = false
@@ -32,7 +32,7 @@ internal class SshTerminalTransport(
     private var remoteExitStatus: Int? = null
 
     @Volatile
-    private var connectionLost = false
+    private var lostReason: String? = null
 
     override fun start(columns: Int, rows: Int) {
         val opened = openShell(columns, rows)
@@ -57,7 +57,7 @@ internal class SshTerminalTransport(
         val shell = requireShell()
         val status = shell.waitFor()
         remoteExitStatus = status
-        connectionLost = status == null && shell.connectionLost
+        if (status == null) lostReason = shell.lostReason
         return status ?: -1
     }
 
@@ -77,11 +77,10 @@ internal class SshTerminalTransport(
 
     override fun describeExit(exitStatus: Int): String = when {
         remoteExitStatus != null -> super.describeExit(exitStatus)
-        connectionLost -> "Connection lost"
-        else -> "Session closed"
+        else -> lostReason ?: "Session closed"
     }
 
-    private fun requireShell(): SshShell = shell ?: error("SSH shell is not started")
+    private fun requireShell(): RemoteShell = shell ?: error("Remote shell is not started")
 
     private fun runControl(block: () -> Unit) {
         try {

@@ -2003,7 +2003,7 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="workspace_sandbox_auto_pause_on_desc">ファイルは保持され、次回使用時にサンドボックスが再開されます。プロバイダーによっては、一時停止中のストレージに対して課金されます</string>
   <string name="workspace_sandbox_auto_pause_off_desc">アイドル時にサンドボックスがすべてのファイルとともに削除されます</string>
   <string name="workspace_sandbox_status">ステータス</string>
-  <string name="workspace_sandbox_status_none">まだ作成されていません。AIが初めて使用したときに作成されます</string>
+  <string name="workspace_sandbox_status_none">まだ作成されていません。初めて使用したときに作成されます</string>
   <string name="workspace_sandbox_status_running">実行中、課金対象</string>
   <string name="workspace_sandbox_custom_hint">E2B API と互換性のある任意のサービス</string>
   <string name="workspace_sandbox_api_url">API URL</string>

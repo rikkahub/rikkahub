@@ -37,7 +37,7 @@ enum class WorkspaceType(val capabilities: WorkspaceCapabilities) {
     SANDBOX(
         WorkspaceCapabilities(
             rootfs = false,
-            terminal = false,
+            terminal = true,
             localFiles = false,
             fileWriteTools = true,
             backgroundShell = false,

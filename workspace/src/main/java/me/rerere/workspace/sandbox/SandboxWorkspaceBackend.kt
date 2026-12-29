@@ -154,6 +154,12 @@ class SandboxWorkspaceBackend(
         return use(timeoutMillis) { it.exec(args, timeoutMillis, stdin) }
     }
 
+    /** 打开交互式终端, 还没有 sandbox 时会创建 */
+    fun openShell(columns: Int, rows: Int): SandboxShell {
+        val script = "mkdir -p -- \"\$1\" && cd -- \"\$1\"; exec \"\$0\" -i -l"
+        return SandboxShell.open(sessions, id, config, listOf(SHELL, "-c", script, SHELL, workspaceDir), columns, rows)
+    }
+
     /** 先传到临时文件再在 sandbox 内覆盖: 上传中断不会留下残缺的目标文件, 也保留原有的权限和软链 */
     private fun write(
         file: String,
@@ -195,7 +201,7 @@ class SandboxWorkspaceBackend(
     }
 
     private fun <T> use(operationMillis: Long = DEFAULT_TIMEOUT_MS, block: (E2bEnvd) -> T): T =
-        sessions.use(id, config, operationMillis, block)
+        sessions.use(id, config, operationMillis, block = block)
 
     private fun E2bEnvd.statOrNull(path: String): EnvdEntry? = try {
         stat(path)

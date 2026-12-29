@@ -2011,7 +2011,7 @@
   <string name="workspace_sandbox_auto_pause_on_desc">Файлы сохраняются, а песочница возобновляет работу при следующем использовании. Некоторые провайдеры взимают плату за хранение в режиме паузы</string>
   <string name="workspace_sandbox_auto_pause_off_desc">Песочница удаляется при простое вместе со всеми файлами</string>
   <string name="workspace_sandbox_status">Статус</string>
-  <string name="workspace_sandbox_status_none">Еще не создана. Она создается, когда ИИ впервые ее использует</string>
+  <string name="workspace_sandbox_status_none">Еще не создана. Она создается при первом использовании</string>
   <string name="workspace_sandbox_status_running">Работает, тарифицируется</string>
   <string name="workspace_sandbox_delete_anyway">Всё равно удалить</string>
   <string name="workspace_sandbox_not_found">Рабочая область не существует или не является облачной песочницей</string>

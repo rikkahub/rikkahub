@@ -55,6 +55,11 @@ class SandboxSessionsTest {
 
     private var pausedCode = 502
 
+    /** 终端的输出流以 shell 退出结束, 否则中途断开 */
+    @Volatile
+    private var terminalExits = false
+    private val envdCalls = CopyOnWriteArrayList<String>()
+
     private var commandError: Int? = null
     private lateinit var config: SandboxConnectionConfig
 
@@ -381,6 +386,61 @@ class SandboxSessionsTest {
     }
 
     @Test
+    fun `a disconnected terminal reconnects to the same shell on key press`() {
+        val shell = backend().openShell(80, 24)
+        val output = shell.collectOutput()
+        waitUntil { "Press any key to reconnect" in output() }
+        assertTrue(output().startsWith("hi"))
+        // 没有按键时不唤醒 sandbox
+        assertEquals(0, count("POST /v2/sandboxes/sbx1/connect"))
+
+        sandboxes["sbx1"] = false
+        time += 400_000
+        terminalExits = true
+        shell.outputStream.write("x".toByteArray())
+
+        assertEquals(3, async { shell.waitFor() }.get(5, TimeUnit.SECONDS))
+        assertNull(shell.lostReason)
+        assertEquals(1, count("POST /v2/sandboxes/sbx1/connect"))
+        assertEquals(1, envdCalls.count { it.endsWith("/Connect") })
+        // 用来重连的按键不发给 shell
+        assertEquals(0, envdCalls.count { it.endsWith("/SendInput") })
+    }
+
+    @Test
+    fun `a terminal does not move to a new sandbox after a reset`() {
+        val sessions = SandboxSessions(http, store) { time }
+        val shell = backend(sessions).openShell(80, 24)
+        val output = shell.collectOutput()
+        waitUntil { "Press any key to reconnect" in output() }
+        sessions.kill("w", config)
+        shell.outputStream.write("x".toByteArray())
+
+        assertNull(async { shell.waitFor() }.get(5, TimeUnit.SECONDS))
+        assertEquals("The sandbox no longer exists", shell.lostReason)
+        assertEquals(1, count("POST /v2/sandboxes"))
+    }
+
+    @Test
+    fun `terminal activity renews a running sandbox but never wakes a paused one`() {
+        val sessions = SandboxSessions(http, store) { time }
+        backend(sessions).run("a")
+        sessions.keepAlive("w", "sbx1")
+        assertEquals(0, count("POST /v2/sandboxes/sbx1/connect"))
+
+        time += 200_000
+        sessions.keepAlive("w", "other")
+        sessions.keepAlive("w", "sbx1")
+        waitUntil { count("POST /v2/sandboxes/sbx1/connect") == 1 }
+
+        sessions.pause("w", config)
+        time += 200_000
+        sessions.keepAlive("w", "sbx1")
+        Thread.sleep(200)
+        assertEquals(1, count("POST /v2/sandboxes/sbx1/connect"))
+    }
+
+    @Test
     fun `compares envd versions`() {
         assertTrue("0.3.9".isOlderThan(listOf(0, 4, 0)))
         assertTrue(!"0.4.0".isOlderThan(listOf(0, 4, 0)))
@@ -393,6 +453,20 @@ class SandboxSessionsTest {
 
     private fun SandboxWorkspaceBackend.run(command: String, timeoutMillis: Long = 30_000) =
         executeCommand(command, cwd = "", timeoutMillis = timeoutMillis, stdin = null)
+
+    /** 在后台读取终端输出, 返回目前为止的内容 */
+    private fun SandboxShell.collectOutput(): () -> String {
+        val text = StringBuffer()
+        async {
+            val buffer = ByteArray(1024)
+            while (true) {
+                val count = inputStream.read(buffer)
+                if (count < 0) break
+                text.append(String(buffer, 0, count))
+            }
+        }
+        return text::toString
+    }
 
     private class BlockedCreation {
         val started = CountDownLatch(1)
@@ -474,11 +548,15 @@ class SandboxSessionsTest {
 
         private fun envd(id: String, request: RecordedRequest): MockResponse {
             val path = request.url.encodedPath
+            envdCalls += path
             beforeCommand()
             if (path == "/files") beforeUpload()
             if (sandboxes[id] != true) return MockResponse(code = pausedCode, body = """{"message":"not found"}""")
             commandError?.let { return MockResponse(code = it) }
-            if (path.endsWith("/Start")) onCommand(request.body?.utf8().orEmpty())
+            if (path.endsWith("/Update")) return MockResponse(body = "{}")
+            val command = request.body?.utf8().orEmpty()
+            if (path.endsWith("/Connect") || "\"pty\"" in command) return terminal()
+            if (path.endsWith("/Start")) onCommand(command)
             if (path.endsWith("/ListDir") || path.endsWith("/Stat")) {
                 return MockResponse(code = 404, body = """{"code":"not_found","message":"no such dir"}""")
             }
@@ -488,6 +566,17 @@ class SandboxSessionsTest {
                 .frame(0, """{"event":{"data":{"stdout":"$stdout"}}}""")
                 .frame(0, """{"event":{"end":{"exited":true,"status":"exit status 0"}}}""")
                 .frame(2, "{}")
+            return MockResponse.Builder().body(body).build()
+        }
+
+        private fun terminal(): MockResponse {
+            val output = Base64.getEncoder().encodeToString("hi".toByteArray())
+            val body = Buffer()
+                .frame(0, """{"event":{"start":{"pid":7}}}""")
+                .frame(0, """{"event":{"data":{"pty":"$output"}}}""")
+            if (terminalExits) {
+                body.frame(0, """{"event":{"end":{"exitCode":3,"exited":true}}}""").frame(2, "{}")
+            }
             return MockResponse.Builder().body(body).build()
         }
 

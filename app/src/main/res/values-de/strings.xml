@@ -2009,7 +2009,7 @@
   <string name="workspace_sandbox_auto_pause_on_desc">Dateien bleiben erhalten und die Sandbox wird bei der nächsten Nutzung fortgesetzt. Manche Anbieter berechnen Speicherplatz, während sie pausiert ist</string>
   <string name="workspace_sandbox_auto_pause_off_desc">Die Sandbox wird bei Inaktivität gelöscht, zusammen mit allen ihren Dateien</string>
   <string name="workspace_sandbox_status">Status</string>
-  <string name="workspace_sandbox_status_none">Noch nicht erstellt. Sie wird erstellt, sobald die KI sie zum ersten Mal verwendet</string>
+  <string name="workspace_sandbox_status_none">Noch nicht erstellt. Sie wird bei der ersten Verwendung erstellt</string>
   <string name="workspace_sandbox_status_running">Läuft, wird abgerechnet</string>
   <string name="workspace_sandbox_status_paused">Pausiert. Wird bei der nächsten Nutzung fortgesetzt</string>
   <string name="workspace_sandbox_status_lost">Existiert nicht mehr. Bei der nächsten Nutzung wird eine neue erstellt</string>

@@ -2019,7 +2019,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="workspace_sandbox_auto_pause_on_desc">保留文件，下次使用时自动恢复。部分服务商在暂停期间会收取存储费用</string>
   <string name="workspace_sandbox_auto_pause_off_desc">闲置后直接删除沙箱，其中的文件全部丢失</string>
   <string name="workspace_sandbox_status">状态</string>
-  <string name="workspace_sandbox_status_none">尚未创建，AI 首次使用时自动创建</string>
+  <string name="workspace_sandbox_status_none">尚未创建，首次使用时自动创建</string>
   <string name="workspace_sandbox_status_running">运行中，正在计费</string>
   <string name="workspace_sandbox_status_paused">已暂停，下次使用时自动恢复</string>
   <string name="workspace_sandbox_status_lost">已不存在，下次使用时重新创建</string>

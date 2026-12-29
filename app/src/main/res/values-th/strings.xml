@@ -2017,7 +2017,7 @@
   <string name="workspace_sandbox_auto_pause_on_desc">ไฟล์จะยังคงอยู่ และแซนด์บ็อกซ์จะกลับมาทำงานต่อในการใช้งานครั้งถัดไป ผู้ให้บริการบางรายคิดค่าบริการพื้นที่จัดเก็บข้อมูลขณะหยุดชั่วคราว</string>
   <string name="workspace_sandbox_auto_pause_off_desc">แซนด์บ็อกซ์จะถูกลบเมื่อไม่ได้ใช้งาน พร้อมกับไฟล์ทั้งหมด</string>
   <string name="workspace_sandbox_status">สถานะ</string>
-  <string name="workspace_sandbox_status_none">ยังไม่ได้สร้าง จะถูกสร้างเมื่อ AI ใช้งานเป็นครั้งแรก</string>
+  <string name="workspace_sandbox_status_none">ยังไม่ได้สร้าง จะถูกสร้างเมื่อใช้งานเป็นครั้งแรก</string>
   <string name="workspace_sandbox_status_running">กำลังทำงานและคิดค่าบริการ</string>
   <string name="workspace_sandbox_status_paused">หยุดชั่วคราว จะกลับมาทำงานต่อในการใช้งานครั้งถัดไป</string>
   <string name="workspace_sandbox_status_lost">ไม่มีอยู่แล้ว จะมีการสร้างใหม่ในการใช้งานครั้งถัดไป</string>
