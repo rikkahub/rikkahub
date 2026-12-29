@@ -3,13 +3,16 @@ package me.rerere.rikkahub.data.files
 import me.rerere.ai.ui.UIMessagePart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.FilterInputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlin.random.Random
 
 class DocumentReaderTest {
     @get:Rule
@@ -51,6 +54,32 @@ class DocumentReaderTest {
         val result = reader.read(pptx("a.xlsx"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
         assertTrue((result as DocumentContent.Unreadable).reason.contains("cannot be read as text: a.xlsx"))
+    }
+
+    private fun charsetOf(bytes: ByteArray) = detectTextCharset(bytes.inputStream())
+
+    @Test
+    fun `text is told from binary by content`() {
+        assertEquals(Charsets.UTF_8, charsetOf("time,value\r\n0.1,2.5\r\n".toByteArray()))
+        assertEquals(Charsets.UTF_8, charsetOf("实验数据".repeat(5_000).toByteArray()))
+        assertEquals(Charsets.UTF_8, charsetOf("实验数据".toByteArray(charset("GBK"))))
+        assertEquals(Charsets.UTF_8, charsetOf("\u001B[31mred\u001B[0m log".toByteArray()))
+        assertEquals(Charsets.UTF_8, charsetOf(ByteArray(0)))
+        assertEquals(Charsets.UTF_16, charsetOf("数据".toByteArray(Charsets.UTF_16)))
+
+        assertNull(charsetOf(byteArrayOf(1, 0, 0, 0, 65, 66)))
+        // 没有 0 字节的压缩数据
+        val compressed = Random(1).nextBytes(8_192).map { if (it == 0.toByte()) 65 else it }.toByteArray()
+        assertNull(charsetOf(compressed))
+    }
+
+    @Test
+    fun `content is detected when the stream returns few bytes at a time`() {
+        val slow = object : FilterInputStream(("a".repeat(100) + "\u0000").byteInputStream()) {
+            override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, minOf(len, 7))
+        }
+
+        assertNull(detectTextCharset(slow))
     }
 
     @Test

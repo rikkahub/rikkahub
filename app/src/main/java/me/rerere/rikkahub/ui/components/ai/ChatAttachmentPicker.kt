@@ -142,7 +142,7 @@ internal fun rememberChatAttachmentPickerActions(
                 val documents = uris.mapNotNull { uri ->
                     val fileName = filesManager.getFileNameFromUri(uri) ?: "file"
                     val mime = filesManager.getFileMimeType(uri) ?: "text/plain"
-                    if (isAllowedFileType(fileName, mime)) {
+                    if (isAllowedFileType(mime) { filesManager.isTextContent(uri) }) {
                         val localUri = filesManager.createChatFilesByContents(listOf(uri)).firstOrNull()
                             ?: run {
                                 toaster.show(

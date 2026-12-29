@@ -511,6 +511,11 @@ class FilesManager(
     fun getFileMimeType(uri: Uri): String? =
         FileUtils.getFileMimeType(context, uri)
 
+    /** 内容是不是文本；打不开时返回 true，让后面复制文件时报读取失败，而不是说类型不支持 */
+    fun isTextContent(uri: Uri): Boolean = runCatching {
+        context.contentResolver.openInputStream(uri)!!.use { detectTextCharset(it) != null }
+    }.getOrDefault(true)
+
     private fun guessMimeType(file: File, fileName: String): String =
         FileUtils.guessMimeType(file, fileName)
 }
