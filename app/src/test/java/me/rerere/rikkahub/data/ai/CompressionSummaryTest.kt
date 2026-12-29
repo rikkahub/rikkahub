@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 class CompressionSummaryTest {
     private fun reply(vararg parts: UIMessagePart) = UIMessage(
@@ -84,6 +85,6 @@ class CompressionSummaryTest {
             ).collectCompressionReply(Model(modelId = "test"))
         }
 
-        assertTrue(result.exceptionOrNull() is IllegalStateException)
+        assertTrue(result.exceptionOrNull() is IOException)
     }
 }

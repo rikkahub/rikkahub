@@ -55,6 +55,7 @@ import me.rerere.rikkahub.data.model.getChatModelOf
 import me.rerere.rikkahub.data.repository.MemoryRepository
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
 import me.rerere.rikkahub.data.repository.memoryId
+import java.io.IOException
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
@@ -321,7 +322,8 @@ internal fun List<UIMessage>.withContinuationHint(): List<UIMessage> {
 /**
  * 把压缩请求的响应流合并成一条消息，收到第一份内容时调用 [onReceiving]。
  *
- * 连接中途正常关闭时流也会正常结束，只是没有结束原因。半截摘要会让之后的请求丢掉没写到的历史，所以要报错。
+ * 连接中途正常关闭时流也会正常结束，只是没有结束原因。半截摘要会让之后的请求丢掉没写到的历史，
+ * 所以当成网络中断报错，可以自动重试。
  */
 internal suspend fun Flow<StreamChunk>.collectCompressionReply(
     model: Model,
@@ -339,7 +341,7 @@ internal suspend fun Flow<StreamChunk>.collectCompressionReply(
         if (chunk is StreamChunk.Finish) finishReason = chunk.finishReason
         reply = handler.handle(listOf(reply), chunk).single()
     }
-    checkNotNull(finishReason) { "The response ended before the summary was complete" }
+    if (finishReason == null) throw IOException("The response ended before the summary was complete")
     return reply
 }
 

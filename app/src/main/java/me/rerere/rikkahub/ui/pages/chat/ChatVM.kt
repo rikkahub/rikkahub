@@ -245,12 +245,14 @@ class ChatVM(
         settings.getChatModelOf(conversation)
     }.stateIn(viewModelScope, SharingStarted.Lazily, settings.value.getChatModelOf(conversation.value))
 
-    // 错误状态
+    // 错误状态，只显示这个对话的
     val errors: StateFlow<List<ChatError>> = chatService.errors
+        .map { errors -> errors.filter { it.isVisibleIn(_conversationId) } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun dismissError(id: Uuid) = chatService.dismissError(id)
 
-    fun clearAllErrors() = chatService.clearAllErrors()
+    fun clearAllErrors() = chatService.clearErrors(_conversationId)
 
     val messageQueue = chatService.getInboxFlow(_conversationId)
 

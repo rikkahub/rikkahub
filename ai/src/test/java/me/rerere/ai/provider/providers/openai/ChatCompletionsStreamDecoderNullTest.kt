@@ -24,4 +24,22 @@ class ChatCompletionsStreamDecoderNullTest {
         assertEquals("Hi", chunks.filterIsInstance<StreamChunk.TextDelta>().joinToString("") { it.text })
         assertEquals(1, chunks.filterIsInstance<StreamChunk.Annotations>().single().annotations.size)
     }
+
+    @Test
+    fun `done without a finish reason is a normal end but a closed connection is not`() {
+        val line =
+            SseEvent(data = """{"id":"r1","choices":[{"index":0,"delta":{"content":"Hi"},"finish_reason":null}]}""")
+
+        val done = ChatCompletionsStreamDecoder().run {
+            accept(line)
+            accept(SseEvent(data = "[DONE]")).chunks
+        }
+        val closed = ChatCompletionsStreamDecoder().run {
+            accept(line)
+            onClosed()
+        }
+
+        assertEquals("stop", (done.last() as StreamChunk.Finish).finishReason)
+        assertEquals(null, (closed.last() as StreamChunk.Finish).finishReason)
+    }
 }

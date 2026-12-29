@@ -111,7 +111,10 @@ data class ChatError(
     val solution: ChatErrorSolution? = null,
     /** 几秒后自动消失；要等很久才出结果的操作设为 false，失败时用户多半没盯着屏幕 */
     val autoDismiss: Boolean = true,
-)
+) {
+    /** 不属于任何对话的错误在哪个对话里都显示 */
+    fun isVisibleIn(id: Uuid): Boolean = conversationId == null || conversationId == id
+}
 
 enum class ChatErrorSolution {
     CheckFastModelSettings,
@@ -214,18 +217,16 @@ class ChatService(
             solution = solution,
             autoDismiss = autoDismiss,
         )
-        _errors.update { errors ->
-            // 不会自动消失的错误每个对话只留最新一条，免得每轮自动压缩都失败时越堆越多
-            errors.filterNot { !autoDismiss && !it.autoDismiss && it.conversationId == conversationId } + added
-        }
+        _errors.update { it + added }
     }
 
     fun dismissError(id: Uuid) {
         _errors.update { list -> list.filter { it.id != id } }
     }
 
-    fun clearAllErrors() {
-        _errors.value = emptyList()
+    /** 清掉在这个对话里显示的错误，其他对话的留着 */
+    fun clearErrors(conversationId: Uuid) {
+        _errors.update { list -> list.filterNot { it.isVisibleIn(conversationId) } }
     }
 
     private val _generationDoneFlow = MutableSharedFlow<Uuid>()
@@ -1175,6 +1176,8 @@ class ChatService(
         clearSuggestions: Boolean,
         midTurn: Boolean = false,
     ) {
+        // 上次压缩失败的错误不会自动消失，重新压缩时清掉：成功了不该还显示失败，再失败也不会越堆越多
+        _errors.update { list -> list.filterNot { !it.autoDismiss && it.conversationId == session.id } }
         val conversation = session.state.value
         val nodes = conversation.messageNodes
         val checkpointIndex = nodes.indexOfLast { it.currentMessage.isContextCheckpoint }
