@@ -2060,4 +2060,8 @@
   <string name="auto_approval_arguments_too_long">The arguments are too long to review automatically</string>
   <string name="setting_model_page_enable_tool_auto_approval">Auto-approve tools</string>
   <string name="setting_model_page_enable_tool_auto_approval_desc">The fast model reviews tool calls that need approval. Safe ones run right away; you confirm the rest</string>
+  <string name="chat_page_fork_from_checkpoint">Start from the last compression</string>
+  <string name="chat_page_fork_from_checkpoint_desc">Only include the latest summary and the messages after it</string>
+  <string name="chat_page_fork_full">Full conversation</string>
+  <string name="chat_page_fork_full_desc">Include messages from before the compression; they are not sent to the model</string>
 </resources>

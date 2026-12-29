@@ -1588,13 +1588,15 @@ class ChatService(
         }
     }
 
+    /** [fromLastCheckpoint] 为 true 时不带最近一次压缩之前的消息，见 [fork] */
     suspend fun forkConversationAtMessage(
         conversationId: Uuid,
-        messageId: Uuid
+        messageId: Uuid,
+        fromLastCheckpoint: Boolean = false,
     ): Conversation {
         val source = withLoadedSession(conversationId) { it.state.value }
         val existingTitles = conversationRepo.getTitlesOfAssistant(source.assistantId)
-        val fork = source.fork(messageId, existingTitles, copyFile = ::copyChatFile)
+        val fork = source.fork(messageId, existingTitles, fromLastCheckpoint, copyFile = ::copyChatFile)
             ?: throw NotFoundException("Message not found")
         // 新会话直接落库，打开时再从数据库加载
         val forkConversation = conversationStore.prepareWrite()(fork)

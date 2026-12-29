@@ -2058,4 +2058,8 @@
   <string name="chat_message_tool_auto_approved">Vom schnellen Modell automatisch genehmigt</string>
   <string name="chat_message_tool_review_reason">Automatische Prüfung: %1$s</string>
   <string name="auto_approval_arguments_too_long">Die Argumente sind zu lang für eine automatische Prüfung</string>
+  <string name="chat_page_fork_from_checkpoint">Von der letzten Komprimierung starten</string>
+  <string name="chat_page_fork_from_checkpoint_desc">Nur die letzte Zusammenfassung und die darauffolgenden Nachrichten einbeziehen</string>
+  <string name="chat_page_fork_full">Gesamte Unterhaltung</string>
+  <string name="chat_page_fork_full_desc">Nachrichten von vor der Komprimierung einschließen; sie werden nicht an das Modell gesendet</string>
 </resources>

@@ -2058,4 +2058,8 @@
   <string name="chat_message_tool_auto_approved">由快速模型自動核准</string>
   <string name="chat_message_tool_review_reason">自動審核：%1$s</string>
   <string name="auto_approval_arguments_too_long">參數太長，無法自動審核</string>
+  <string name="chat_page_fork_from_checkpoint">從上次壓縮處開始</string>
+  <string name="chat_page_fork_from_checkpoint_desc">僅包含最新的摘要及其後的訊息</string>
+  <string name="chat_page_fork_full">完整對話</string>
+  <string name="chat_page_fork_full_desc">包含壓縮前的訊息；這些訊息不會傳送給模型</string>
 </resources>

@@ -39,10 +39,13 @@ import me.rerere.rikkahub.ui.components.richtext.MarkdownBlock
 /**
  * 压缩检查点：分隔线上方的消息仍可查看，但不再发送给模型，由这里的摘要代替。
  * 默认折叠，避免长摘要打断历史消息的阅读。
+ *
+ * [hasEarlierMessages] 为 false 时上方没有消息（比如从检查点创建的分支），不显示"删除摘要可恢复完整历史"的说明。
  */
 @Composable
 fun ChatMessageContextCheckpoint(
     message: UIMessage,
+    hasEarlierMessages: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
@@ -97,11 +100,13 @@ fun ChatMessageContextCheckpoint(
                     modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.chat_page_compress_checkpoint_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (hasEarlierMessages) {
+                        Text(
+                            text = stringResource(R.string.chat_page_compress_checkpoint_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     MarkdownBlock(content = message.toText())
                     Row(
                         modifier = Modifier.fillMaxWidth(),

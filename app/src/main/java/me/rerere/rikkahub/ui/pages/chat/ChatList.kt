@@ -412,6 +412,7 @@ private fun ChatListNormal(
                             onClearTranslation = onClearTranslation,
                             onToolApproval = onToolApproval,
                             onToolAnswer = onToolAnswer,
+                            firstMessage = index == 0,
                             lastMessage = index == lastMessageIndex,
                         )
                     }

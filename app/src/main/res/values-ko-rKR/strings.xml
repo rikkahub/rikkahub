@@ -2060,4 +2060,8 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="chat_message_tool_auto_approved">빠른 모델이 자동 승인함</string>
   <string name="chat_message_tool_review_reason">자동 검토: %1$s</string>
   <string name="auto_approval_arguments_too_long">인수가 너무 길어 자동으로 검토할 수 없습니다</string>
+  <string name="chat_page_fork_from_checkpoint">마지막 압축에서 시작</string>
+  <string name="chat_page_fork_from_checkpoint_desc">최신 요약과 그 이후 메시지만 포함</string>
+  <string name="chat_page_fork_full">전체 대화</string>
+  <string name="chat_page_fork_full_desc">압축 이전의 메시지 포함, 모델에는 전송되지 않음</string>
 </resources>

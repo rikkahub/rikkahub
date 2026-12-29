@@ -372,8 +372,8 @@ class ChatVM(
         }
     }
 
-    suspend fun forkMessage(message: UIMessage): Conversation {
-        return chatService.forkConversationAtMessage(_conversationId, message.id)
+    suspend fun forkMessage(messageId: Uuid, fromLastCheckpoint: Boolean): Conversation {
+        return chatService.forkConversationAtMessage(_conversationId, messageId, fromLastCheckpoint)
     }
 
     fun deleteMessage(message: UIMessage) {

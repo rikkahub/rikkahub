@@ -81,6 +81,7 @@ import me.rerere.rikkahub.data.datastore.findProvider
 import me.rerere.rikkahub.data.datastore.getSelectedASRProvider
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Conversation
+import me.rerere.rikkahub.data.model.canForkFromCheckpoint
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
 import me.rerere.rikkahub.service.BackgroundShellStatus
 import me.rerere.rikkahub.service.ChatError
@@ -313,6 +314,14 @@ private fun ChatPageContent(
     var previewMode by rememberSaveable { mutableStateOf(false) }
     val selectionState = rememberChatSelectionState()
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    // 等用户选择分支从哪里开始的消息
+    var forkingMessageId by remember { mutableStateOf<Uuid?>(null) }
+    val forkAt: (Uuid, Boolean) -> Unit = { messageId, fromLastCheckpoint ->
+        scope.launch {
+            val fork = vm.forkMessage(messageId, fromLastCheckpoint)
+            navigateToChatPage(navController, chatId = fork.id)
+        }
+    }
     val hazeState = rememberHazeState()
     var showFilesSheet by remember { mutableStateOf(false) }
     val attachmentPickerActions = rememberChatAttachmentPickerActions(
@@ -486,9 +495,10 @@ private fun ChatPageContent(
                     inputState.setContents(it.parts)
                 },
                 onForkMessage = {
-                    scope.launch {
-                        val fork = vm.forkMessage(message = it)
-                        navigateToChatPage(navController, chatId = fork.id)
+                    if (conversation.canForkFromCheckpoint(it.id)) {
+                        forkingMessageId = it.id
+                    } else {
+                        forkAt(it.id, false)
                     }
                 },
                 onDelete = {
@@ -548,6 +558,16 @@ private fun ChatPageContent(
             onDismiss = { showDeleteConfirm = false },
             text = { Text(stringResource(R.string.chat_page_delete_conversation_confirm)) },
         )
+
+        forkingMessageId?.let { messageId ->
+            ForkConversationDialog(
+                onDismiss = { forkingMessageId = null },
+                onFork = { fromLastCheckpoint ->
+                    forkingMessageId = null
+                    forkAt(messageId, fromLastCheckpoint)
+                },
+            )
+        }
 
         if (showFilesSheet) {
             ChatFilesPickerSheet(

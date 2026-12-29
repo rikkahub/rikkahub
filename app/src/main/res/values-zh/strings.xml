@@ -2062,4 +2062,8 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="auto_approval_arguments_too_long">参数太长，无法自动审核</string>
   <string name="setting_model_page_enable_tool_auto_approval">自动审批工具</string>
   <string name="setting_model_page_enable_tool_auto_approval_desc">由快速模型审核需要审批的工具调用，安全的直接执行，其余仍由你确认</string>
+  <string name="chat_page_fork_from_checkpoint">从上次压缩处开始</string>
+  <string name="chat_page_fork_from_checkpoint_desc">只带最近一次压缩的摘要和之后的消息</string>
+  <string name="chat_page_fork_full">完整对话</string>
+  <string name="chat_page_fork_full_desc">包括压缩之前的消息，它们不会发送给模型</string>
 </resources>

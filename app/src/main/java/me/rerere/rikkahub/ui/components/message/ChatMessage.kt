@@ -111,6 +111,7 @@ fun ChatMessage(
     loading: Boolean = false,
     model: Model? = null,
     assistant: Assistant? = null,
+    firstMessage: Boolean = false,
     lastMessage: Boolean = false,
     onFork: () -> Unit,
     onRegenerate: () -> Unit,
@@ -129,6 +130,7 @@ fun ChatMessage(
     if (message.isContextCheckpoint) {
         ChatMessageContextCheckpoint(
             message = message,
+            hasEarlierMessages = !firstMessage,
             onEdit = onEdit,
             onDelete = onDelete,
             modifier = modifier,

@@ -2060,4 +2060,8 @@
   <string name="chat_message_tool_auto_approved">Автоматически одобрено быстрой моделью</string>
   <string name="chat_message_tool_review_reason">Автопроверка: %1$s</string>
   <string name="auto_approval_arguments_too_long">Аргументы слишком длинные для автоматической проверки</string>
+  <string name="chat_page_fork_from_checkpoint">Начать с последнего сжатия</string>
+  <string name="chat_page_fork_from_checkpoint_desc">Включить только последнюю сводку и сообщения после неё</string>
+  <string name="chat_page_fork_full">Полная беседа</string>
+  <string name="chat_page_fork_full_desc">Включить сообщения до сжатия; они не отправляются модели</string>
 </resources>

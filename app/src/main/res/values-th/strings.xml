@@ -2060,4 +2060,8 @@
   <string name="chat_message_tool_auto_approved">อนุมัติอัตโนมัติโดยโมเดลแบบเร็ว</string>
   <string name="chat_message_tool_review_reason">ตรวจสอบอัตโนมัติ: %1$s</string>
   <string name="auto_approval_arguments_too_long">อาร์กิวเมนต์ยาวเกินกว่าจะตรวจสอบอัตโนมัติได้</string>
+  <string name="chat_page_fork_from_checkpoint">เริ่มจากการบีบอัดครั้งล่าสุด</string>
+  <string name="chat_page_fork_from_checkpoint_desc">รวมเฉพาะบทสรุปล่าสุดและข้อความหลังจากนั้นเท่านั้น</string>
+  <string name="chat_page_fork_full">บทสนทนาทั้งหมด</string>
+  <string name="chat_page_fork_full_desc">รวมข้อความจากก่อนการบีบอัด ข้อความเหล่านั้นจะไม่ถูกส่งไปยังโมเดล</string>
 </resources>
