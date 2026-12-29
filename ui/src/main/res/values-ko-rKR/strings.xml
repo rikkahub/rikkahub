@@ -31,4 +31,5 @@
   <string name="image_crop_load_failed">이미지를 불러올 수 없습니다</string>
   <string name="image_crop_failed">이미지를 자를 수 없습니다</string>
   <string name="select_toggle_options">옵션 표시</string>
+  <string name="webview_renderer_gone">미리보기가 중지되었습니다. 탭하여 다시 시도하세요.</string>
 </resources>

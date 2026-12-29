@@ -31,4 +31,5 @@
   <string name="sketch_dialog_text">ข้อความ</string>
   <string name="sketch_dialog_select">เลือก</string>
   <string name="select_toggle_options">แสดงตัวเลือก</string>
+  <string name="webview_renderer_gone">การแสดงตัวอย่างหยุดแล้ว แตะเพื่อลองใหม่</string>
 </resources>

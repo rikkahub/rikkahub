@@ -101,7 +101,7 @@ fun HighlightCodeBlock(
     val normalizedLanguage = remember(language) { language.lowercase() }
     val canInlinePreview = completeCodeBlock && normalizedLanguage in PREVIEWABLE_LANGUAGES
     var previewMode by remember(canInlinePreview, code, normalizedLanguage) {
-        mutableStateOf(false)
+        mutableStateOf(canInlinePreview)
     }
 
     var isExpanded by remember(settings.displaySetting.codeBlockAutoCollapse) {
