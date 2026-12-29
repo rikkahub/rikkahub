@@ -2051,4 +2051,13 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="setting_provider_page_category_aggregator">애그리게이터</string>
   <string name="setting_provider_page_category_third_party">타사</string>
   <string name="setting_provider_page_category_custom">사용자 지정</string>
+  <string name="setting_model_page_enable_tool_auto_approval">도구 자동 승인</string>
+  <string name="setting_model_page_enable_tool_auto_approval_desc">승인이 필요한 도구 호출을 빠른 모델이 검토합니다. 안전한 호출은 바로 실행되고 나머지는 직접 확인합니다</string>
+  <string name="chat_page_auto_approval_reviewing">도구 호출 검토 중…</string>
+  <string name="error_title_auto_approval">자동 승인 실패</string>
+  <string name="error_auto_approval_timeout">빠른 모델의 도구 호출 검토 시간이 초과되었습니다</string>
+  <string name="stats_page_source_tool_approval">도구 승인</string>
+  <string name="chat_message_tool_auto_approved">빠른 모델이 자동 승인함</string>
+  <string name="chat_message_tool_review_reason">자동 검토: %1$s</string>
+  <string name="auto_approval_arguments_too_long">인수가 너무 길어 자동으로 검토할 수 없습니다</string>
 </resources>

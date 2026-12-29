@@ -32,7 +32,7 @@ class FloatingChatUiStateTest {
                 toolCallId = "1",
                 toolName = "shell",
                 input = "{}",
-                approvalState = ToolApprovalState.Pending
+                approvalState = ToolApprovalState.Pending()
             )
         ),
     )

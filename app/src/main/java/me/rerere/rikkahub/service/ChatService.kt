@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.rerere.ai.agent.AgentEvent
 import me.rerere.ai.agent.AgentFinishReason
+import me.rerere.ai.agent.ApprovalReview
 import me.rerere.ai.agent.RetryAttempt
 import me.rerere.ai.agent.isAdmissionTimeout
 import me.rerere.ai.agent.runAgent
@@ -47,6 +48,7 @@ import me.rerere.rikkahub.data.ai.ChatRequestFactory
 import me.rerere.rikkahub.data.ai.ChatTurnContext
 import me.rerere.rikkahub.data.ai.ConversationMetaGenerator
 import me.rerere.rikkahub.data.ai.MemoryConsolidationScheduler
+import me.rerere.rikkahub.data.ai.ToolApprovalReviewer
 import me.rerere.rikkahub.data.ai.TranslationHandler
 import me.rerere.rikkahub.data.ai.mcp.McpManager
 import me.rerere.rikkahub.data.ai.prompts.buildCompressPrompt
@@ -75,6 +77,7 @@ import me.rerere.rikkahub.data.model.isAwaitingToolApproval
 import me.rerere.rikkahub.data.model.lastContextTokens
 import me.rerere.rikkahub.data.model.localFileUrls
 import me.rerere.rikkahub.data.model.replaceUserRegexes
+import me.rerere.rikkahub.data.model.revokeAutoApprovals
 import me.rerere.rikkahub.data.model.selectBranch
 import me.rerere.rikkahub.data.model.toMessageNode
 import me.rerere.rikkahub.data.model.withAssistantUpdate
@@ -130,6 +133,7 @@ class ChatService(
     private val memoryConsolidationScheduler: MemoryConsolidationScheduler,
     private val translationHandler: TranslationHandler,
     private val metaGenerator: ConversationMetaGenerator,
+    private val toolApprovalReviewer: ToolApprovalReviewer,
     val mcpManager: McpManager,
     private val filesManager: FilesManager,
     private val folderRepository: FolderRepository,
@@ -737,7 +741,9 @@ class ChatService(
                     ?.let { nodeId -> latest.messageNodes.indexOfFirst { it.id == nodeId } }
                     ?.takeIf { it != -1 }
                     ?: latest.messageNodes.size
-                latest.copy(chatSuggestions = emptyList()).withoutUnresumableToolCalls(untilNode)
+                val cleaned = latest.copy(chatSuggestions = emptyList()).withoutUnresumableToolCalls(untilNode)
+                // 等审批期间关掉了自动审批，之前放行但还没执行的调用也要用户确认
+                if (isAutoApprovalEnabled()) cleaned else cleaned.revokeAutoApprovals(regenerateNodeId)
             }
 
             var target = replyTargetOf(conversation, regenerateNodeId)
@@ -763,6 +769,7 @@ class ChatService(
             try {
                 while (true) {
                     val replyNodeId = target.nodeId
+                    val history = target.history
                     val freshReply = afterCompression
                     val (request, hooks) = requestFactory.createAgent(
                         turn = turn,
@@ -779,6 +786,10 @@ class ChatService(
                                 return@pause false
                             }
                             true
+                        },
+                        reviewApprovals = { message, calls ->
+                            // 接着已有回复写时 history 的最后一条是它的旧版本
+                            reviewToolApprovals(session, turn, history.filter { it.id != message.id } + message, calls)
                         },
                     )
                     finishReason = null
@@ -807,6 +818,11 @@ class ChatService(
                             is AgentEvent.Retrying -> {
                                 logRetry(event.attempt)
                                 session.processingStatus.value = retryStatus(event.attempt)
+                            }
+
+                            AgentEvent.ReviewingApprovals -> if (isAutoApprovalEnabled()) {
+                                session.processingStatus.value =
+                                    context.getString(R.string.chat_page_auto_approval_reviewing)
                             }
 
                             is AgentEvent.Finished -> {
@@ -886,6 +902,35 @@ class ChatService(
                 title = context.getString(R.string.error_title_generation)
             )
             return TurnResult.Failed
+        }
+    }
+
+    // 每次都读最新的开关：生成到一半关掉后，后面的工具调用要立刻恢复手动审批
+    private fun isAutoApprovalEnabled(): Boolean = settingsStore.settingsFlow.value.enableToolAutoApproval
+
+    /** 自动审批开启时让快速模型审核工具调用，审核失败时报告错误，全部留给用户审批 */
+    private suspend fun reviewToolApprovals(
+        session: ConversationSession,
+        turn: ChatTurnContext,
+        messages: List<UIMessage>,
+        calls: List<UIMessagePart.Tool>,
+    ): Map<String, ApprovalReview> {
+        if (!isAutoApprovalEnabled()) return emptyMap()
+        return try {
+            val reviews = toolApprovalReviewer.review(turn, messages, calls)
+            // 审核期间可能刚被关掉
+            if (isAutoApprovalEnabled()) reviews else emptyMap()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to review tool approvals for ${session.id}", e)
+            addError(
+                error = e,
+                conversationId = session.id,
+                title = context.getString(R.string.error_title_auto_approval),
+                solution = ChatErrorSolution.CheckFastModelSettings,
+            )
+            emptyMap()
         }
     }
 

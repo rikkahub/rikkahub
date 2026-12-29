@@ -16,11 +16,19 @@ sealed class ToolApprovalState {
 
     @Serializable
     @SerialName("pending")
-    data object Pending : ToolApprovalState()
+    data class Pending(
+        /** 自动审核没有放行的理由；没有经过审核时为空 */
+        val reason: String = "",
+    ) : ToolApprovalState()
 
     @Serializable
     @SerialName("approved")
     data object Approved : ToolApprovalState()
+
+    /** 自动审核放行，没有经过用户 */
+    @Serializable
+    @SerialName("auto_approved")
+    data class AutoApproved(val reason: String = "") : ToolApprovalState()
 
     @Serializable
     @SerialName("denied")
@@ -34,10 +42,11 @@ sealed class ToolApprovalState {
 fun ToolApprovalState.canResumeToolExecution(): Boolean {
     return when (this) {
         ToolApprovalState.Approved -> true
+        is ToolApprovalState.AutoApproved -> true
         is ToolApprovalState.Denied -> true
         is ToolApprovalState.Answered -> true
         ToolApprovalState.Auto,
-        ToolApprovalState.Pending,
+        is ToolApprovalState.Pending,
         -> false
     }
 }

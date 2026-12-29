@@ -82,7 +82,7 @@ class ConversationMessagesTest {
 
     @Test
     fun `approval is recorded on the pending tool`() {
-        val reply = toolReply(ToolApprovalState.Pending)
+        val reply = toolReply(ToolApprovalState.Pending())
         val toolCallId = reply.getTools().single().toolCallId
         val conversation = conversationOf(reply.toMessageNode())
 
@@ -102,7 +102,7 @@ class ConversationMessagesTest {
 
     @Test
     fun `approval for a tool on an unselected branch is ignored`() {
-        val pending = toolReply(ToolApprovalState.Pending)
+        val pending = toolReply(ToolApprovalState.Pending())
         val toolCallId = pending.getTools().single().toolCallId
         val conversation = conversationOf(
             MessageNode(messages = listOf(pending, UIMessage.assistant("other")), selectIndex = 1)
@@ -126,7 +126,8 @@ class ConversationMessagesTest {
 
     @Test
     fun `nothing to cancel returns null`() {
-        val conversation = conversationOf(UIMessage.user("hi").toMessageNode(), UIMessage.assistant("done").toMessageNode())
+        val conversation =
+            conversationOf(UIMessage.user("hi").toMessageNode(), UIMessage.assistant("done").toMessageNode())
 
         assertNull(conversation.cancelInterruptedTools())
         assertNull(Conversation.ofId(Uuid.random()).cancelInterruptedTools())

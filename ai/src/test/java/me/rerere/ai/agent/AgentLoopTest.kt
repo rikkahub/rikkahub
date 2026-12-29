@@ -141,7 +141,7 @@ class AgentLoopTest {
         val finished = runToEnd(request(tools = tools)).finished()
 
         assertEquals(AgentFinishReason.AwaitingApproval(setOf("call-1")), finished.reason)
-        assertEquals(ToolApprovalState.Pending, finished.message.tool("call-1").approvalState)
+        assertEquals(ToolApprovalState.Pending(), finished.message.tool("call-1").approvalState)
         assertEquals(ToolApprovalState.Auto, finished.message.tool("call-2").approvalState)
         assertTrue(executed.isEmpty())
         assertEquals(1, provider.requests.size)
@@ -179,6 +179,72 @@ class AgentLoopTest {
         assertEquals(listOf("write", "read"), executed)
         assertEquals(waiting.id, finished.message.id)
         assertTrue(provider.requests[1].messages.last().getTools().all { it.isExecuted })
+    }
+
+    @Test
+    fun `calls approved by the review run without waiting for the user`() = runTest {
+        val executed = mutableListOf<String>()
+        val tools = listOf(tool("shell", needsApproval = true) {
+            executed += "shell"
+            ok()
+        })
+        val message = assistant(UIMessagePart.Tool("call-1", "shell", "{}"))
+        provider.stream {
+            text("done")
+            finish()
+        }
+
+        val events = runToEnd(
+            request(messages = listOf(UIMessage.user("hi"), message), tools = tools),
+            ReviewingHooks(hooks, ApprovalReview(approved = true, reason = "safe")),
+        )
+
+        assertEquals(AgentFinishReason.Completed, events.finished().reason)
+        assertEquals(ToolApprovalState.AutoApproved("safe"), events.finished().message.tool("call-1").approvalState)
+        assertEquals(listOf("shell"), executed)
+        assertEquals(1, events.count { it is AgentEvent.ReviewingApprovals })
+    }
+
+    @Test
+    fun `calls the review does not approve still wait for the user`() = runTest {
+        var executed = false
+        val tools = listOf(tool("shell", needsApproval = true) {
+            executed = true
+            ok()
+        })
+        val message = assistant(
+            UIMessagePart.Tool("call-1", "shell", "{}"),
+            UIMessagePart.Tool("call-2", "shell", "{}"),
+        )
+
+        val finished = runToEnd(
+            request(messages = listOf(UIMessage.user("hi"), message), tools = tools),
+            ReviewingHooks(
+                hooks,
+                ApprovalReview(approved = true, reason = "safe"),
+                ApprovalReview(approved = false, reason = "deletes files"),
+            ),
+        ).finished()
+
+        assertEquals(AgentFinishReason.AwaitingApproval(setOf("call-2")), finished.reason)
+        assertEquals(ToolApprovalState.AutoApproved("safe"), finished.message.tool("call-1").approvalState)
+        assertEquals(ToolApprovalState.Pending("deletes files"), finished.message.tool("call-2").approvalState)
+        assertFalse(executed)
+    }
+
+    @Test
+    fun `tools requiring user input are never reviewed`() = runTest {
+        val tools = listOf(tool("ask_user", needsApproval = true).copy(requiresUserInput = true))
+        val message = assistant(UIMessagePart.Tool("call-1", "ask_user", "{}"))
+        val reviewing = ReviewingHooks(hooks, ApprovalReview(approved = true, reason = "safe"))
+
+        val finished = runToEnd(
+            request(messages = listOf(UIMessage.user("hi"), message), tools = tools),
+            reviewing,
+        ).finished()
+
+        assertEquals(AgentFinishReason.AwaitingApproval(setOf("call-1")), finished.reason)
+        assertTrue(reviewing.reviewed.isEmpty())
     }
 
     @Test
@@ -660,6 +726,22 @@ private class RecordingHooks(private val model: Model) : AgentHooks {
     override suspend fun finishStep(message: UIMessage, newPartsFrom: Int): UIMessage {
         this.newPartsFrom += newPartsFrom
         return message
+    }
+}
+
+/** 按送审顺序返回预设的审核结果，并记录送审的调用 */
+private class ReviewingHooks(
+    delegate: AgentHooks,
+    private vararg val reviews: ApprovalReview,
+) : AgentHooks by delegate {
+    val reviewed = mutableListOf<String>()
+
+    override suspend fun reviewApprovals(
+        message: UIMessage,
+        calls: List<UIMessagePart.Tool>,
+    ): Map<String, ApprovalReview> {
+        reviewed += calls.map { it.toolCallId }
+        return calls.map { it.toolCallId }.zip(reviews).toMap()
     }
 }
 

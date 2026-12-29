@@ -56,6 +56,8 @@
     "search_results_count": "{{count}} results found",
     "denied": "Denied",
     "denied_with_reason": "Denied: {{reason}}",
+    "auto_approved": "Auto-approved by the fast model",
+    "review_reason": "Auto-review: {{reason}}",
     "tool_name_label": "Tool: {{toolName}}",
     "parameters": "Parameters",
     "result": "Result",

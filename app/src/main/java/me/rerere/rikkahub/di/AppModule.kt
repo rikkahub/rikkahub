@@ -156,6 +156,7 @@ val appModule = module {
             memoryConsolidationScheduler = get(),
             translationHandler = get(),
             metaGenerator = get(),
+            toolApprovalReviewer = get(),
             mcpManager = get(),
             filesManager = get(),
             folderRepository = get(),

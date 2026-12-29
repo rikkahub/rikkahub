@@ -56,6 +56,8 @@
     "search_results_count": "检索到 {{count}} 条结果",
     "denied": "已拒绝",
     "denied_with_reason": "已拒绝: {{reason}}",
+    "auto_approved": "由快速模型自动放行",
+    "review_reason": "自动审核：{{reason}}",
     "tool_name_label": "工具名：{{toolName}}",
     "parameters": "参数",
     "result": "结果",

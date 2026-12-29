@@ -67,22 +67,37 @@ internal class AgentLoop(
         }
     }
 
-    // 新的工具调用按定义判断是否需要审批，需要的标为 Pending；返回仍在等待审批的调用
+    // 新的工具调用按定义判断是否需要审批，先交给 hooks 审核，没有放行的标为 Pending；返回仍在等待审批的调用
     private suspend fun requestApprovals(current: UIMessage): Set<String> {
-        val updated = current.copy(
-            parts = current.parts.map { part ->
-                if (part is UIMessagePart.Tool && !part.isExecuted &&
-                    part.approvalState == ToolApprovalState.Auto &&
-                    findTool(part.toolName)?.needsApproval?.invoke(part.inputAsJson()) == true
-                ) {
-                    part.copy(approvalState = ToolApprovalState.Pending)
-                } else {
-                    part
-                }
+        val undecided = current.getTools().filter { tool ->
+            !tool.isExecuted && tool.approvalState == ToolApprovalState.Auto &&
+                findTool(tool.toolName)?.needsApproval?.invoke(tool.inputAsJson()) == true
+        }
+        if (undecided.isNotEmpty()) {
+            val reviewable = undecided.filter { findTool(it.toolName)?.requiresUserInput == false }
+            val reviews = if (reviewable.isEmpty()) {
+                emptyMap()
+            } else {
+                events.emit(AgentEvent.ReviewingApprovals)
+                hooks.reviewApprovals(current, reviewable)
             }
-        )
-        if (updated != current) update(updated)
-        return updated.getTools().filter { it.isPending }.mapTo(LinkedHashSet()) { it.toolCallId }
+            update(
+                current.copy(
+                    parts = current.parts.map { part ->
+                        if (part !is UIMessagePart.Tool || part !in undecided) return@map part
+                        val review = reviews[part.toolCallId]?.takeIf { part in reviewable }
+                        part.copy(
+                            approvalState = if (review?.approved == true) {
+                                ToolApprovalState.AutoApproved(review.reason)
+                            } else {
+                                ToolApprovalState.Pending(review?.reason.orEmpty())
+                            }
+                        )
+                    }
+                )
+            )
+        }
+        return checkNotNull(message).getTools().filter { it.isPending }.mapTo(LinkedHashSet()) { it.toolCallId }
     }
 
     private suspend fun generateStep() {
@@ -177,7 +192,10 @@ internal class AgentLoop(
         val tools = checkNotNull(message).getTools().filter { !it.isExecuted }
         for (tool in tools) {
             // 只给真正运行的工具计时；开始时先写一次，界面才能在执行中实时显示耗时
-            val runs = tool.approvalState == ToolApprovalState.Auto || tool.approvalState == ToolApprovalState.Approved
+            val runs = when (tool.approvalState) {
+                ToolApprovalState.Auto, ToolApprovalState.Approved, is ToolApprovalState.AutoApproved -> true
+                else -> false
+            }
             if (runs) updateTool(tool.toolCallId) { it.copy(startedAt = Clock.System.now(), finishedAt = null) }
             val output = execute(tool)
             updateTool(tool.toolCallId) {
@@ -204,8 +222,8 @@ internal class AgentLoop(
             )
 
             is ToolApprovalState.Answered -> listOf(UIMessagePart.Text(state.answer))
-            ToolApprovalState.Auto, ToolApprovalState.Approved -> runTool(tool)
-            ToolApprovalState.Pending -> error("Tool ${tool.toolCallId} is still waiting for approval")
+            ToolApprovalState.Auto, ToolApprovalState.Approved, is ToolApprovalState.AutoApproved -> runTool(tool)
+            is ToolApprovalState.Pending -> error("Tool ${tool.toolCallId} is still waiting for approval")
         }
 
     private suspend fun runTool(tool: UIMessagePart.Tool): List<UIMessagePart> = try {

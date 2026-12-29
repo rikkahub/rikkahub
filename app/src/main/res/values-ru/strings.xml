@@ -2051,4 +2051,13 @@
   <string name="setting_provider_page_category_aggregator">Агрегаторы</string>
   <string name="setting_provider_page_category_third_party">Сторонние</string>
   <string name="setting_provider_page_category_custom">Пользовательские</string>
+  <string name="setting_model_page_enable_tool_auto_approval">Автоматически одобрять инструменты</string>
+  <string name="setting_model_page_enable_tool_auto_approval_desc">Быстрая модель проверяет вызовы инструментов, требующие одобрения. Безопасные выполняются сразу, остальные подтверждаете вы</string>
+  <string name="chat_page_auto_approval_reviewing">Проверка вызовов инструментов…</string>
+  <string name="error_title_auto_approval">Сбой автоматического одобрения</string>
+  <string name="error_auto_approval_timeout">Быстрая модель слишком долго проверяла вызовы инструментов</string>
+  <string name="stats_page_source_tool_approval">Одобрение инструментов</string>
+  <string name="chat_message_tool_auto_approved">Автоматически одобрено быстрой моделью</string>
+  <string name="chat_message_tool_review_reason">Автопроверка: %1$s</string>
+  <string name="auto_approval_arguments_too_long">Аргументы слишком длинные для автоматической проверки</string>
 </resources>

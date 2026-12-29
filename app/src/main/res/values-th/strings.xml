@@ -2051,4 +2051,13 @@
   <string name="setting_provider_page_category_aggregator">ผู้รวบรวม</string>
   <string name="setting_provider_page_category_third_party">บุคคลที่สาม</string>
   <string name="setting_provider_page_category_custom">กำหนดเอง</string>
+  <string name="setting_model_page_enable_tool_auto_approval">อนุมัติเครื่องมืออัตโนมัติ</string>
+  <string name="setting_model_page_enable_tool_auto_approval_desc">โมเดลแบบเร็วจะตรวจสอบการเรียกใช้เครื่องมือที่ต้องได้รับอนุมัติ รายการที่ปลอดภัยจะทำงานทันที ส่วนที่เหลือคุณเป็นผู้ยืนยัน</string>
+  <string name="chat_page_auto_approval_reviewing">กำลังตรวจสอบการเรียกใช้เครื่องมือ…</string>
+  <string name="error_title_auto_approval">การอนุมัติอัตโนมัติล้มเหลว</string>
+  <string name="error_auto_approval_timeout">โมเดลแบบเร็วใช้เวลาตรวจสอบการเรียกใช้เครื่องมือนานเกินไป</string>
+  <string name="stats_page_source_tool_approval">การอนุมัติเครื่องมือ</string>
+  <string name="chat_message_tool_auto_approved">อนุมัติอัตโนมัติโดยโมเดลแบบเร็ว</string>
+  <string name="chat_message_tool_review_reason">ตรวจสอบอัตโนมัติ: %1$s</string>
+  <string name="auto_approval_arguments_too_long">อาร์กิวเมนต์ยาวเกินกว่าจะตรวจสอบอัตโนมัติได้</string>
 </resources>

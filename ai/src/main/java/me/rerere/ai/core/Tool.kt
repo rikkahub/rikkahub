@@ -15,6 +15,8 @@ data class Tool(
     val parameters: () -> InputSchema? = { null },
     val systemPrompt: (model: Model, messages: List<UIMessage>) -> String = { _, _ -> "" },
     val needsApproval: (JsonElement) -> Boolean = { false },
+    /** 审批其实是等用户作答（比如提问），只能由用户本人处理，不交给自动审核 */
+    val requiresUserInput: Boolean = false,
     val execute: suspend (JsonElement) -> List<UIMessagePart>
 )
 

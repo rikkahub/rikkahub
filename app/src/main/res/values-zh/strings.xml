@@ -2053,4 +2053,13 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_provider_page_category_aggregator">聚合</string>
   <string name="setting_provider_page_category_third_party">第三方</string>
   <string name="setting_provider_page_category_custom">自定义</string>
+  <string name="chat_page_auto_approval_reviewing">正在审核工具调用…</string>
+  <string name="error_title_auto_approval">自动审批失败</string>
+  <string name="error_auto_approval_timeout">快速模型审核工具调用超时</string>
+  <string name="stats_page_source_tool_approval">工具审批</string>
+  <string name="chat_message_tool_auto_approved">由快速模型自动放行</string>
+  <string name="chat_message_tool_review_reason">自动审核：%1$s</string>
+  <string name="auto_approval_arguments_too_long">参数太长，无法自动审核</string>
+  <string name="setting_model_page_enable_tool_auto_approval">自动审批工具</string>
+  <string name="setting_model_page_enable_tool_auto_approval_desc">由快速模型审核需要审批的工具调用，安全的直接执行，其余仍由你确认</string>
 </resources>

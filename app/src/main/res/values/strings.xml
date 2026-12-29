@@ -2051,4 +2051,13 @@
   <string name="setting_provider_page_category_aggregator">Aggregator</string>
   <string name="setting_provider_page_category_third_party">Third-party</string>
   <string name="setting_provider_page_category_custom">Custom</string>
+  <string name="chat_page_auto_approval_reviewing">Reviewing tool calls…</string>
+  <string name="error_title_auto_approval">Auto-approval failed</string>
+  <string name="error_auto_approval_timeout">The fast model took too long to review the tool calls</string>
+  <string name="stats_page_source_tool_approval">Tool approval</string>
+  <string name="chat_message_tool_auto_approved">Auto-approved by the fast model</string>
+  <string name="chat_message_tool_review_reason">Auto-review: %1$s</string>
+  <string name="auto_approval_arguments_too_long">The arguments are too long to review automatically</string>
+  <string name="setting_model_page_enable_tool_auto_approval">Auto-approve tools</string>
+  <string name="setting_model_page_enable_tool_auto_approval_desc">The fast model reviews tool calls that need approval. Safe ones run right away; you confirm the rest</string>
 </resources>

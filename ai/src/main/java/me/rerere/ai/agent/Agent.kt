@@ -58,12 +58,26 @@ interface AgentHooks {
     suspend fun pendingParts(): List<UIMessagePart> = emptyList()
 
     /**
+     * 有工具需要审批时，在交给用户之前调用，返回各个调用 id 的审核结果；没放行的和没有结果的都等待用户审批。
+     *
+     * [message] 是本轮的助手消息，[calls] 是其中需要审批、还没有决定的调用，
+     * 不包含 [Tool.requiresUserInput] 的工具。抛出异常会结束这次运行，审核失败时应当返回空结果。
+     */
+    suspend fun reviewApprovals(
+        message: UIMessage,
+        calls: List<UIMessagePart.Tool>,
+    ): Map<String, ApprovalReview> = emptyMap()
+
+    /**
      * 一批工具执行完、再次请求模型之前调用，返回 true 时以 [AgentFinishReason.Paused] 结束这次运行。
      *
      * 这时 [message] 上的工具调用都已经有结果，调用方可以在这里改写历史（比如压缩上下文）再开始下一次运行。
      */
     suspend fun shouldPause(message: UIMessage): Boolean = false
 }
+
+/** 一个工具调用的审核结果，[reason] 会随审批状态保存下来给用户看 */
+data class ApprovalReview(val approved: Boolean, val reason: String = "")
 
 data class StepRequest(
     val messages: List<UIMessage>,
@@ -76,6 +90,9 @@ sealed interface AgentEvent {
 
     /** 请求失败，即将重试；之后再收到 [MessageUpdated] 说明重试的请求已经返回内容 */
     data class Retrying(val attempt: RetryAttempt) : AgentEvent
+
+    /** 即将调用 [AgentHooks.reviewApprovals]；审核结束后一定会再发出一次 [MessageUpdated] */
+    data object ReviewingApprovals : AgentEvent
 
     /** 运行结束，总是最后一个事件；出错时直接抛出异常，不会发出这个事件 */
     data class Finished(val message: UIMessage, val reason: AgentFinishReason) : AgentEvent

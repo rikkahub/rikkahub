@@ -2049,4 +2049,13 @@
   <string name="setting_provider_page_category_aggregator">Aggregator</string>
   <string name="setting_provider_page_category_third_party">Drittanbieter</string>
   <string name="setting_provider_page_category_custom">Benutzerdefiniert</string>
+  <string name="setting_model_page_enable_tool_auto_approval">Tools automatisch genehmigen</string>
+  <string name="setting_model_page_enable_tool_auto_approval_desc">Das schnelle Modell prüft Tool-Aufrufe, die eine Genehmigung brauchen. Sichere werden sofort ausgeführt, den Rest bestätigst du</string>
+  <string name="chat_page_auto_approval_reviewing">Tool-Aufrufe werden geprüft…</string>
+  <string name="error_title_auto_approval">Automatische Genehmigung fehlgeschlagen</string>
+  <string name="error_auto_approval_timeout">Das schnelle Modell hat zu lange für die Prüfung der Tool-Aufrufe gebraucht</string>
+  <string name="stats_page_source_tool_approval">Tool-Genehmigung</string>
+  <string name="chat_message_tool_auto_approved">Vom schnellen Modell automatisch genehmigt</string>
+  <string name="chat_message_tool_review_reason">Automatische Prüfung: %1$s</string>
+  <string name="auto_approval_arguments_too_long">Die Argumente sind zu lang für eine automatische Prüfung</string>
 </resources>

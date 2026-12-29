@@ -7,6 +7,7 @@ import kotlinx.serialization.Transient
 import me.rerere.ai.core.MessageRole
 import me.rerere.ai.provider.Model
 import me.rerere.ai.ui.ModelSnapshot
+import me.rerere.ai.ui.ToolApprovalState
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.ai.util.InstantSerializer
@@ -200,6 +201,27 @@ internal fun Conversation.withoutUnresumableToolCalls(untilNode: Int = messageNo
         node.copy(messages = messages, selectIndex = (node.selectIndex - 1).coerceIn(messages.indices))
     }
     return if (nodes == messageNodes) this else copy(messageNodes = nodes)
+}
+
+/**
+ * 自动审批关闭后，把接下来要继续的回复里还没执行的自动放行调用改回等待用户审批。
+ *
+ * 同一批里有别的调用在等审批时，已经放行的调用也留着没执行，这期间开关可能被关掉。
+ * 要继续的回复是末尾的节点；[regenerateNodeId] 不为空时是它前面的那个。
+ */
+internal fun Conversation.revokeAutoApprovals(regenerateNodeId: Uuid? = null): Conversation {
+    val untilNode = regenerateNodeId?.let { id -> messageNodes.indexOfFirst { it.id == id } }?.takeIf { it != -1 }
+    val node = messageNodes.getOrNull((untilNode ?: messageNodes.size) - 1) ?: return this
+    val message = node.currentMessage
+    val parts = message.parts.map { part ->
+        val state = (part as? UIMessagePart.Tool)?.takeIf { !it.isExecuted }?.approvalState
+        if (state is ToolApprovalState.AutoApproved) {
+            part.copy(approvalState = ToolApprovalState.Pending(state.reason))
+        } else {
+            part
+        }
+    }
+    return if (parts == message.parts) this else upsertMessage(node.id, message.copy(parts = parts))
 }
 
 fun UIMessage.toMessageNode(): MessageNode {

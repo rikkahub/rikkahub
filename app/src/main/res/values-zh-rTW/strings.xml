@@ -2049,4 +2049,13 @@
   <string name="setting_provider_page_category_aggregator">聚合</string>
   <string name="setting_provider_page_category_third_party">第三方</string>
   <string name="setting_provider_page_category_custom">自訂</string>
+  <string name="setting_model_page_enable_tool_auto_approval">自動核准工具</string>
+  <string name="setting_model_page_enable_tool_auto_approval_desc">由快速模型審核需要核准的工具呼叫，安全的直接執行，其餘仍由你確認</string>
+  <string name="chat_page_auto_approval_reviewing">正在審核工具呼叫…</string>
+  <string name="error_title_auto_approval">自動核准失敗</string>
+  <string name="error_auto_approval_timeout">快速模型審核工具呼叫逾時</string>
+  <string name="stats_page_source_tool_approval">工具核准</string>
+  <string name="chat_message_tool_auto_approved">由快速模型自動核准</string>
+  <string name="chat_message_tool_review_reason">自動審核：%1$s</string>
+  <string name="auto_approval_arguments_too_long">參數太長，無法自動審核</string>
 </resources>

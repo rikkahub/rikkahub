@@ -15,6 +15,7 @@ import {
   MessageCircleQuestion,
   Search,
   Send,
+  ShieldCheck,
   Video,
   Wrench,
   X,
@@ -485,6 +486,11 @@ export function ToolPart({
   const isDenied = tool.approvalState.type === "denied";
   const deniedReason =
     tool.approvalState.type === "denied" ? (tool.approvalState.reason ?? "") : "";
+  const isAutoApproved = tool.approvalState.type === "auto_approved";
+  const autoApprovedReason =
+    tool.approvalState.type === "auto_approved" ? (tool.approvalState.reason ?? "") : "";
+  const pendingReason =
+    isPending && tool.approvalState.type === "pending" ? (tool.approvalState.reason ?? "") : "";
   const isExecuted = tool.output.length > 0;
 
   const hasExtraContent =
@@ -493,6 +499,7 @@ export function ToolPart({
         getArrayField(outputContent, "items").length > 0)) ||
     (tool.toolName === TOOL_NAMES.SCRAPE_WEB && Boolean(getStringField(args, "url"))) ||
     isDenied ||
+    Boolean(pendingReason) ||
     hasMediaOutput;
 
   const canOpenDrawer = isPending || isExecuted;
@@ -537,6 +544,13 @@ export function ToolPart({
                 <Check className="h-3.5 w-3.5" />
               </Button>
             </div>
+          ) : isAutoApproved ? (
+            <span title={t("tool_part.auto_approved")}>
+              <ShieldCheck
+                aria-label={t("tool_part.auto_approved")}
+                className="h-3.5 w-3.5 text-muted-foreground"
+              />
+            </span>
           ) : undefined
         }
         onClick={canOpenDrawer ? () => setDrawerOpen(true) : undefined}
@@ -561,6 +575,12 @@ export function ToolPart({
             {tool.toolName === TOOL_NAMES.SCRAPE_WEB && getStringField(args, "url") && (
               <div className="line-clamp-2 text-muted-foreground text-xs">
                 {getStringField(args, "url")}
+              </div>
+            )}
+
+            {pendingReason && (
+              <div className="text-muted-foreground text-xs">
+                {t("tool_part.review_reason", { reason: pendingReason })}
               </div>
             )}
 
@@ -629,6 +649,17 @@ export function ToolPart({
           </DrawerHeader>
 
           <div className="flex-1 min-h-0 space-y-4 overflow-y-auto px-4 pb-6">
+            {isAutoApproved && (
+              <div className="flex items-center gap-3 rounded-lg bg-muted px-3 py-2">
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <div>
+                  <div className="text-sm font-medium">{t("tool_part.auto_approved")}</div>
+                  {autoApprovedReason && (
+                    <div className="text-muted-foreground text-xs">{autoApprovedReason}</div>
+                  )}
+                </div>
+              </div>
+            )}
             {tool.toolName === TOOL_NAMES.SEARCH_WEB && isExecuted ? (
               <SearchWebPreview args={args} content={outputContent} />
             ) : tool.toolName === TOOL_NAMES.SCRAPE_WEB && isExecuted ? (

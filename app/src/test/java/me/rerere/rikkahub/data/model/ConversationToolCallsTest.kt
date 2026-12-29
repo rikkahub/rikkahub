@@ -14,8 +14,8 @@ class ConversationToolCallsTest {
     @Test
     fun `messages whose unexecuted tools cannot resume are dropped before generating`() {
         val user = UIMessage.user("run it")
-        val answered = toolReply(ToolApprovalState.Pending)
-        val stale = toolReply(ToolApprovalState.Pending)
+        val answered = toolReply(ToolApprovalState.Pending())
+        val stale = toolReply(ToolApprovalState.Pending())
         val conversation = Conversation.ofId(Uuid.random()).copy(
             messageNodes = listOf(
                 user.toMessageNode(),
@@ -32,8 +32,8 @@ class ConversationToolCallsTest {
     @Test
     fun `regenerating a reply that waits for approval keeps it as a branch`() {
         val user = UIMessage.user("run it")
-        val earlierStale = toolReply(ToolApprovalState.Pending)
-        val pending = toolReply(ToolApprovalState.Pending)
+        val earlierStale = toolReply(ToolApprovalState.Pending())
+        val pending = toolReply(ToolApprovalState.Pending())
         val conversation = Conversation.ofId(Uuid.random()).copy(
             messageNodes = listOf(earlierStale.toMessageNode(), user.toMessageNode(), pending.toMessageNode())
         )
@@ -58,7 +58,10 @@ class ConversationToolCallsTest {
     @Test
     fun `node left without messages is removed`() {
         val conversation = Conversation.ofId(Uuid.random()).copy(
-            messageNodes = listOf(UIMessage.user("hi").toMessageNode(), toolReply(ToolApprovalState.Auto).toMessageNode())
+            messageNodes = listOf(
+                UIMessage.user("hi").toMessageNode(),
+                toolReply(ToolApprovalState.Auto).toMessageNode()
+            )
         )
 
         assertEquals(1, conversation.withoutUnresumableToolCalls().messageNodes.size)
@@ -66,7 +69,7 @@ class ConversationToolCallsTest {
 
     @Test
     fun `awaiting approval only looks at the selected branch`() {
-        val pending = toolReply(ToolApprovalState.Pending)
+        val pending = toolReply(ToolApprovalState.Pending())
         val other = UIMessage.assistant("other branch")
         val selectingPending = Conversation.ofId(Uuid.random()).copy(
             messageNodes = listOf(MessageNode(messages = listOf(other, pending), selectIndex = 1))
@@ -77,6 +80,33 @@ class ConversationToolCallsTest {
             selectingPending.copy(messageNodes = listOf(selectingPending.messageNodes.single().copy(selectIndex = 0)))
                 .isAwaitingToolApproval
         )
+    }
+
+    @Test
+    fun `revoking auto approvals asks the user about calls that have not run`() {
+        val executed = UIMessagePart.Tool(
+            toolCallId = "executed",
+            toolName = "workspace_shell",
+            input = "{}",
+            output = listOf(UIMessagePart.Text("ok")),
+            approvalState = ToolApprovalState.AutoApproved("safe"),
+        )
+        val waiting = executed.copy(toolCallId = "waiting", output = emptyList())
+        val approved = waiting.copy(toolCallId = "approved", approvalState = ToolApprovalState.Approved)
+        val reply = UIMessage(role = MessageRole.ASSISTANT, parts = listOf(executed, waiting, approved))
+        val conversation = Conversation.ofId(Uuid.random()).copy(
+            messageNodes = listOf(UIMessage.user("hi").toMessageNode(), reply.toMessageNode())
+        )
+
+        val revoked = conversation.revokeAutoApprovals()
+
+        assertEquals(
+            listOf(executed, waiting.copy(approvalState = ToolApprovalState.Pending("safe")), approved),
+            revoked.currentMessages.last().parts,
+        )
+        assertTrue(revoked.isAwaitingToolApproval)
+        // 重新生成这条回复时它不会继续执行，保持原样
+        assertEquals(conversation, conversation.revokeAutoApprovals(conversation.messageNodes.last().id))
     }
 
     private fun toolReply(approvalState: ToolApprovalState) = UIMessage(
