@@ -20,6 +20,7 @@ import me.rerere.rikkahub.data.repository.FilesRepository
 import me.rerere.rikkahub.utils.exportImage
 import me.rerere.rikkahub.utils.exportImageFile
 import me.rerere.rikkahub.utils.getActivity
+import me.rerere.workspace.deleteRecursivelyNoFollow
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -395,7 +396,7 @@ class FilesManager(
 
         var allDeletedFromDisk = true
         entries.orEmpty().forEach { entry ->
-            if (!runCatching { entry.deleteRecursively() }.getOrDefault(false)) {
+            if (!runCatching { entry.deleteRecursivelyNoFollow() }.getOrDefault(false)) {
                 allDeletedFromDisk = false
             }
         }
@@ -423,7 +424,7 @@ class FilesManager(
         expired.forEach { entity ->
             val file = getFile(entity)
             val deletedFromDisk = !file.exists() || runCatching {
-                file.deleteRecursively()
+                file.deleteRecursivelyNoFollow()
             }.getOrDefault(false)
 
             if (deletedFromDisk) {
