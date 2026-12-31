@@ -10,6 +10,10 @@
 
 </div>
 
+<p align="center">
+  <a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub"><img src="docs/sponsors/miyu-banner-tw.svg" alt="MIYU's AI：感謝 MIYU's AI 為本專案開發者提供模型使用贊助！0.04 倍率不降智 GPT，0.65 倍率滿血 CC Max，散客可用，註冊可申請試用額度" width="640" /></a>
+</p>
+
 <div align="center">
   <img src="docs/img/poster.png" alt="RikkaHub" width="800" />
 </div>
@@ -22,9 +26,6 @@
 
 > [!WARNING]
 > RikkaHub 存在許多 fork 版本，fork 版本出現問題與 RikkaHub 無關，請謹慎使用 fork 版本，避免隱私洩露或者過度索要權限問題。
-
-> <a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub"><img src="docs/sponsors/miyu.png" alt="MIYU's AI" width="20" /></a> <b><a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub">MIYU's AI</a></b> · <sub>贊助商</sub><br />
-> <sub><b>0.04 倍率不降智 GPT</b>，<b>0.65 倍率滿血 CC Max</b>，散客可用。註冊可申請試用額度 👉 <a href="https://sub2api.sin.fan/?utm_source=github&utm_medium=sponsor&utm_campaign=rikkahub">立即體驗</a></sub>
 
 ## 💖 贊助商
 
