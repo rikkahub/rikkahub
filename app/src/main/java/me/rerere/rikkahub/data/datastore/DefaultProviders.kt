@@ -301,7 +301,7 @@ val DEFAULT_PROVIDERS = listOf(
     ProviderSetting.OpenAI(
         id = Uuid.parse("3de58b04-7ac6-4f25-8880-2e2638aeb1d6"),
         name = "STA1N API🍪",
-        baseUrl = "https://sta1n.ai/v1",
+        baseUrl = "https://cdn.sta1n.cn/v1",
         apiKey = "",
         enabled = true,
         builtIn = true,
@@ -311,9 +311,9 @@ val DEFAULT_PROVIDERS = listOf(
                     append("主要为 RP 玩家服务的站点")
                     appendLine()
                     append("官网：")
-                    withLink(LinkAnnotation.Url("https://sta1n.ai")) {
+                    withLink(LinkAnnotation.Url("https://cdn.sta1n.cn")) {
                         withStyle(SpanStyle(MaterialTheme.colorScheme.primary)) {
-                            append("https://sta1n.ai")
+                            append("https://cdn.sta1n.cn")
                         }
                     }
                 }

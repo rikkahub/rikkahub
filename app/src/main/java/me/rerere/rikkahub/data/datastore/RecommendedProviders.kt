@@ -22,13 +22,13 @@ val RECOMMENDED_PROVIDERS: List<ProviderSetting> = listOf(
     ProviderSetting.OpenAI(
         id = Uuid.parse("3de58b04-7ac6-4f25-8880-2e2638aeb1d6"),
         name = "STA1N API🍪",
-        baseUrl = "https://sta1n.ai/v1",
+        baseUrl = "https://cdn.sta1n.cn/v1",
         apiKey = "",
         enabled = true,
         description = {
             FullDescription(
                 text = "主要为 RP 玩家服务的站点",
-                DescriptionLink(prefix = "官网：", text = "https://sta1n.ai", url = "https://sta1n.ai"),
+                DescriptionLink(prefix = "官网：", text = "https://cdn.sta1n.cn", url = "https://cdn.sta1n.cn"),
             )
         },
         shortDescription = {
