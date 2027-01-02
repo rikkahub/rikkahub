@@ -177,7 +177,8 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, as
         vm.applyIncomingContent(files, text?.base64Decode())
     }
 
-    val chatListState = rememberLazyListState()
+    @Suppress("DEPRECATION")
+    val chatListState = rememberLazyListState(prefetchStrategy = remember { ChatListPrefetchStrategy() })
     LaunchedEffect(nodeId, conversation.messageNodes.size) {
         if (!vm.chatListInitialized && conversation.messageNodes.isNotEmpty()) {
             if (nodeId != null) {
