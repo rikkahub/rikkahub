@@ -15,6 +15,7 @@ class ChatInputState {
     val textContent = TextFieldState()
     var messageContent by mutableStateOf(listOf<UIMessagePart>())
     var editingMessage by mutableStateOf<Uuid?>(null)
+        private set
 
     /** 要引用回复的文字，显示在输入框上方；[getContents] 时作为 Markdown 引用块拼在正文前面 */
     var quote by mutableStateOf<String?>(null)
@@ -23,11 +24,14 @@ class ChatInputState {
     /** 聊天页输入框的焦点 */
     val focusRequester = FocusRequester()
 
-    /** 编辑中的消息允许改思考内容时不为 null，见 [setContents] */
+    /** 编辑中的消息允许改思考内容时不为 null，见 [startEditing] */
     var editingReasoning by mutableStateOf<TextFieldState?>(null)
         private set
     private var editingParts by mutableStateOf<List<UIMessagePart>?>(null)
     private var editingAttachmentUrls: Set<String> = emptySet()
+
+    /** 开始编辑前输入框里还没发出去的内容，编辑结束后放回来（#2522） */
+    private var stashedDraft by mutableStateOf<ChatDraft?>(null)
 
     fun clearInput() {
         textContent.setTextAndPlaceCursorAtEnd("")
@@ -37,9 +41,24 @@ class ChatInputState {
         editingReasoning = null
         editingParts = null
         editingAttachmentUrls = emptySet()
+        stashedDraft = null
     }
 
     fun isEditing() = editingMessage != null
+
+    /** 开始编辑一条消息，输入框里已有的内容先存起来；编辑途中换一条消息编辑时，存着的内容不变 */
+    fun startEditing(messageId: Uuid, parts: List<UIMessagePart>) {
+        if (!isEditing()) stashedDraft = toDraft().takeUnless { it.isEmpty() }
+        editingMessage = messageId
+        setContents(parts)
+    }
+
+    /** 编辑已提交或取消：丢弃编辑的内容，放回编辑前的草稿 */
+    fun finishEditing() {
+        val stashed = stashedDraft
+        clearInput()
+        stashed?.let { restoreDraft(it) }
+    }
 
     fun quoteText(text: String) {
         quote = text.trim().ifEmpty { null }
@@ -49,14 +68,9 @@ class ChatInputState {
         quote = null
     }
 
-    /** 退出编辑，保留输入的文字和新加的附件；原消息的附件仍归原消息 */
+    /** 退出编辑，保留输入的内容，见 [ChatDraft.withoutEditing] */
     fun exitEditing() {
-        val original = editingParts.orEmpty()
-        messageContent = messageContent.filter { it !in original }
-        editingMessage = null
-        editingReasoning = null
-        editingParts = null
-        editingAttachmentUrls = emptySet()
+        if (isEditing()) restoreDraft(toDraft().withoutEditing())
     }
 
     fun toDraft(): ChatDraft = ChatDraft(
@@ -66,6 +80,7 @@ class ChatInputState {
         editingParts = editingParts.takeIf { editingMessage != null },
         editingReasoning = editingReasoning?.text?.toString(),
         quote = quote,
+        stashed = stashedDraft,
     )
 
     fun restoreDraft(draft: ChatDraft) {
@@ -76,6 +91,7 @@ class ChatInputState {
         editingParts = draft.editingParts
         editingAttachmentUrls = draft.editingParts.orEmpty().mapNotNull { it.attachmentUrlOrNull() }.toSet()
         editingReasoning = draft.editingReasoning?.let { TextFieldState(it) }
+        stashedDraft = draft.stashed
     }
 
     fun setMessageText(text: String) {
@@ -93,7 +109,7 @@ class ChatInputState {
         textContent.setTextAndPlaceCursorAtEnd(text)
     }
 
-    fun setContents(contents: List<UIMessagePart>) {
+    private fun setContents(contents: List<UIMessagePart>) {
         val lastTextIndex = contents.indexOfLast { it is UIMessagePart.Text }
         val text = if (lastTextIndex >= 0) {
             (contents[lastTextIndex] as UIMessagePart.Text).text

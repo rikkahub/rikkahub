@@ -443,11 +443,12 @@ private fun ChatPageContent(
                                 parts = inputState.getContents(),
                                 messageId = inputState.editingMessage!!,
                             )
+                            inputState.finishEditing()
                         } else {
                             chatScrollAnchor.anchorNextUserMessage(conversation.messageNodes)
                             vm.handleMessageSend(inputState.getContents())
+                            inputState.clearInput()
                         }
-                        inputState.clearInput()
                     },
                     onLongSendClick = {
                         if (inputState.isEditing()) {
@@ -455,11 +456,12 @@ private fun ChatPageContent(
                                 parts = inputState.getContents(),
                                 messageId = inputState.editingMessage!!,
                             )
+                            inputState.finishEditing()
                         } else {
                             chatScrollAnchor.anchorNextUserMessage(conversation.messageNodes)
                             vm.handleMessageSend(content = inputState.getContents(), answer = false)
+                            inputState.clearInput()
                         }
-                        inputState.clearInput()
                     },
                     onUpdateChatModel = vm::setChatModel,
                     onUpdateAssistant = vm::updateAssistant,
@@ -492,8 +494,7 @@ private fun ChatPageContent(
                     vm.regenerateAtMessage(it)
                 },
                 onEdit = {
-                    inputState.editingMessage = it.id
-                    inputState.setContents(it.parts)
+                    inputState.startEditing(it.id, it.parts)
                 },
                 onForkMessage = {
                     if (conversation.canForkFromCheckpoint(it.id)) {

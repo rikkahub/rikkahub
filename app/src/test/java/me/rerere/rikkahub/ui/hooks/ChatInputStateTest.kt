@@ -16,8 +16,7 @@ import kotlin.uuid.Uuid
 
 class ChatInputStateTest {
     private fun editing(parts: List<UIMessagePart>) = ChatInputState().apply {
-        editingMessage = Uuid.random()
-        setContents(parts)
+        startEditing(Uuid.random(), parts)
     }
 
     @Test
@@ -181,7 +180,7 @@ class ChatInputStateTest {
     }
 
     @Test
-    fun `starting to edit drops the quote and drafts keep it`() {
+    fun `starting to edit hides the quote and drafts keep it`() {
         val state = ChatInputState().apply { quoteText("quoted") }
         val draft = state.toDraft()
         assertFalse(draft.isEmpty())
@@ -189,8 +188,82 @@ class ChatInputStateTest {
         assertEquals("quoted", ChatInputState().apply { restoreDraft(decoded) }.quote)
         assertEquals("quoted", draft.copy(editingMessageId = Uuid.random()).withoutEditing().quote)
 
-        state.editingMessage = Uuid.random()
-        state.setContents(listOf(UIMessagePart.Text("sent before")))
+        state.startEditing(Uuid.random(), listOf(UIMessagePart.Text("sent before")))
         assertNull(state.quote)
+        state.finishEditing()
+        assertEquals("quoted", state.quote)
+    }
+
+    private val typedImage = UIMessagePart.Image("file:///typed.png")
+
+    private fun typed() = ChatInputState().apply {
+        quoteText("quoted")
+        setMessageText("typed")
+        messageContent = listOf(typedImage)
+    }
+
+    @Test
+    fun `finishing an edit brings back what was typed before`() {
+        val state = typed()
+        val before = state.toDraft()
+
+        state.startEditing(Uuid.random(), listOf(UIMessagePart.Text("first")))
+        assertEquals(listOf(UIMessagePart.Text("first")), state.getContents())
+        // 编辑途中改为编辑另一条消息，存着的仍是最初的草稿
+        state.startEditing(Uuid.random(), listOf(UIMessagePart.Text("second")))
+        state.setMessageText("second edited")
+        assertEquals(listOf(UIMessagePart.Text("second edited")), state.getContents())
+        state.finishEditing()
+
+        assertFalse(state.isEditing())
+        assertEquals(before, state.toDraft())
+        assertTrue(state.shouldDeleteFileOnRemove(typedImage))
+
+        state.clearInput()
+        state.startEditing(Uuid.random(), listOf(UIMessagePart.Text("third")))
+        state.finishEditing()
+        assertTrue(state.toDraft().isEmpty())
+    }
+
+    @Test
+    fun `text typed before editing survives a restart`() {
+        val state = typed()
+        val before = state.toDraft()
+        state.startEditing(Uuid.random(), listOf(UIMessagePart.Text("sent")))
+
+        val draft = JsonInstant.decodeFromString<ChatDraft>(JsonInstant.encodeToString(state.toDraft()))
+        assertEquals(setOf(typedImage.url), draft.ownedFileUrls())
+        val restored = ChatInputState().apply { restoreDraft(draft) }
+        restored.finishEditing()
+
+        assertEquals(before, restored.toDraft())
+    }
+
+    @Test
+    fun `leaving an edit keeps both the earlier draft and the new input`() {
+        val original = UIMessagePart.Image("file:///old.png")
+        val added = UIMessagePart.Image("file:///new.png")
+        val state = typed()
+        state.startEditing(Uuid.random(), listOf(UIMessagePart.Text("sent"), original))
+        state.setMessageText("edited")
+        state.messageContent = state.messageContent + added
+
+        state.exitEditing()
+
+        assertEquals(
+            ChatDraft(text = "typed\nedited", parts = listOf(typedImage, added), quote = "quoted"),
+            state.toDraft(),
+        )
+    }
+
+    @Test
+    fun `clearing the input also drops the stashed draft`() {
+        val state = typed()
+        state.startEditing(Uuid.random(), listOf(UIMessagePart.Text("sent")))
+
+        state.clearInput()
+
+        assertTrue(state.toDraft().isEmpty())
+        assertNull(state.toDraft().stashed)
     }
 }
