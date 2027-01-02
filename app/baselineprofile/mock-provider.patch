@@ -1,9 +1,9 @@
 diff --git a/app/src/main/java/me/rerere/rikkahub/data/datastore/DefaultProviders.kt b/app/src/main/java/me/rerere/rikkahub/data/datastore/DefaultProviders.kt
-index 917ec982..39a23aa6 100644
+index b4759b39b..8df1cb14e 100644
 --- a/app/src/main/java/me/rerere/rikkahub/data/datastore/DefaultProviders.kt
 +++ b/app/src/main/java/me/rerere/rikkahub/data/datastore/DefaultProviders.kt
-@@ -17,6 +17,20 @@ import kotlin.uuid.Uuid
- val DEFAULT_AUTO_MODEL_ID = Uuid.parse("b7055fb4-39f9-4042-a88a-0d80ed76cf08")
+@@ -66,6 +66,20 @@ internal val SEAN_AI_MODELS = listOf(
+ )
  
  val DEFAULT_PROVIDERS = listOf(
 +    // 仅用于生成 baseline profile，生成完必须撤掉（见 app/baselineprofile/mock-provider.patch）
@@ -13,7 +13,7 @@ index 917ec982..39a23aa6 100644
 +        baseUrl = "http://127.0.0.1:18765/v1",
 +        apiKey = "mock",
 +        models = listOf(
-+            me.rerere.ai.provider.Model(
++            Model(
 +                modelId = "mock-model",
 +                displayName = "Mock Model",
 +                id = DEFAULT_AUTO_MODEL_ID,

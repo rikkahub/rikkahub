@@ -111,10 +111,11 @@ class BaselineProfileGenerator {
             device.waitForIdle()
 
             // 在消息列表上来回滑动，覆盖长列表滚动
-            device.findObject(By.scrollable(true))?.let { list ->
-                list.fling(Direction.UP)
-                device.waitForIdle()
-                list.fling(Direction.DOWN)
+            // 思考块里也有可滚动的小区域，而且会自动收起，所以每次都重新查找，取面积最大的那个
+            for (direction in listOf(Direction.UP, Direction.DOWN)) {
+                val list = device.findObjects(By.scrollable(true))
+                    .maxByOrNull { it.visibleBounds.run { width() * height() } }
+                checkNotNull(list) { "message list not found" }.fling(direction)
                 device.waitForIdle()
             }
         }
