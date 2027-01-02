@@ -40,7 +40,7 @@
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
     "sonner": "^2.0.7",
-    "streamdown": "^2.2.0",
+    "streamdown": "^2.8.4",
     "tailwind-merge": "^3.4.0",
     "use-stick-to-bottom": "^1.1.2",
     "uuid": "^13.0.0",

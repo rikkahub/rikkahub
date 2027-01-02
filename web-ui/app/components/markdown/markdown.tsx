@@ -127,6 +127,9 @@ export default function Markdown({
         plugins={{ cjk: cjk }}
         animated={{ animation: "fadeIn", sep: "word", duration: 150 }}
         isAnimating={isAnimating}
+        // 只在生成中补全未写完的语法，已完成的消息按原文渲染
+        parseIncompleteMarkdown={isAnimating}
+        tableMaxHeight={0}
         controls={{ code: false, mermaid: false }}
         components={{
           pre: ({ children }) => <>{children}</>,
