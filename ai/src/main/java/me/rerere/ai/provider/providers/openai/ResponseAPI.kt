@@ -237,11 +237,8 @@ class ResponseAPI(
                 if (params.maxTokens != null) put("max_output_tokens", params.maxTokens)
             }
 
-            // system instructions
             val systemPrompt = messages.firstOrNull { it.role == MessageRole.SYSTEM }
                 ?.parts?.filterIsInstance<UIMessagePart.Text>()?.joinToString("\n") { it.text }
-            val systemRole = capabilities.systemMessageRole
-            if (systemPrompt != null && systemRole == null) put("instructions", systemPrompt)
 
             val functionTools = buildFunctionTools(params)
 
@@ -254,9 +251,10 @@ class ResponseAPI(
                         put("tools", functionTools)
                     })
                 }
-                if (!systemPrompt.isNullOrEmpty() && systemRole != null) {
+                // 不用顶层 instructions：GPT-6.2 起它会被接到 input 后面，每次都按未缓存的价格计费
+                if (!systemPrompt.isNullOrEmpty()) {
                     add(buildJsonObject {
-                        put("role", systemRole)
+                        put("role", capabilities.systemMessageRole)
                         put("content", systemPrompt)
                     })
                 }
@@ -768,8 +766,8 @@ private fun List<UIMessagePart>.isOnlyTextPart(): Boolean {
 internal data class ResponseProviderCapabilities(
     val supportsReasoningSummary: Boolean = true,
     val supportEncryptedContent: Boolean = true,
-    // 不为 null 时 system 提示以这个角色的消息放在 input 开头，不用 instructions 字段
-    val systemMessageRole: String? = null,
+    // system 提示以这个角色的消息放在 input 开头
+    val systemMessageRole: String = "developer",
     // 是否接受 temperature、top_p 和 max_output_tokens
     val supportsSamplingParams: Boolean = true,
     // 非推理模型也请求加密推理内容：不保存会话时，自带推理的模型要靠它接上多轮推理
@@ -791,6 +789,9 @@ internal fun resolveResponseProviderCapabilities(host: String): ResponseProvider
             supportsReasoningSummary = false,
             supportEncryptedContent = false
         )
+
+        // deepseek-v4-pro 会把 developer 消息当成 user 消息
+        "api.deepseek.com" -> ResponseProviderCapabilities(systemMessageRole = "system")
 
         else -> ResponseProviderCapabilities()
     }

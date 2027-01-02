@@ -58,10 +58,11 @@ class ResponseApiRequestMessageTest {
     private fun invokeBuildRequestBody(
         providerSetting: ProviderSetting.OpenAI,
         params: TextGenerationParams,
-        stream: Boolean = false
+        stream: Boolean = false,
+        messages: List<UIMessage> = listOf(UIMessage.user("hello")),
     ): JsonObject {
         val capabilities = resolveResponseProviderCapabilities(providerSetting.baseUrl.toHttpUrl().host)
-        return api.buildRequestBody(capabilities, listOf(UIMessage.user("hello")), params, stream)
+        return api.buildRequestBody(capabilities, messages, params, stream)
     }
 
     private fun createReasoningParams(reasoningLevel: ReasoningLevel = ReasoningLevel.OFF): TextGenerationParams {
@@ -375,6 +376,26 @@ class ResponseApiRequestMessageTest {
             content?.single()?.jsonObject?.get("text")?.jsonPrimitive?.content,
         )
         assertFalse(reasoningItem.containsKey("encrypted_content"))
+    }
+
+    @Test
+    fun `system prompt should be the leading input message instead of instructions`() {
+        mapOf(
+            "https://api.openai.com/v1" to "developer",
+            "https://ark.cn-beijing.volces.com/api/v3" to "developer",
+            "https://api.deepseek.com/v1" to "system",
+        ).forEach { (baseUrl, role) ->
+            val body = invokeBuildRequestBody(
+                providerSetting = ProviderSetting.OpenAI(baseUrl = baseUrl),
+                params = createReasoningParams(),
+                messages = listOf(UIMessage.system("Be brief"), UIMessage.user("hello")),
+            )
+
+            assertFalse("instructions" in body)
+            val input = body["input"]!!.jsonArray.map { it.jsonObject }
+            assertEquals(listOf(role, "user"), input.map { it["role"]!!.jsonPrimitive.content })
+            assertEquals("Be brief", input.first()["content"]!!.jsonPrimitive.content)
+        }
     }
 
     @Test

@@ -43,7 +43,6 @@ private const val OPENAI_BASE_URL = "https://api.openai.com/v1"
  * - `store` 必须为 false，多轮推理要靠加密的推理内容接上
  */
 internal val CHATGPT_CAPABILITIES = ResponseProviderCapabilities(
-    systemMessageRole = "developer",
     supportsSamplingParams = false,
     alwaysIncludeEncryptedContent = true,
     functionToolsInInput = true,
