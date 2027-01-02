@@ -563,15 +563,17 @@ private fun ChainOfThoughtScope.AskUserToolStep(
                                 }
                             }
 
-                            OutlinedTextField(
-                                value = answers[q.id] ?: "",
-                                onValueChange = { answers[q.id] = it },
-                                modifier = Modifier.fillMaxWidth(),
-                                textStyle = MaterialTheme.typography.bodySmall,
-                                singleLine = false,
-                                minLines = 1,
-                                maxLines = 3,
-                            )
+                            NonQuotableContent {
+                                OutlinedTextField(
+                                    value = answers[q.id] ?: "",
+                                    onValueChange = { answers[q.id] = it },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textStyle = MaterialTheme.typography.bodySmall,
+                                    singleLine = false,
+                                    minLines = 1,
+                                    maxLines = 3,
+                                )
+                            }
                         } else if (isAnswered) {
                             // Show the user's answer
                             val answeredState = tool.approvalState as ToolApprovalState.Answered

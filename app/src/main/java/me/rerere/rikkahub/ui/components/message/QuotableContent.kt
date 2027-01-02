@@ -27,6 +27,7 @@ import me.rerere.rikkahub.R
 import kotlin.math.roundToInt
 
 private val LocalQuotableParagraphs = staticCompositionLocalOf<QuotableParagraphs?> { null }
+private val LocalOriginalClipboard = staticCompositionLocalOf<Clipboard?> { null }
 
 /**
  * 在 [content] 里选中文字时，浮动菜单多一项"引用"，点击后把选中的文字交给 [onQuote]。
@@ -58,8 +59,19 @@ internal fun QuotableContent(
         LocalClipboard provides quoteClipboard,
         LocalTextToolbar provides toolbar,
         LocalQuotableParagraphs provides paragraphs,
+        LocalOriginalClipboard provides clipboard,
         content = content,
     )
+}
+
+/**
+ * [QuotableContent] 里的输入框要包在这里，换回外层原本的剪贴板。
+ * 输入框弹出菜单前会从 [LocalClipboard] 取系统剪贴板，遇到 [QuoteClipboard] 会直接抛异常。
+ */
+@Composable
+internal fun NonQuotableContent(content: @Composable () -> Unit) {
+    val clipboard = LocalOriginalClipboard.current ?: return content()
+    CompositionLocalProvider(LocalClipboard provides clipboard, content = content)
 }
 
 /** 标记这里显示的是一段独立的内容，可以整段引用；[text] 是它的 Markdown 原文 */
